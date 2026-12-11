@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" fill="none">
+  <rect width="800" height="320" rx="16" fill="#0B1F3A"/>
+  <text x="36" y="44" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="18" font-weight="700">IEPL / IPLC 跨境专线与公网中转传输路径示意图</text>
+  <text x="36" y="68" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12">梯子TOP 技术架构图示 · 仅供理解传输链路层级</text>
+
+  <!-- Row 1: IEPL / IPLC -->
+  <rect x="36" y="96" width="130" height="64" rx="10" fill="#102A4C" stroke="#2B82FF" stroke-width="1.5"/>
+  <text x="101" y="124" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">用户终端</text>
+  <text x="101" y="144" text-anchor="middle" fill="#93C5FD" font-family="system-ui, sans-serif" font-size="11">本地宽带 / 5G</text>
+
+  <path d="M166 128H226" stroke="#468EFF" stroke-width="2.5" stroke-dasharray="4 3"/>
+  <polygon points="226,123 236,128 226,133" fill="#468EFF"/>
+
+  <rect x="236" y="96" width="150" height="64" rx="10" fill="#102A4C" stroke="#2B82FF" stroke-width="1.5"/>
+  <text x="311" y="124" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">国内入口机房</text>
+  <text x="311" y="144" text-anchor="middle" fill="#93C5FD" font-family="system-ui, sans-serif" font-size="11">BGP 多线 / 内网汇聚</text>
+
+  <path d="M386 128H456" stroke="#22C55E" stroke-width="3"/>
+  <polygon points="456,123 466,128 456,133" fill="#22C55E"/>
+
+  <rect x="466" y="96" width="150" height="64" rx="10" fill="#0F3A2E" stroke="#22C55E" stroke-width="1.5"/>
+  <text x="541" y="124" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">IEPL / IPLC 专线</text>
+  <text x="541" y="144" text-anchor="middle" fill="#86EFAC" font-family="system-ui, sans-serif" font-size="11">私有跨境 · 绕开公网拥塞</text>
+
+  <path d="M616 128H656" stroke="#468EFF" stroke-width="2.5"/>
+  <polygon points="656,123 666,128 656,133" fill="#468EFF"/>
+
+  <rect x="666" y="96" width="98" height="64" rx="10" fill="#102A4C" stroke="#2B82FF" stroke-width="1.5"/>
+  <text x="715" y="124" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">海外落地</text>
+  <text x="715" y="144" text-anchor="middle" fill="#93C5FD" font-family="system-ui, sans-serif" font-size="11">目标服务</text>
+
+  <!-- Row 2: Public Internet -->
+  <rect x="36" y="196" width="130" height="64" rx="10" fill="#102A4C" stroke="#475569" stroke-width="1.5"/>
+  <text x="101" y="224" text-anchor="middle" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="13" font-weight="700">用户终端</text>
+  <text x="101" y="244" text-anchor="middle" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">公网普通接入</text>
+
+  <path d="M166 228H236" stroke="#64748B" stroke-width="2"/>
+  <rect x="236" y="196" width="380" height="64" rx="10" fill="#2A1C1E" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="426" y="224" text-anchor="middle" fill="#FDE68A" font-family="system-ui, sans-serif" font-size="13" font-weight="700">公共国际互联网出口（晚高峰 20:00-23:30 易拥塞）</text>
+  <text x="426" y="244" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">公网直连或普通转发需经过骨干网公共出口排队</text>
+
+  <path d="M616 228H666" stroke="#64748B" stroke-width="2"/>
+  <rect x="666" y="196" width="98" height="64" rx="10" fill="#102A4C" stroke="#475569" stroke-width="1.5"/>
+  <text x="715" y="224" text-anchor="middle" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="13" font-weight="700">海外落地</text>
+  <text x="715" y="244" text-anchor="middle" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">目标服务</text>
+
+  <text x="36" y="294" fill="#64748B" font-family="system-ui, sans-serif" font-size="11">注：实际体验仍受本地宽带到入口机房质量与落地节点负载影响，需首月实测核验。</text>
+</svg>

@@ -1,0 +1,117 @@
+---
+import Icon from './Icon.astro';
+---
+
+<section class="relative overflow-hidden bg-[#0B1F3A] text-white">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-18 lg:px-8">
+    <div class="grid items-center gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-[#2B82FF]/40 bg-[#102A4C] px-3.5 py-1 text-xs font-semibold text-[#60A5FA]">
+          <Icon name="compass" size={14} />
+          <span>梯子TOP · Ladder TOP（2027tizitop.blog）</span>
+        </div>
+
+        <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
+          2027梯子推荐与机场推荐排行榜
+        </h1>
+
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          汇集机场品牌资料、套餐价格、线路技术与客户端使用指南，帮助用户了解不同机场服务的特点、适用场景及选择注意事项。
+        </p>
+
+        <!-- Primary Entry Points: 机场推荐 / 排行榜 / 品牌评测 / 站内搜索 -->
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a
+            href="/airport-recommendation/"
+            class="inline-flex items-center gap-2 rounded-lg bg-[#1D6FF2] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1458cc]"
+          >
+            <Icon name="plane" size={16} />
+            <span>机场推荐入口</span>
+          </a>
+          <a
+            href="/rankings/"
+            class="inline-flex items-center gap-2 rounded-lg border border-slate-500/60 bg-[#102A4C] px-4 py-2.5 text-sm font-semibold text-slate-100 transition-colors hover:border-[#468EFF] hover:text-white"
+          >
+            <Icon name="trophy" size={16} />
+            <span>机场排行榜</span>
+          </a>
+          <a
+            href="/reviews/"
+            class="inline-flex items-center gap-2 rounded-lg border border-slate-500/60 bg-[#102A4C] px-4 py-2.5 text-sm font-semibold text-slate-100 transition-colors hover:border-[#468EFF] hover:text-white"
+          >
+            <Icon name="shield-check" size={16} />
+            <span>品牌评测</span>
+          </a>
+          <button
+            type="button"
+            id="hero-search-btn"
+            class="inline-flex items-center gap-2 rounded-lg border border-[#2B82FF]/50 bg-[#08172C] px-4 py-2.5 text-sm font-medium text-[#93C5FD] transition-colors hover:border-[#468EFF] hover:text-white"
+          >
+            <Icon name="search" size={16} />
+            <span>站内搜索</span>
+          </button>
+        </div>
+
+        <!-- Quick Category Navigation -->
+        <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-[#1E3A63] pt-5 text-xs">
+          <span class="font-semibold text-slate-400">分类快捷导航：</span>
+          <a href="/lines/" class="rounded-full bg-[#102A4C] px-3 py-1 text-slate-200 hover:bg-[#1D6FF2] hover:text-white transition-colors">
+            线路分析
+          </a>
+          <a href="/pricing/" class="rounded-full bg-[#102A4C] px-3 py-1 text-slate-200 hover:bg-[#1D6FF2] hover:text-white transition-colors">
+            价格对比
+          </a>
+          <a href="/tutorials/" class="rounded-full bg-[#102A4C] px-3 py-1 text-slate-200 hover:bg-[#1D6FF2] hover:text-white transition-colors">
+            客户端教程
+          </a>
+          <a href="/guides/" class="rounded-full bg-[#102A4C] px-3 py-1 text-slate-200 hover:bg-[#1D6FF2] hover:text-white transition-colors">
+            选购指南
+          </a>
+          <a href="#matrix-directory" class="rounded-full border border-[#2B82FF]/50 px-3 py-1 text-[#60A5FA] hover:bg-[#1D6FF2] hover:text-white transition-colors">
+            直达20大板块目录 ↓
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="rounded-xl border border-[#1E3A63] bg-[#0F2747] p-6 shadow-lg">
+          <div class="mb-4 flex items-center justify-between border-b border-[#1E3A63] pb-3">
+            <span class="text-sm font-semibold text-slate-200">资料核验与收录原则</span>
+            <span class="rounded bg-[#1D6FF2]/20 px-2 py-0.5 text-xs font-mono text-[#60A5FA]">Transparency</span>
+          </div>
+          <ul class="space-y-3.5 text-sm text-slate-300">
+            <li class="flex items-start gap-3">
+              <Icon name="check-circle" size={18} class="mt-0.5 shrink-0 text-[#468EFF]" />
+              <div>
+                <strong class="block text-white">不编造跑分与虚假数据</strong>
+                <span class="text-xs text-slate-400">未获得可靠核验的数据统一标注“待核验”或“资料未提供”</span>
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              <Icon name="network" size={18} class="mt-0.5 shrink-0 text-[#468EFF]" />
+              <div>
+                <strong class="block text-white">线路架构与协议透明拆解</strong>
+                <span class="text-xs text-slate-400">清晰区分 IEPL/IPLC 专线、BGP 多线中转与普通直连节点</span>
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              <Icon name="file-text" size={18} class="mt-0.5 shrink-0 text-[#468EFF]" />
+              <div>
+                <strong class="block text-white">商业合作关系明示</strong>
+                <span class="text-xs text-slate-400">若页面包含推广或返佣链接，均会明确标注商业合作关系</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const heroSearchBtn = document.getElementById('hero-search-btn');
+  const headerSearchBtn = document.getElementById('search-open-btn');
+  heroSearchBtn?.addEventListener('click', () => {
+    headerSearchBtn?.click();
+  });
+</script>

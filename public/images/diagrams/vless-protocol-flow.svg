@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" fill="none">
+  <rect width="800" height="300" rx="16" fill="#0B1F3A"/>
+  <text x="36" y="44" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="18" font-weight="700">VLESS 轻量代理协议工作原理示意图</text>
+  <text x="36" y="68" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12">无状态极简协议头 + 外层 TLS/Reality 传输加密 · 梯子TOP 科普图示</text>
+
+  <rect x="36" y="102" width="160" height="110" rx="12" fill="#102A4C" stroke="#2B82FF" stroke-width="1.5"/>
+  <text x="116" y="136" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="14" font-weight="700">1. 本地客户端</text>
+  <text x="116" y="160" text-anchor="middle" fill="#93C5FD" font-family="system-ui, sans-serif" font-size="11">Clash Verge / v2rayN</text>
+  <text x="116" y="180" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">校验系统时钟同步</text>
+  <text x="116" y="198" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">仅封装必要 UUID 头部</text>
+
+  <path d="M196 157H246" stroke="#468EFF" stroke-width="2.5"/>
+  <polygon points="246,152 256,157 246,162" fill="#468EFF"/>
+
+  <rect x="256" y="102" width="240" height="110" rx="12" fill="#102A4C" stroke="#22C55E" stroke-width="1.5"/>
+  <text x="376" y="136" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="14" font-weight="700">2. 外层 TLS / Reality 通道</text>
+  <text x="376" y="160" text-anchor="middle" fill="#86EFAC" font-family="system-ui, sans-serif" font-size="11">消除内部重复加密开销</text>
+  <text x="376" y="180" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">由外层 TLS 承担完整性校验</text>
+  <text x="376" y="198" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">降低手机与软路由 CPU 占用</text>
+
+  <path d="M496 157H546" stroke="#468EFF" stroke-width="2.5"/>
+  <polygon points="546,152 556,157 546,162" fill="#468EFF"/>
+
+  <rect x="556" y="102" width="208" height="110" rx="12" fill="#102A4C" stroke="#2B82FF" stroke-width="1.5"/>
+  <text x="660" y="136" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="14" font-weight="700">3. 服务端校验转发</text>
+  <text x="660" y="160" text-anchor="middle" fill="#93C5FD" font-family="system-ui, sans-serif" font-size="11">Xray / Mihomo 服务端</text>
+  <text x="660" y="180" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">鉴权 UUID 后快速拆包</text>
+  <text x="660" y="198" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">转发至目标海外网站</text>
+
+  <text x="36" y="264" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">提示：请使用支持 VLESS 的现代内核版本，并保持设备网络自动对时。</text>
+</svg>

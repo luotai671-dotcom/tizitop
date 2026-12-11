@@ -1,0 +1,115 @@
+---
+title: "Linux 命令行代理使用教程（环境变量、Git/Docker/APT 与 WSL2）"
+description: "详解 Linux 终端 http_proxy、https_proxy、all_proxy 与 no_proxy 环境变量原理，涵盖 sudo 保留、APT/Git/Docker 单独配置及 WSL2 协同。"
+primaryKeyword: "Linux命令行代理"
+secondaryKeywords: ["http_proxy设置", "Linux终端代理", "Docker代理配置"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["Linux", "命令行", "环境变量", "Docker"]
+difficulty: "进阶"
+estimatedMinutes: 11
+coverImage: "/images/tutorials/linux-systemd-cli.svg"
+coverAlt: "Linux 命令行环境变量代理与系统服务协同架构图"
+faqs:
+  - question: "为什么在 Linux 终端里设置了 http_proxy 之后，执行 ping google.com 还是不通？"
+    answer: "因为 ping 命令使用的是网络层的 ICMP 协议，而 http_proxy / socks5 环境变量仅作用于支持应用层代理的 HTTP/HTTPS 客户端（如 curl、wget、git、pip）。验证终端代理是否连通，请使用 curl -I https://www.google.com。"
+  - question: "为什么用 sudo apt update 时，明明当前终端设了代理却依然直连超时？"
+    answer: "出于安全隔离机制，Linux 默认执行 sudo 时会清空当前用户的普通环境变量（env_reset）。如果需要临时让 sudo 命令继承代理变量，请使用 sudo -E，或在 /etc/apt/apt.conf.d/ 中单独为 apt 配置代理。"
+  - question: "在终端设置了环境变量后，本地构建容器或请求 127.0.0.1 服务报错怎么解决？"
+    answer: "这是因为未设置 no_proxy 排除列表，导致请求本地回环或内网服务时也被强行转发给了代理端口。务必同时配置 no_proxy=\"localhost,127.0.0.1,::1,10.0.0.0/8,192.168.0.0/16\"。"
+---
+
+## 机制介绍与核心原理
+
+在 Linux 桌面环境（Ubuntu GNOME、Fedora KDE）或纯命令行服务器中，许多开发与运维人员会发现一个常见现象：哪怕在桌面系统设置里填好了网络代理，甚至打开了桌面客户端的「系统代理」开关，打开 Terminal 终端运行 `curl`、`git clone`、`npm install` 或 `pip install` 时依然卡住不动。
+
+这并非客户端失效，而是因为 Linux 生态下的命令行工具默认遵循 **POSIX 环境变量约定**（`http_proxy`、`https_proxy`、`all_proxy` 与 `no_proxy`），并不会主动去读取特定桌面环境（如 GNOME gsettings）的图形配置。本教程系统拆解终端环境变量的规范写法，以及 `sudo`、`APT`、`Git`、`Docker` 与 `WSL2` 等高频开发场景的独立代理配置方法。
+
+## 生效前置条件与本地端口核验
+
+在终端配置任何命令前，必须先确认本机（或宿主机）已经有一个正常运行中的代理核心在本地回环地址监听。
+
+<img src="/images/tutorials/source-verify-flow.svg" alt="Linux 本地代理核心监听端口检查与连通性前置核验" loading="lazy" />
+
+- **检查本地监听端口**：在终端运行 `ss -tlnp`（现代 Linux 发行版均内置 `ss` 命令），确认输出列表中有 `127.0.0.1:7890`（或 `7897`、`10809` 等，具体以你安装的 Clash Verge Rev、Mihomo 或 sing-box 配置为准）处于 `LISTEN` 状态。
+- **区分协议前缀**：大多数桌面和核心客户端的「混合端口（Mixed Port）」同时支持 HTTP 与 SOCKS5 协议，使用 `http://127.0.0.1:7890` 兼容性最广泛；若遇到仅支持 SOCKS5 的端口，则需写作 `socks5h://127.0.0.1:10808`（注意其中的 `h` 代表将域名解析也交给代理端完成，避免本地 DNS 污染）。
+
+## Shell 环境变量配置与快捷切换函数
+
+直接把 `export http_proxy=...` 永久写死在 `~/.bashrc` 或 `~/.zshrc` 中并不是好习惯——一旦你临时关闭了代理软件，所有终端请求都会立刻报错 `Connection refused`。更优雅的做法是在 shell 配置文件中加入一对按需开启和关闭的快捷函数：
+
+<img src="/images/tutorials/linux-systemd-cli.svg" alt="Linux Shell 按需代理开关函数与 no_proxy 排除列表示意图" loading="lazy" />
+
+- **理解四大变量含义**：
+  - `http_proxy` 与 `https_proxy`：分别指定 HTTP 与 HTTPS 请求经过的代理服务器地址。部分老旧 Linux 工具只识别大写或只识别小写，稳妥起见通常同时导出小写与大写（`HTTP_PROXY` / `HTTPS_PROXY`）。
+  - `all_proxy`：作为兜底变量，供部分支持 SOCKS5 的客户端读取。
+  - `no_proxy`：**极为关键的安全排除列表**，用于声明不走代理的本地地址与企业内网段（如 `localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.local`），防止本地调试 API 或内网数据库被误转至代理节点。
+- **按需开关逻辑**：在 `~/.bashrc` 或 `~/.zshrc` 定义 `proxy_on` 函数导出上述变量并打印提示，同时定义 `proxy_off` 函数使用 `unset` 命令清除这些变量。日常开发需要拉取海外包时敲一次 `proxy_on`，完成后敲 `proxy_off`，既干净又不会影响本地微服务调试。
+
+## 常见包管理器与开发工具独立配置
+
+并非所有 Linux 工具都乖乖听从用户 shell 环境变量，不同发行版的系统包管理器与后台守护进程有各自的配置文件：
+
+1. **Debian / Ubuntu 的 APT 与 `sudo` 权限隔离**：运行 `sudo apt update` 时，由于 `sudo` 默认启用环境变量重置保护，当前终端的 `https_proxy` 不会被传递进去。临时方案是使用 `sudo -E apt update`（`-E` 参数表示保留当前用户环境）；若希望长期稳定走代理，可在 `/etc/apt/apt.conf.d/99proxy` 文件中写入 `Acquire::http::Proxy "http://127.0.0.1:7890";` 与对应的 `https` 行。
+2. **RHEL / Fedora 的 DNF**：编辑 `/etc/dnf/dnf.conf`，在 `[main]` 区块下按需添加 `proxy=http://127.0.0.1:7890`。
+3. **Arch Linux 的 Pacman**：Arch 同样会受 `sudo` 环境变量清理影响，可用 `sudo -E pacman -Syu` 临时继承，或在 `/etc/sudoers`（务必使用 `visudo` 安全编辑）中谨慎保留必要变量。
+4. **Git 版本控制单独配置**：若仅需 Git 通过代理访问 GitHub，可执行 `git config --global http.https://github.com.proxy http://127.0.0.1:7890`，这样既能让 GitHub 走代理加速，又完全不影响公司内部自建的 GitLab 仓库直连，用完后也可用 `--unset` 随时取消。
+
+## Docker 守护进程代理配置
+
+初学者最容易踩的坑是 `docker pull`：因为 `docker` 命令只是 CLI 客户端，真正负责连接镜像仓库拉取镜像的是在后台以 root 权限运行的 **`dockerd` 守护进程**，它完全看不到你当前终端里的 `http_proxy`。
+
+<img src="/images/tutorials/system-proxy-vs-tun.svg" alt="Linux Docker daemon 独立环境变量配置与 TUN 全局对比示意图" loading="lazy" />
+
+规范配置方式是为 systemd 托管的 Docker 服务创建独立覆写片段：创建 `/etc/systemd/system/docker.service.d/http-proxy.conf` 文件，在 `[Service]` 下通过 `Environment="HTTP_PROXY=http://127.0.0.1:7890" "HTTPS_PROXY=http://127.0.0.1:7890" "NO_PROXY=localhost,127.0.0.1"` 声明代理，然后依次执行 `sudo systemctl daemon-reload` 与 `sudo systemctl restart docker` 使配置生效，并通过 `docker info` 查看 `HTTP Proxy` 字段是否已正确加载。
+
+## WSL2 下的宿主机代理协同
+
+在 Windows 11 上使用 WSL2（Ubuntu 等子系统）进行开发时，过去由于默认 NAT 网络隔离，WSL2 内部访问 `127.0.0.1` 指向的是 Linux 子系统自身而不是 Windows 宿主机，开发者不得不在每次开机后动态提取 `/etc/resolv.conf` 中的宿主机网关 IP 并开启客户端的「允许局域网连接」，操作非常繁琐且存在安全暴露面。
+
+目前最省心的现代方案是在 Windows 用户目录的 `.wslconfig` 中开启 `networkingMode=mirrored`（镜像网络模式）与 `autoProxy=true`（Windows 11 22H2 及以上版本支持）。开启镜像模式并重启 WSL2 后，Linux 子系统与 Windows 宿主机直接共享同一套本地回环接口，终端里直接复用 `127.0.0.1:7897` 即可丝滑联网；若宿主机已开启客户端的 TUN 模式，WSL2 内部命令行甚至无需手动配置环境变量就能直接出网。
+
+## 常见包管理与研发工具实战细节
+
+除了系统自带的包管理器，日常研发中最常用的几类语言生态工具也有各自的代理读取习惯，了解这些差异能省去大量试错时间：
+
+1. **Python `pip` 与 `uv`**：主流 Python 包管理器均原生读取 `https_proxy` 环境变量；如果遇到国内镜像源与海外 PyPI 混用，建议保持 `proxy_on` 状态安装海外包，日常安装常规依赖则可使用国内镜像源搭配 `proxy_off` 获得更快速度。
+2. **Node.js `npm` / `pnpm`**：除了环境变量外，如果在某台开发机上长期只给 `npm` 走代理，也可以通过 `npm config set proxy` 管理，但更推荐保持全局环境变量统一切换，避免同时写死配置造成忘记关闭后报 `ECONNREFUSED`。
+3. **Rust `cargo` 与 Go `go get`**：这两类现代工具链对 `HTTPS_PROXY` 环境变量和系统级 TUN 模式支持都非常完善，但若涉及私有 Git 仓库依赖，同样需要确保 `no_proxy` 或 Git SSH 隧道规则配置到位。
+
+## 命令行连通性测试与排错流程
+
+<img src="/images/tutorials/troubleshooting-4step.svg" alt="Linux 命令行代理连通性验证与四步故障排查图" loading="lazy" />
+
+当终端开启代理后依然报错时，按以下四步定位原因：
+
+1. **检查变量是否生效**：运行 `env | grep -i proxy`，确认大小写变量无拼写错误、无多余空格，且不存在互相冲突的旧地址；如果是通过 `sudo` 执行命令，记得加上 `-E` 参数保留环境变量。
+2. **用 `curl` 替代 `ping` 验证**：执行 `curl -I -v https://www.google.com`，观察输出首行是否出现 `* Uses proxy env variable` 以及 `Trying 127.0.0.1:7890...`；若出现 `HTTP/2 200` 则代表整条代理链路完全畅通；若报 `Connection refused`，说明本地代理核心未启动或端口号填写错误。
+3. **排查 SSH 协议克隆失败**：如果 Git 使用 `git@github.com:...` 的 SSH 协议拉取代码，`http_proxy` 对其完全无效。可改用 HTTPS 地址拉取，或者在 `~/.ssh/config` 中针对 `github.com` 配置 `ProxyCommand nc -X 5 -x 127.0.0.1:7890 %h %p`（走 SOCKS5 代理隧道）或走 HTTPS 443 端口的 `ssh.github.com`。
+4. **核对 `no_proxy` 保护局部微服务**：如果本地启动了 `localhost:3000` 或 Docker 容器间调用突然返回 `502 Bad Gateway`，立即检查 `no_proxy` 是否遗漏了 `localhost`、`127.0.0.1` 与内网网段，补全后即可恢复本地零延迟直连。
+
+此外，对于经常在多台 Linux 主机之间通过 SSH 跳转运维的工程师，切记不要在远程服务器的全局 `/etc/profile` 中盲目写入指向不存在的本地端口的代理变量，否则其他同事登录同一台测试机执行常规脚本时可能会遇到大面积连接报错；将按需开启的 `proxy_on` 函数仅保留在个人用户的 `~/.bashrc` 或 `~/.zshrc` 中，才是兼顾团队协作与开发效率的最佳实践。对于容器镜像构建或 CI 流水线任务，建议显式在构建参数中按需传入 `--build-arg`，用完即止，确保构建环境干净可复现。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他教程：**
+- [Linux sing-box 安装配置教程](/guides/linux-sing-box-guide/)
+- [Linux DNS 与 TUN 网络配置教程](/guides/linux-dns-tun-guide/)
+- [Linux 客户端与命令行教程中心](/tutorials/linux/)
+
+**跨平台与进阶参考：**
+- [Windows 系统代理与 TUN 模式配置教程](/guides/windows-system-proxy-tun-guide/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [Cursor AI 编辑器联网排错指南](/tutorials/ai-tools/cursor/)
+- [Windsurf AI 编辑器网络配置指南](/tutorials/ai-tools/windsurf/)
+
+**网络基础知识：**
+- [进阶配置：TUN 虚拟网卡与覆写规则](/tutorials/advanced/)
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+
+**相关机场品牌档案：**
+- [极连云机场资料档案（18元起步 · IEPL · VLESS）](/brands/jilianyun/)

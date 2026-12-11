@@ -1,0 +1,113 @@
+---
+title: "Stash 客户端配置教程（macOS 原生 Clash 兼容与 iCloud 同步）"
+description: "详述 macOS 版 Stash 的官方获取渠道、商业授权说明、Apple NetworkExtension 网络扩展、Clash YAML 订阅导入、Override 覆写及卸载步骤。"
+primaryKeyword: "Stash macOS教程"
+secondaryKeywords: ["Stash客户端配置", "Mac原生代理工具", "Stash iCloud同步"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["macOS", "Stash", "Apple生态", "Clash"]
+difficulty: "入门"
+estimatedMinutes: 9
+coverImage: "/images/tutorials/macos-arch-permissions.svg"
+coverAlt: "Stash macOS 系统权限与网络扩展授权流程图"
+faqs:
+  - question: "Stash 是免费软件吗？在 Mac App Store 如何获取？"
+    answer: "Stash 是商业付费软件，并非免费开源工具。它已上架 Mac App Store（非中国大陆区）并在官方渠道提供授权说明，实际价格与区服上架状态以 App Store 实时页面为准。"
+  - question: "买了 iOS 版的 Stash，macOS 版可以直接免费共用吗？"
+    answer: "不一定。Stash 在 iOS 与 macOS 上的授权方式取决于官方发布的独立授权或组合套装方案，购买前请仔细核对 App Store 与官网页面说明。"
+  - question: "Stash 支持导入普通的 V2Ray Base64 订阅吗？"
+    answer: "Stash 原生围绕 Clash YAML 配置格式设计，建议直接在机场后台复制 Clash 专用订阅链接，无需格式转换即可完整保留策略组和分流规则。"
+---
+
+## 软件介绍
+
+Stash 是一款专为 Apple 生态（iOS、iPadOS、macOS 与 tvOS）原生开发的网络工具客户端，全面采用 Swift 编写，并深度兼容 **Clash 配置文件语法**。与基于跨平台 Web 框架构建的开源桌面端相比，macOS 版 Stash 在原生性能表现、系统睡眠唤醒稳定性、菜单栏集成度以及低功耗续航控制方面具有显著优势。
+
+对于同时持有 iPhone 与 MacBook 的苹果生态用户，Stash 最大的特色在于支持通过 **iCloud Drive** 在不同设备之间自动同步配置文件、策略选择与 Override 覆写模块，免去了每换一台设备都要重新复制订阅和调整规则的繁琐操作。
+
+## 官方项目及下载来源核验
+
+<img src="/images/tutorials/source-verify-flow.svg" alt="Stash macOS 官方商店与授权渠道核验流程" loading="lazy" />
+
+- **商店与分发渠道**：Stash 属于**商业付费软件**，主要通过非中国大陆区 **Mac App Store** 及官方网页渠道分发。
+- **兼容性与架构**：原生支持 **Apple Silicon (M1/M2/M3/M4)** 与 **Intel** Mac（Universal 通用二进制），通过 Mac App Store 下载时系统会自动匹配最佳原生运行形态，无需用户手动区分 `arm64` 与 `x64`。
+- **安全提醒**：切勿下载互联网上所谓的“macOS 破解版 Stash”，非官方重签名软件极易被植入窃取订阅与系统钥匙串信息的恶意代码。
+
+## 系统权限与 NetworkExtension 网络扩展
+
+Stash 在 macOS 上区别于普通开源端的一大亮点，在于它直接依托苹果官方的 **NetworkExtension（网络扩展）** 与系统代理框架运行，而无需依赖第三方未公证的后台提权脚本：
+
+<img src="/images/tutorials/macos-arch-permissions.svg" alt="Stash macOS NetworkExtension 网络扩展与系统权限授权流程" loading="lazy" />
+
+1. 首次启动 Stash 并开启代理开关时，macOS 会弹出系统提示：“Stash 想要添加 VPN 配置 / 安装系统网络扩展”，这是苹果系统接管底层流量时的标准安全确认。
+2. 前往「系统设置 -> 隐私与安全性」，允许 Stash 的网络扩展运行并输入本机锁屏/开机密码完成授权。
+3. 如需开启 iCloud 多端同步，在系统「Apple ID -> iCloud -> iCloud 云盘」设置中确认已允许 Stash 访问云盘数据。
+
+## 订阅导入、节点管理与代理模式
+
+Stash 的配置导入逻辑清晰，直接兼容服务商提供的 Clash YAML 订阅：
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="Stash macOS 订阅链接导入与策略组管理流程图" loading="lazy" />
+
+1. 打开 Stash 主界面，点击顶部的配置文件名称进入配置列表，选择「从 URL 下载（Download from URL）」。
+2. 粘贴服务商提供的 **Clash 订阅链接**并确认保存。Stash 会自动校验 YAML 语法并在首页展示节点数量与套餐流量信息。
+3. 在「策略（Policy）」视图中，可对各策略组执行一键并发延迟测试。Stash 支持将出站模式设为「规则模式（Rule）」「直连模式（Direct）」与「全局代理（Global）」，日常务必保持在「规则模式」。
+
+## 系统代理、增强接管与终端协同
+
+在 macOS 上使用 Stash 时，可以根据具体场景灵活选择流量接管方式，两者既能独立工作也可以按需协同：
+
+<img src="/images/tutorials/system-proxy-vs-tun.svg" alt="Stash macOS 系统代理与增强网络扩展接管模式对比图" loading="lazy" />
+
+- **常规网页浏览（系统代理）**：在菜单栏或主界面开启 Stash 的「系统代理」开关后，Stash 会自动将 macOS 系统网络代理指向本地回环端口，Safari、Chrome 以及大多数原生 macOS 软件都会立即走分流规则。这种模式资源开销极低，对 MacBook 离电续航几乎没有额外负担。
+- **增强模式（NetworkExtension 虚拟网卡）**：当你需要使用终端工具（curl、git、npm、pip）、Homebrew、Docker 或者 Cursor、Windsurf 等多进程开发编辑器时，单靠系统代理往往无法覆盖所有子进程。此时只需开启 Stash 的虚拟网卡增强接管模式，macOS 系统网络扩展就会在底层统一拦截并分流全机 IP 流量，无需在 `~/.zshrc` 中手动维护繁琐的环境变量。对于需要同时连接公司内网服务的开发者，可在配置中检查私有网段（如 `10.0.0.0/8`、`192.168.0.0/16`）是否处于直连绕过列表。
+
+## Override 覆写、DNS 与流向观测
+
+Stash 内置了直观的「请求（Requests）」实时监控面板与强大的 **Override（覆写）** 机制，这两项工具是日常微调与排错的核心利器：
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="Stash macOS DNS 分流与 Override 规则覆写流程" loading="lazy" />
+
+- **非破坏性覆写（Override）**：如果你的机场订阅未把某个新兴 AI 工具或科研数据库域名放入代理组，无需手动编辑整个 YAML 文件（否则下次订阅自动更新时修改会被全部覆盖），只需在 Stash 中新建或导入一个轻量的 Override 覆写模块，在其中追加规则或调整特定策略组，即可在每次订阅更新后自动叠加生效。
+- **DNS 分流与防泄漏**：在 DNS 设置方面，Stash 原生支持 DoH（DNS over HTTPS）、DoT 与 Fake-IP 加速模式。国内常用域名交由本地可信 DNS 快速解析以保证国内网站加载速度，海外域名交由加密 DNS 防止污染。如果遇到公司内网系统或 `.local` 局域网设备解析异常，只需通过覆写将其加入 `fake-ip-filter` 排除清单即可恢复真实内网 IP 解析。
+- **实时请求观测**：遇到某软件“打不开但不知道原因”时，打开 Stash 的「请求」面板输入该应用或域名关键字，就能立即看到它是命中了 `DIRECT`、`REJECT` 还是具体某个节点策略组，以及真实的 TLS 握手耗时。
+
+## 电池续航、多端同步与完整卸载
+
+在 MacBook 笔记本日常移动办公场景下，Stash 原生 Swift 架构本身具备出色的后台休眠管理能力，但仍建议做好三项优化：首先，避免在后台设置过短的自动测速与订阅轮询间隔（保持每日自动更新一次即可）；其次，在「iCloud 云盘」同步开启的情况下，不要同时导入十余份失效的测试订阅，精简保留 1～2 份主力配置即可；最后，从深度睡眠合盖唤醒后若遇个别页面短暂卡住，点击菜单栏快速重连一次即可刷新底层连接池。
+
+当不再使用 Stash 准备彻底卸载时，请按顺序执行：
+
+1. 先在 Stash 菜单栏图标中点击「断开连接」，并确认「系统代理」处于关闭状态。
+2. 前往 macOS「系统设置 -> 网络 / VPN」，如不再保留该扩展配置，可点击移除对应的 Stash VPN 描述文件；并在「系统设置 -> 隐私与安全性」中核对网络扩展状态。
+3. 最后打开「访达 -> 应用程序」，将 Stash 拖入废纸篓即可干净卸载，不会在系统网络设置中留下断网隐患。
+
+## 常见连接异常排查思路
+
+当 Stash 显示已连接但浏览器无法访问海外页面时，建议按以下顺序排查：第一，检查顶部出站模式是否误切为「直连模式」；第二，打开「策略」页签对当前分组重新执行一次并发测速，排查是否选用了已失效或超时的节点；第三，登录机场面板核对剩余流量和套餐有效期，并手动刷新一次 YAML 订阅；第四，切换手机个人热点测试，确认非当前 Wi-Fi 防火墙端口拦截所致。
+
+此外，如果发现只有 Mac 上的特定命令行工具（如 `git` 或 `npm`）无法连通而 Safari 正常，检查是否忘记开启 Stash 的增强网络扩展模式，或者在终端内未配置本地代理端口转发，开启增强接管后即可让系统全进程统一遵循 Stash 的分流策略。同时提醒，切勿在非官方途径购买所谓“低价共享授权”，坚持正版渠道既能获得稳定 iCloud 同步，也能保障系统与个人隐私安全，避免因盗版重签名包引发不必要的安全风险。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [macOS Clash Verge Rev 安装教程](/guides/macos-clash-verge-rev-guide/)
+- [macOS Mihomo Party 使用教程](/guides/macos-mihomo-party-guide/)
+- [sing-box macOS 配置教程](/guides/macos-sing-box-guide/)
+
+**同生态与排错参考：**
+- [Stash iOS 配置教程](/guides/ios-stash-guide/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [Gemini 使用与网络配置教程](/tutorials/ai-tools/gemini/)
+- [NotebookLM 研究助手配置指南](/tutorials/ai-tools/notebooklm/)
+
+**网络基础知识：**
+- [Clash 系列与 Mihomo 内核专题教程](/tutorials/clash/)
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+
+**相关机场品牌档案：**
+- [环球梯机场资料档案（8元起步 · 内网专线+IEPL · VLESS）](/brands/huanqiuti/)

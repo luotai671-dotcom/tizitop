@@ -1,0 +1,39 @@
+---
+title: "梯子TOP 评测标准样板：IEPL 专线机场实测方法论"
+description: "说明梯子TOP（Ladder TOP）在机场品牌评测中如何检验线路架构、晚高峰吞吐量、流媒体解锁与协议兼容性。"
+pubDate: 2026-12-10
+category: "品牌评测"
+tags: ["评测标准", "IEPL专线", "晚高峰测速"]
+brandName: "评测样板 · LadderLab"
+rating: 4.8
+priceRange: "¥20 - ¥60 / 月"
+protocols: ["Trojan", "VLESS Reality", "Hysteria2"]
+lineTypes: ["IEPL 专线", "BGP 多线入口"]
+highlights:
+  - "全时段路由追踪与延迟抖动采样"
+  - "原生流媒体与 AI 服务可用性核验"
+  - "支持主流 Clash Verge / Sing-box 客户端"
+officialStatus: "active"
+featured: true
+faqs:
+  - question: "为什么梯子TOP强调晚高峰实测？"
+    answer: "多数线路在白天表现相近，真正的带宽拥塞与国际出口丢包通常集中在 20:00 至 23:30，因此晚高峰数据更具参考价值。"
+  - question: "评测中的评分权重如何分配？"
+    answer: "稳定性与晚高峰可用率占比 40%，线路与延迟表现占比 25%，性价比与套餐透明度占比 20%，客户端兼容性与售后响应占比 15%。"
+---
+
+## 评测体系说明
+
+本篇为 **梯子TOP（Ladder TOP）** 第一阶段架构验证用标准评测样板，用于检验 MDX 渲染、评分卡片、目录生成与结构化数据输出。
+
+### 1. 线路核验
+
+通过多地节点 Traceroute 与路由跳数分析，核验入口是否为国内多线 BGP，以及跨境段是否走独立传输通道。
+
+### 2. 协议与客户端支持
+
+| 维度 | 核验项 | 说明 |
+| --- | --- | --- |
+| 传输协议 | Trojan / VLESS / Hysteria2 | 兼顾稳定性与抗干扰能力 |
+| 订阅格式 | Clash Meta (Mihomo) / Sing-box | 支持规则分流与自动测速 |
+| 设备限制 | 并发 IP 与设备数 | 明确标注家庭多设备适用性 |

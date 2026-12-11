@@ -1,0 +1,17 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import { ALL_TOPICS, getRelatedTopics } from '../../data/topics';
+
+export async function getStaticPaths() {
+  const dedicatedExisting = new Set(['airport-recommendation', 'rankings', 'airport-comparison']);
+  return ALL_TOPICS.filter((t) => !dedicatedExisting.has(t.slug)).map((topic) => ({
+    params: { topic: topic.slug },
+    props: { topic },
+  }));
+}
+
+const { topic } = Astro.props;
+const relatedTopics = getRelatedTopics(topic.relatedSlugs);
+---
+
+<TopicLayout topic={topic} relatedTopics={relatedTopics} />

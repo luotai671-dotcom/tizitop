@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import ArticleCard from '../../../components/ArticleCard.astro';
+import { getAllUnifiedPosts } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const allPosts = await getAllUnifiedPosts();
+  const tagSet = new Set<string>();
+  for (const p of allPosts) {
+    for (const t of p.tags) {
+      tagSet.add(t);
+    }
+  }
+  return [...tagSet].map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: allPosts.filter((p) => p.tags.includes(tag)),
+    },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+const tagPath = `/tags/${encodeURIComponent(tag)}/`;
+---
+
+<BaseLayout
+  title={`标签 #${tag} 相关文章 - 梯子TOP`}
+  description={`包含 #${tag} 标签的全部梯子TOP文章、机场评测与使用指南。`}
+  canonicalPath={tagPath}
+>
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <Breadcrumb
+      items={[
+        { name: '首页', href: '/' },
+        { name: '标签索引', href: '/tags/' },
+        { name: `#${tag}`, href: tagPath },
+      ]}
+    />
+
+    <header class="mb-8">
+      <h1 class="text-3xl font-extrabold text-[var(--text-primary)]">标签：#{tag}</h1>
+      <p class="mt-2 text-base text-[var(--text-secondary)]">共匹配 {posts.length} 篇相关内容。</p>
+    </header>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      {
+        posts.map((post) => (
+          <ArticleCard
+            title={post.title}
+            description={post.description}
+            href={post.href}
+            category={post.category}
+            pubDate={post.pubDate}
+            tags={post.tags}
+          />
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

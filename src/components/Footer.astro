@@ -1,0 +1,179 @@
+---
+import BrandLogo from './BrandLogo.astro';
+
+const currentYear = new Date().getFullYear();
+
+const recommendationLinks = [
+  { label: '2027机场推荐排行榜', href: '/rankings/' },
+  { label: '机场品牌深度测评', href: '/reviews/' },
+  { label: '23家机场品牌资料库', href: '/brands/' },
+  { label: '机场品牌横向对比', href: '/airport-comparison/' },
+  { label: '高性价比机场推荐', href: '/cost-effective-airports/' },
+  { label: '稳定机场选购指南', href: '/stable-airports/' },
+  { label: '机场套餐价格分析', href: '/airport-pricing/' },
+];
+
+const techGuideLinks = [
+  { label: 'IEPL与IPLC线路分析', href: '/iepl-airports/' },
+  { label: '机场线路架构研究', href: '/line-quality-guide/' },
+  { label: '机场流量倍率解析', href: '/traffic-multiplier-guide/' },
+  { label: '机场套餐选择指南', href: '/buying-guide/' },
+  { label: 'Clash客户端教程', href: '/tutorials/clash/' },
+  { label: 'Shadowrocket使用教程', href: '/tutorials/shadowrocket/' },
+  { label: 'Windows客户端配置', href: '/tutorials/windows/' },
+  { label: 'Android与iOS使用指南', href: '/client-tutorials/' },
+];
+
+const serviceLinks = [
+  { label: '关于梯子TOP', href: '/about/' },
+  { label: '机场推荐研究说明', href: '/airport-recommendation/' },
+  { label: '品牌资料核验标准', href: '/brand-reviews/' },
+  { label: '机场测评方法', href: '/peak-hour-performance/' },
+  { label: '商业合作与免责声明', href: '/about/#disclaimer' },
+];
+---
+
+<footer
+  aria-label="全站导航与研究资源"
+  class="mt-auto border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+>
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:gap-10">
+      <!-- 第一栏：品牌介绍与核心定位（桌面端约 30% 宽度） -->
+      <section aria-labelledby="footer-brand-heading" class="space-y-4 sm:col-span-2 lg:col-span-1">
+        <BrandLogo showTagline={true} />
+        <h2
+          id="footer-brand-heading"
+          class="text-sm font-bold tracking-wide text-[var(--text-primary)]"
+        >
+          梯子TOP｜2027机场推荐研究平台
+        </h2>
+        <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+          围绕机场推荐、机场排行榜、机场品牌测评及网络线路技术，提供独立的品牌资料、套餐对比、选购参考与技术研究。
+        </p>
+        <div class="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 p-3 text-xs leading-relaxed text-[var(--text-muted)]">
+          <p class="font-mono font-semibold text-[var(--color-accent-600)] dark:text-[var(--color-accent-400)]">
+            https://2027tizitop.blog
+          </p>
+          <p>
+            商业合作与资料核验声明：本站严格区分已提供资料、待核验项目与实测记录，含推广合作之品牌入口均已标注商业关系，不虚构测速成绩或用户规模。
+          </p>
+        </div>
+      </section>
+
+      <!-- 第二栏：机场推荐与品牌评测 -->
+      <nav aria-labelledby="footer-col-recommend">
+        <h2
+          id="footer-col-recommend"
+          class="mb-3.5 border-b border-[var(--border-subtle)] pb-2 text-sm font-bold text-[var(--text-primary)]"
+        >
+          机场推荐与品牌评测
+        </h2>
+        <ul class="space-y-2.5 text-sm">
+          {
+            recommendationLinks.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="inline-block text-[var(--text-secondary)] transition-colors hover:text-[var(--color-accent-500)] hover:underline hover:underline-offset-4"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <!-- 第三栏：机场技术与使用指南 -->
+      <nav aria-labelledby="footer-col-tech">
+        <h2
+          id="footer-col-tech"
+          class="mb-3.5 border-b border-[var(--border-subtle)] pb-2 text-sm font-bold text-[var(--text-primary)]"
+        >
+          机场技术与使用指南
+        </h2>
+        <ul class="space-y-2.5 text-sm">
+          {
+            techGuideLinks.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="inline-block text-[var(--text-secondary)] transition-colors hover:text-[var(--color-accent-500)] hover:underline hover:underline-offset-4"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <!-- 第四栏：梯子TOP网站服务 -->
+      <nav aria-labelledby="footer-col-services">
+        <h2
+          id="footer-col-services"
+          class="mb-3.5 border-b border-[var(--border-subtle)] pb-2 text-sm font-bold text-[var(--text-primary)]"
+        >
+          梯子TOP网站服务
+        </h2>
+        <ul class="space-y-2.5 text-sm">
+          {
+            serviceLinks.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="inline-block text-[var(--text-secondary)] transition-colors hover:text-[var(--color-accent-500)] hover:underline hover:underline-offset-4"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <button
+              type="button"
+              id="footer-search-btn"
+              class="inline-block cursor-pointer text-left text-[var(--text-secondary)] transition-colors hover:text-[var(--color-accent-500)] hover:underline hover:underline-offset-4"
+            >
+              全站文章搜索
+            </button>
+          </li>
+          <li>
+            <a
+              href="/sitemap.xml"
+              class="inline-block text-[var(--text-secondary)] transition-colors hover:text-[var(--color-accent-500)] hover:underline hover:underline-offset-4"
+            >
+              Sitemap网站地图
+            </a>
+          </li>
+          <li>
+            <a
+              href="/rss.xml"
+              class="inline-block text-[var(--text-secondary)] transition-colors hover:text-[var(--color-accent-500)] hover:underline hover:underline-offset-4"
+            >
+              RSS订阅
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[var(--border-subtle)] pt-6 text-xs leading-relaxed text-[var(--text-muted)] lg:flex-row lg:items-center">
+      <p>© {currentYear} 梯子TOP（Ladder TOP）· https://2027tizitop.blog · 全站启用 HTTPS 规范索引</p>
+      <p>
+        免责声明：本站仅提供网络技术研究、公开资料整理与合规客户端使用教程，请遵守所在地法律法规合法使用。
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const footerSearchBtn = document.getElementById('footer-search-btn');
+  footerSearchBtn?.addEventListener('click', () => {
+    const headerSearchBtn = document.getElementById('search-open-btn');
+    if (headerSearchBtn instanceof HTMLElement) {
+      headerSearchBtn.click();
+    }
+  });
+</script>

@@ -1,0 +1,301 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Icon from '../../components/Icon.astro';
+import { getAllServices } from '../../lib/services';
+
+const services = getAllServices();
+
+function getTierKey(price: string): string {
+  const num = parseInt(price, 10);
+  if (num <= 10) return 'tier-1';
+  if (num <= 18) return 'tier-2';
+  if (num <= 24) return 'tier-3';
+  return 'tier-4';
+}
+
+const tierSummary = [
+  {
+    key: 'tier-1',
+    name: '入门试错档（8元 - 10元 / 月起）',
+    suitable: '新手首次配置练习、轻量网页检索、应急备用线路',
+    features: ['代表品牌：闪电鼠、大佬云、环球梯、榴莲云、光年梯', '试错成本极低，适合首月验证本地宽带兼容性', '注意核实入门档流量上限与常用节点 1x 倍率'],
+  },
+  {
+    key: 'tier-2',
+    name: '中低进阶档（15元 - 18元 / 月起）',
+    suitable: '日常办公检索、AI 工具交互、轻中度流媒体',
+    features: ['代表品牌：神行加速、云界线、速界、光速云、鲲鹏加速、极连云', '在预算可控前提下为 IEPL/IPLC 专线提供更均衡成本支撑', '建议开启 Rule 规则分流节省无效代理流量'],
+  },
+  {
+    key: 'tier-3',
+    name: '主力专线档（20元 - 24元 / 月起）',
+    suitable: '稳定日常主力、多设备协同、常规高清影音',
+    features: ['代表品牌：暮光加速、瞬云、灵动云、星岛梦、云图、边缘节点、闪跃、隐形人', '集中覆盖 IPLC 与 IEPL 专线主流价位区间', '购前重点核对并发 IP 上限与优惠码续费规则'],
+  },
+  {
+    key: 'tier-4',
+    name: '高配主力档（25元 - 30元 / 月起）',
+    suitable: '高频跨境办公、远程开发（SSH/Git）、跨区会议',
+    features: ['代表品牌：二猫云、飞V、梯子云、浪网', '适合对断连容忍度低、看重长期省心使用的主力人群', '建议先月付 1-2 个周期验证晚高峰稳定性后再转季付'],
+  },
+];
+---
+
+<BaseLayout
+  title="2027 机场套餐定价对比：23家品牌起步价分层与真实成本核算 - 梯子TOP"
+  description="汇总梯子TOP 23家合作机场的起步价格分层（8元至30元/月起）、优惠码核验、流量倍率折算公式及月付/季付/年付对比。"
+>
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-10">
+    <div>
+      <Breadcrumb items={[{ name: '首页', href: '/' }, { name: '套餐定价', href: '/pricing/' }]} />
+
+      <header>
+        <h1 class="text-3xl font-extrabold text-[var(--text-primary)]">机场套餐定价与 23 家起步价分层对比</h1>
+        <p class="mt-2 max-w-3xl text-base text-[var(--text-secondary)]">
+          直接读取统一数据中心中 23 家机场的入门起步价与优惠码资料，帮您按预算快速定位候选品牌，并结合倍率公式核算真实单位成本。
+        </p>
+        <p class="mt-2 text-xs text-[var(--text-muted)]">
+          说明：起步价仅代表各品牌基础入门月付门槛，不等同于全部高流量档位售价；列表排序为固定合作展示顺序（非第三方客观性能排名），含推广链接。
+        </p>
+      </header>
+    </div>
+
+    <!-- 四大预算分层概览卡片 -->
+    <section aria-label="四大预算分层概览">
+      <h2 class="mb-4 text-xl font-bold text-[var(--text-primary)]">四大预算分层与适用场景</h2>
+      <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        {
+          tierSummary.map((tier) => (
+            <div class="brand-card flex flex-col justify-between p-5">
+              <div>
+                <h3 class="text-base font-bold text-[var(--color-accent-500)]">{tier.name}</h3>
+                <p class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">适用：{tier.suitable}</p>
+                <ul class="mt-3 space-y-1.5 text-xs text-[var(--text-secondary)]">
+                  {tier.features.map((f) => (
+                    <li class="flex items-start gap-1.5">
+                      <Icon name="check" size={14} class="mt-0.5 shrink-0 text-[var(--color-accent-500)]" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <button
+                type="button"
+                data-jump-tier={tier.key}
+                class="pricing-tier-jump mt-4 inline-flex items-center gap-1 text-left text-xs font-semibold text-[var(--color-accent-500)] hover:underline"
+              >
+                <span>筛选查看该价位品牌</span>
+                <Icon name="arrow-down" size={13} />
+              </button>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 23 家机场按起步价筛选明细表 -->
+    <section id="pricing-matrix" class="space-y-4">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <h2 class="text-2xl font-bold text-[var(--text-primary)]">23 家机场起步价与优惠码明细表</h2>
+          <p class="mt-1 text-xs text-[var(--text-muted)] sm:text-sm">
+            点击下方价位按钮可实时筛选对应预算区间的机场品牌
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2" role="group" aria-label="按起步价区间筛选">
+          <button
+            type="button"
+            data-price-filter="all"
+            aria-pressed="true"
+            class="price-filter-btn rounded-lg border border-[var(--color-accent-500)] bg-[var(--color-accent-500)] px-3 py-1.5 text-xs font-semibold text-white"
+          >
+            全部 23 家
+          </button>
+          <button
+            type="button"
+            data-price-filter="tier-1"
+            aria-pressed="false"
+            class="price-filter-btn rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--color-accent-500)]"
+          >
+            8-10元入门
+          </button>
+          <button
+            type="button"
+            data-price-filter="tier-2"
+            aria-pressed="false"
+            class="price-filter-btn rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--color-accent-500)]"
+          >
+            15-18元进阶
+          </button>
+          <button
+            type="button"
+            data-price-filter="tier-3"
+            aria-pressed="false"
+            class="price-filter-btn rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--color-accent-500)]"
+          >
+            20-24元主力
+          </button>
+          <button
+            type="button"
+            data-price-filter="tier-4"
+            aria-pressed="false"
+            class="price-filter-btn rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--color-accent-500)]"
+          >
+            25-30元高配
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <table class="w-full min-w-[780px] text-left text-sm">
+          <thead class="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-xs text-[var(--text-muted)]">
+            <tr>
+              <th class="px-4 py-3.5">固定位</th>
+              <th class="px-4 py-3.5">品牌名称</th>
+              <th class="px-4 py-3.5">起步价格</th>
+              <th class="px-4 py-3.5">优惠码</th>
+              <th class="px-4 py-3.5">线路资料</th>
+              <th class="px-4 py-3.5">协议</th>
+              <th class="px-4 py-3.5">档案与测评</th>
+              <th class="px-4 py-3.5">官网入口</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border-subtle)]">
+            {
+              services.map((s) => (
+                <tr
+                  class:list={['price-row hover:bg-[var(--bg-surface-muted)]/60', s.isFeatured && 'bg-[var(--color-accent-soft)]/40']}
+                  data-tier={getTierKey(s.startingPrice)}
+                >
+                  <td class="px-4 py-3 font-mono font-bold text-[var(--color-accent-500)]">#{s.rank}</td>
+                  <td class="px-4 py-3 font-bold text-[var(--text-primary)]">
+                    <a href={s.profileUrl} class="hover:text-[var(--color-accent-500)] hover:underline">
+                      {s.name}
+                    </a>
+                    {s.isFeatured && (
+                      <span class="ml-1.5 rounded bg-[#1D6FF2] px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                        主推
+                      </span>
+                    )}
+                  </td>
+                  <td class="px-4 py-3 font-bold text-[var(--color-accent-500)]">{s.startingPrice}</td>
+                  <td class="px-4 py-3 font-mono text-xs text-[var(--text-secondary)]">{s.couponCode}</td>
+                  <td class="px-4 py-3 text-[var(--text-secondary)]">{s.lineType}</td>
+                  <td class="px-4 py-3 font-mono text-xs text-[var(--text-secondary)]">{s.protocol}</td>
+                  <td class="px-4 py-3 text-xs">
+                    <div class="flex items-center gap-2">
+                      <a href={s.profileUrl} class="font-semibold text-[var(--color-accent-500)] hover:underline">
+                        档案
+                      </a>
+                      <span class="text-[var(--border-strong)]">|</span>
+                      <a href={s.reviewUrl} class="font-semibold text-[var(--color-accent-500)] hover:underline">
+                        测评
+                      </a>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <a
+                      href={s.officialUrl}
+                      target="_blank"
+                      rel="nofollow sponsored noopener noreferrer"
+                      class="inline-flex items-center gap-1 rounded-md bg-[var(--color-accent-500)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--color-accent-600)]"
+                    >
+                      <span>官网</span>
+                      <Icon name="external-link" size={12} />
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 成本核算图解与相关价格专题 -->
+    <section class="grid gap-8 lg:grid-cols-12">
+      <div class="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#0B1F3A] lg:col-span-7">
+        <img
+          src="/images/diagrams/package-cost-formula.svg"
+          alt="机场套餐真实有效成本与流量倍率计算公式示意图"
+          width="800"
+          height="280"
+          loading="lazy"
+          class="h-auto w-full"
+        />
+      </div>
+
+      <div class="brand-card flex flex-col justify-between p-6 lg:col-span-5">
+        <div>
+          <h2 class="text-lg font-bold text-[var(--text-primary)]">价格与计费延伸专题</h2>
+          <p class="mt-1 text-xs text-[var(--text-muted)]">深入理解流量倍率、月付与年付周期风险</p>
+          <ul class="mt-4 space-y-2.5 text-sm">
+            <li>
+              <a href="/airport-pricing/" class="font-semibold text-[var(--color-accent-500)] hover:underline">
+                • 机场套餐价格与流量倍率专题 →
+              </a>
+            </li>
+            <li>
+              <a href="/monthly-airports/" class="font-semibold text-[var(--color-accent-500)] hover:underline">
+                • 月付机场推荐：短周期试错策略 →
+              </a>
+            </li>
+            <li>
+              <a href="/yearly-airports/" class="font-semibold text-[var(--color-accent-500)] hover:underline">
+                • 年付机场对比：折扣与长期风险评估 →
+              </a>
+            </li>
+            <li>
+              <a href="/cost-effective-airports/" class="font-semibold text-[var(--color-accent-500)] hover:underline">
+                • 高性价比机场推荐与单位成本模型 →
+              </a>
+            </li>
+            <li>
+              <a href="/cheap-airports/" class="font-semibold text-[var(--color-accent-500)] hover:underline">
+                • 便宜机场推荐与低预算防踩坑提示 →
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const priceBtns = document.querySelectorAll<HTMLButtonElement>('.price-filter-btn');
+  const priceRows = document.querySelectorAll<HTMLTableRowElement>('.price-row');
+  const jumpBtns = document.querySelectorAll<HTMLButtonElement>('.pricing-tier-jump');
+
+  function applyPriceFilter(tier: string) {
+    priceBtns.forEach((b) => {
+      const active = b.dataset.priceFilter === tier;
+      b.setAttribute('aria-pressed', String(active));
+      b.classList.toggle('bg-[var(--color-accent-500)]', active);
+      b.classList.toggle('border-[var(--color-accent-500)]', active);
+      b.classList.toggle('text-white', active);
+      b.classList.toggle('bg-[var(--bg-surface)]', !active);
+      b.classList.toggle('border-[var(--border-subtle)]', !active);
+      b.classList.toggle('text-[var(--text-secondary)]', !active);
+    });
+
+    priceRows.forEach((row) => {
+      const match = tier === 'all' || row.dataset.tier === tier;
+      row.classList.toggle('hidden', !match);
+    });
+  }
+
+  priceBtns.forEach((btn) => {
+    btn.addEventListener('click', () => applyPriceFilter(btn.dataset.priceFilter ?? 'all'));
+  });
+
+  jumpBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tier = btn.dataset.jumpTier ?? 'all';
+      applyPriceFilter(tier);
+      document.getElementById('pricing-matrix')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>

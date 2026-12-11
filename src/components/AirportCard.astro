@@ -1,0 +1,169 @@
+---
+import Icon from './Icon.astro';
+import type { AirportService } from '../lib/services';
+
+interface Props {
+  service?: AirportService;
+  brandName?: string;
+  title?: string;
+  description?: string;
+  href?: string;
+  rating?: number;
+  priceRange?: string;
+  lineTypes?: string[];
+  protocols?: string[];
+  highlights?: string[];
+}
+
+const {
+  service,
+  brandName,
+  title,
+  description,
+  href,
+  rating,
+  priceRange,
+  lineTypes = [],
+  protocols = [],
+  highlights = [],
+} = Astro.props;
+---
+
+{
+  service ? (
+    <article
+      class:list={[
+        'brand-card flex flex-col justify-between p-5',
+        service.isFeatured && 'border-[#1D6FF2] ring-1 ring-[#1D6FF2]/30',
+      ]}
+    >
+      <div>
+        <div class="mb-3 flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span
+              class:list={[
+                'inline-flex h-7 w-7 items-center justify-center rounded-lg font-mono text-xs font-bold',
+                service.isFeatured
+                  ? 'bg-[#1D6FF2] text-white'
+                  : 'bg-[var(--color-accent-soft)] text-[var(--color-accent-500)]',
+              ]}
+            >
+              #{service.rank}
+            </span>
+            <div>
+              <h3 class="text-base font-bold text-[var(--text-primary)]">
+                <a href={service.profileUrl} class="hover:text-[var(--color-accent-500)] transition-colors">
+                  {service.name}
+                </a>
+              </h3>
+              {service.isFeatured && (
+                <span class="text-[11px] font-semibold text-[#1D6FF2]">唯一主推合作展示</span>
+              )}
+            </div>
+          </div>
+          <span class="rounded-md bg-[var(--bg-surface-muted)] px-2 py-1 text-xs font-bold text-[var(--text-primary)]">
+            {service.startingPrice}
+          </span>
+        </div>
+
+        <p class="text-xs leading-relaxed text-[var(--text-secondary)]">{service.description}</p>
+
+        <div class="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+          <span class="rounded border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 py-0.5 font-medium text-[var(--text-primary)]">
+            线路：{service.lineType}
+          </span>
+          <span class="rounded bg-[var(--color-accent-soft)] px-2 py-0.5 font-medium text-[var(--color-accent-500)]">
+            协议：{service.protocol}
+          </span>
+          <span class="rounded bg-[var(--bg-surface-muted)] px-2 py-0.5 font-mono text-[var(--text-secondary)]">
+            优惠码：{service.couponCode}
+          </span>
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
+        <div class="flex items-center gap-2.5">
+          <a href={service.profileUrl} class="font-semibold text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">
+            品牌档案
+          </a>
+          <a href={service.reviewUrl} class="font-semibold text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">
+            深度测评
+          </a>
+        </div>
+        <a
+          href={service.officialUrl}
+          target="_blank"
+          rel="nofollow sponsored noopener noreferrer"
+          class="inline-flex items-center gap-1 rounded-md bg-[var(--color-accent-500)] px-2.5 py-1.5 font-semibold text-white transition-colors hover:bg-[var(--color-accent-600)]"
+        >
+          <span>官网直达</span>
+          <Icon name="external-link" size={12} />
+        </a>
+      </div>
+    </article>
+  ) : (
+    <article class="brand-card flex flex-col justify-between p-6">
+      <div>
+        <div class="mb-3 flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent-500)]">
+              {brandName}
+            </span>
+            <h3 class="mt-0.5 text-lg font-bold leading-snug text-[var(--text-primary)]">
+              <a href={href} class="hover:text-[var(--color-accent-500)] transition-colors">
+                {title}
+              </a>
+            </h3>
+          </div>
+          <div class="flex shrink-0 items-center gap-1 rounded-lg bg-[var(--color-accent-soft)] px-2.5 py-1 text-sm font-bold text-[var(--color-accent-500)]">
+            <Icon name="star" size={14} />
+            <span>{rating !== undefined ? rating.toFixed(1) : '待核验'}</span>
+          </div>
+        </div>
+
+        <p class="text-sm leading-relaxed text-[var(--text-secondary)]">{description}</p>
+
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          {
+            lineTypes.map((line) => (
+              <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-2 py-0.5 text-xs font-medium text-[var(--text-primary)]">
+                {line}
+              </span>
+            ))
+          }
+          {
+            protocols.slice(0, 3).map((proto) => (
+              <span class="rounded-md bg-[var(--color-accent-soft)] px-2 py-0.5 text-xs font-medium text-[var(--color-accent-500)]">
+                {proto}
+              </span>
+            ))
+          }
+        </div>
+
+        {
+          highlights.length > 0 && (
+            <ul class="mt-4 space-y-1.5 text-xs text-[var(--text-secondary)]">
+              {highlights.slice(0, 3).map((point) => (
+                <li class="flex items-center gap-1.5">
+                  <Icon name="check" size={14} class="shrink-0 text-[var(--color-accent-500)]" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+
+      <div class="mt-5 flex items-center justify-between border-t border-[var(--border-subtle)] pt-4">
+        <span class="text-xs font-medium text-[var(--text-muted)]">参考定价：{priceRange}</span>
+        <a
+          href={href}
+          class="inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-accent-500)] hover:underline"
+        >
+          <span>查看评测</span>
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+    </article>
+  )
+}

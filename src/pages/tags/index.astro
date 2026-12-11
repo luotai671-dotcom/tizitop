@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { getAllUnifiedPosts } from '../../lib/content';
+
+const allPosts = await getAllUnifiedPosts();
+const tagCounts = new Map<string, number>();
+for (const post of allPosts) {
+  for (const tag of post.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const tags = [...tagCounts.entries()];
+---
+
+<BaseLayout
+  title="全站内容标签索引 - 梯子TOP"
+  description="按技术关键词与标签检索梯子TOP全站机场评测、线路分析与新手指南。"
+>
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <Breadcrumb items={[{ name: '首页', href: '/' }, { name: '标签索引', href: '/tags/' }]} />
+
+    <header class="mb-8">
+      <h1 class="text-3xl font-extrabold text-[var(--text-primary)]">全站标签索引</h1>
+      <p class="mt-2 text-base text-[var(--text-secondary)]">点击任意标签查看关联技术文章与评测档案。</p>
+    </header>
+
+    <div class="flex flex-wrap gap-3">
+      {
+        tags.map(([tag, count]) => (
+          <a
+            href={`/tags/${encodeURIComponent(tag)}/`}
+            class="brand-card inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)]"
+          >
+            <span>#{tag}</span>
+            <span class="rounded bg-[var(--color-accent-soft)] px-2 py-0.5 text-xs text-[var(--color-accent-500)]">
+              {count}
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

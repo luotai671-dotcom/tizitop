@@ -1,0 +1,360 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import FAQ, { type FaqItem } from '../components/FAQ.astro';
+import Icon from '../components/Icon.astro';
+import { SITE_CONFIG, buildCanonicalUrl } from '../lib/site';
+import { getAllServices, type AirportService } from '../lib/services';
+
+export interface TopicSectionBlock {
+  heading: string;
+  paragraphs: string[];
+  bullets?: string[];
+}
+
+export interface TopicTableData {
+  title: string;
+  headers: string[];
+  rows: string[][];
+}
+
+export interface TopicInternalLink {
+  label: string;
+  href: string;
+  context: string;
+}
+
+export interface TopicPageData {
+  slug: string;
+  title: string;
+  metaTitle: string;
+  metaDescription: string;
+  primaryKeyword: string;
+  secondaryKeywords: string[];
+  categoryLabel: string;
+  coreConclusion: string;
+  background: string[];
+  analysisSections: TopicSectionBlock[];
+  comparisonTable: TopicTableData;
+  recommendations: string[];
+  faqs: FaqItem[];
+  internalLinks: TopicInternalLink[];
+  relatedSlugs: string[];
+}
+
+interface Props {
+  topic: TopicPageData;
+  relatedTopics: Array<{ slug: string; title: string; metaDescription: string }>;
+}
+
+const { topic, relatedTopics } = Astro.props;
+const canonicalPath = `/${topic.slug}/`;
+const canonicalUrl = buildCanonicalUrl(canonicalPath);
+
+function parseStartPrice(priceStr: string): number {
+  const m = priceStr.match(/\d+/);
+  return m ? Number(m[0]) : 999;
+}
+
+function selectBrandsForTopic(slug: string): AirportService[] {
+  const all = getAllServices();
+  if (slug === 'cheap-airports' || slug === 'beginner-airports' || slug === 'monthly-airports') {
+    return all.filter((s) => parseStartPrice(s.startingPrice) <= 15).slice(0, 6);
+  }
+  if (slug === 'cost-effective-airports' || slug === 'airport-pricing' || slug === 'traffic-multiplier-guide') {
+    return all.filter((s) => parseStartPrice(s.startingPrice) <= 20).slice(0, 6);
+  }
+  if (slug === 'iepl-airports' || slug === 'line-quality-guide') {
+    return all.filter((s) => s.lineType.includes('IEPL')).slice(0, 6);
+  }
+  if (slug === 'iplc-airports') {
+    return all.filter((s) => s.lineType.includes('IPLC')).slice(0, 6);
+  }
+  if (slug === 'ai-airports' || slug === 'streaming-airports' || slug === 'cross-border-office') {
+    return all.filter((s) => s.protocol.includes('VLESS') && (s.lineType.includes('IEPL') || s.lineType.includes('IPLC'))).slice(0, 6);
+  }
+  if (slug === 'yearly-airports' || slug === 'high-traffic-airports' || slug === 'multi-device-airports') {
+    return all.filter((s) => parseStartPrice(s.startingPrice) >= 15 && parseStartPrice(s.startingPrice) <= 30).slice(0, 6);
+  }
+  return all.slice(0, 6);
+}
+
+const topicBrands = selectBrandsForTopic(topic.slug);
+
+const webPageJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: topic.title,
+  description: topic.metaDescription,
+  author: {
+    '@type': 'Organization',
+    name: `${SITE_CONFIG.brandName}编辑部`,
+    url: SITE_CONFIG.siteUrl,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: `${SITE_CONFIG.brandName} (${SITE_CONFIG.englishName})`,
+    url: SITE_CONFIG.siteUrl,
+  },
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': canonicalUrl,
+  },
+  inLanguage: 'zh-CN',
+};
+---
+
+<BaseLayout
+  title={topic.metaTitle}
+  description={topic.metaDescription}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={webPageJsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <Breadcrumb
+      items={[
+        { name: '首页', href: '/' },
+        { name: topic.categoryLabel, href: canonicalPath },
+        { name: topic.title, href: canonicalPath },
+      ]}
+    />
+
+    <div class="grid gap-10 lg:grid-cols-12">
+      <article class="lg:col-span-8">
+        <header class="mb-8 border-b border-[var(--border-subtle)] pb-6">
+          <div class="mb-3 flex flex-wrap items-center gap-2 text-xs">
+            <span class="rounded-full bg-[var(--color-accent-soft)] px-3 py-1 font-semibold text-[var(--color-accent-500)]">
+              {topic.categoryLabel}
+            </span>
+            <span class="rounded bg-[var(--bg-surface-muted)] px-2.5 py-1 text-[var(--text-muted)]">
+              专题主题：{topic.primaryKeyword}
+            </span>
+          </div>
+
+          <h1 class="text-2xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-3xl lg:text-4xl">
+            {topic.title}
+          </h1>
+          <p class="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+            {topic.metaDescription}
+          </p>
+        </header>
+
+        <!-- 1. 核心结论 -->
+        <section id="core-conclusion" class="mb-8 rounded-xl border border-[var(--color-accent-500)]/40 bg-[var(--color-accent-soft)] p-6">
+          <h2 class="mb-2.5 flex items-center gap-2 text-lg font-bold text-[var(--text-primary)]">
+            <Icon name="compass" size={18} class="text-[var(--color-accent-500)]" />
+            <span>核心结论</span>
+          </h2>
+          <p class="text-sm leading-relaxed text-[var(--text-primary)] sm:text-base">{topic.coreConclusion}</p>
+        </section>
+
+        <div class="mb-10 empty:hidden">
+          <slot name="showcase" />
+        </div>
+
+        <!-- 2. 主题背景 -->
+        <section id="topic-background" class="mb-8 space-y-3">
+          <h2 class="border-b border-[var(--border-subtle)] pb-2 text-xl font-bold text-[var(--text-primary)]">
+            主题背景与常见痛点
+          </h2>
+          {topic.background.map((p) => <p class="text-base leading-relaxed text-[var(--text-secondary)]">{p}</p>)}
+        </section>
+
+        <!-- 3. 详细分析 -->
+        <div class="space-y-8">
+          {
+            topic.analysisSections.map((sec, idx) => (
+              <section id={`analysis-${idx + 1}`} class="space-y-3">
+                <h2 class="border-b border-[var(--border-subtle)] pb-2 text-xl font-bold text-[var(--text-primary)]">
+                  {sec.heading}
+                </h2>
+                {sec.paragraphs.map((p) => (
+                  <p class="text-base leading-relaxed text-[var(--text-secondary)]">{p}</p>
+                ))}
+                {sec.bullets && sec.bullets.length > 0 && (
+                  <ul class="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-sm text-[var(--text-secondary)]">
+                    {sec.bullets.map((b) => (
+                      <li class="flex items-start gap-2">
+                        <Icon name="check-circle" size={16} class="mt-0.5 shrink-0 text-[var(--color-accent-500)]" />
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))
+          }
+        </div>
+
+        <!-- 4. 实用对比表 -->
+        <section id="comparison-table" class="mt-10">
+          <h2 class="mb-4 text-xl font-bold text-[var(--text-primary)]">{topic.comparisonTable.title}</h2>
+          <div class="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-xs text-[var(--text-muted)]">
+                <tr>
+                  {topic.comparisonTable.headers.map((h) => <th class="px-4 py-3 font-semibold">{h}</th>)}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
+                {
+                  topic.comparisonTable.rows.map((row) => (
+                    <tr>
+                      {row.map((cell, cIdx) => (
+                        <td class={cIdx === 0 ? 'px-4 py-3 font-semibold text-[var(--text-primary)]' : 'px-4 py-3'}>
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4.5 23家品牌库关联资料参考 -->
+        <section id="brand-library-ref" class="mt-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-bold text-[var(--text-primary)]">23家品牌库相关资料参考（读取自统一数据中心）</h2>
+              <p class="mt-1 text-xs text-[var(--text-muted)]">
+                区分说明：以下品牌序号为商业合作展示顺序，价格/线路/协议为已提供资料，实际速度、在线率与晚高峰表现均待用户月付实测核验，不构成第三方客观测速排名。
+              </p>
+            </div>
+            <a href="/rankings/" class="text-xs font-semibold text-[var(--color-accent-500)] hover:underline">
+              查看完整23家排行榜 →
+            </a>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            {topicBrands.map((brand) => (
+              <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-[var(--text-primary)]">
+                    #{brand.rank} {brand.name}
+                  </span>
+                  <span class="rounded bg-[var(--color-accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--color-accent-500)]">
+                    {brand.startingPrice}
+                  </span>
+                </div>
+                <div class="mt-2 space-y-1 text-xs text-[var(--text-secondary)]">
+                  <div>线路资料：{brand.lineType} · 协议：{brand.protocol}</div>
+                  <div>优惠码：{brand.couponCode} · 状态：{brand.dataStatus}</div>
+                  <div class="text-[11px] text-[var(--text-muted)]">
+                    实测记录：未提供第三方长期实测，建议先月付核验
+                  </div>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-2.5 text-xs font-semibold">
+                  <a href={brand.profileUrl} class="text-[var(--color-accent-500)] hover:underline">
+                    品牌档案
+                  </a>
+                  <span class="text-[var(--text-muted)]">·</span>
+                  <a href={brand.reviewUrl} class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">
+                    深度测评
+                  </a>
+                  <span class="text-[var(--text-muted)]">·</span>
+                  <a
+                    href={brand.officialUrl}
+                    target="_blank"
+                    rel="nofollow sponsored noopener noreferrer"
+                    class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]"
+                  >
+                    官网入口(合作)
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- 5. 用户选购或使用建议 -->
+        <section id="recommendations" class="mt-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+          <h2 class="mb-4 flex items-center gap-2 text-xl font-bold text-[var(--text-primary)]">
+            <Icon name="shield-check" size={20} class="text-[var(--color-accent-500)]" />
+            <span>实用选购与使用建议</span>
+          </h2>
+          <ol class="space-y-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            {
+              topic.recommendations.map((rec, idx) => (
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-soft)] font-mono text-xs font-bold text-[var(--color-accent-500)]">
+                    {idx + 1}
+                  </span>
+                  <span>{rec}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+
+        <!-- 6. 相关FAQ -->
+        <FAQ items={topic.faqs} title={`${topic.primaryKeyword} 常见问题`} />
+
+        <!-- 7. 相关推荐 -->
+        {relatedTopics.length > 0 && (
+          <section class="mt-10">
+            <h2 class="mb-4 text-xl font-bold text-[var(--text-primary)]">相关专题推荐</h2>
+            <div class="grid gap-4 sm:grid-cols-2">
+              {relatedTopics.map((rt) => (
+                <a href={`/${rt.slug}/`} class="brand-card p-5">
+                  <h3 class="text-base font-bold text-[var(--text-primary)]">{rt.title}</h3>
+                  <p class="mt-1.5 line-clamp-2 text-xs text-[var(--text-secondary)]">{rt.metaDescription}</p>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+      </article>
+
+      <!-- Sidebar: Page TOC + Contextual Internal Links -->
+      <aside class="space-y-6 lg:col-span-4">
+        <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 lg:sticky lg:top-24">
+          <h2 class="mb-3 flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+            <Icon name="list" size={16} class="text-[var(--color-accent-500)]" />
+            <span>本页结构导航</span>
+          </h2>
+          <ul class="space-y-1.5 text-sm text-[var(--text-secondary)]">
+            <li><a href="#core-conclusion" class="block rounded px-2 py-1 hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-accent-500)]">核心结论</a></li>
+            <li><a href="#topic-background" class="block rounded px-2 py-1 hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-accent-500)]">主题背景与常见痛点</a></li>
+            {
+              topic.analysisSections.map((sec, idx) => (
+                <li>
+                  <a
+                    href={`#analysis-${idx + 1}`}
+                    class="block rounded px-2 py-1 hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-accent-500)]"
+                  >
+                    {sec.heading}
+                  </a>
+                </li>
+              ))
+            }
+            <li><a href="#comparison-table" class="block rounded px-2 py-1 hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-accent-500)]">{topic.comparisonTable.title}</a></li>
+            <li><a href="#brand-library-ref" class="block rounded px-2 py-1 hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-accent-500)]">23家品牌库关联资料</a></li>
+            <li><a href="#recommendations" class="block rounded px-2 py-1 hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-accent-500)]">实用选购与使用建议</a></li>
+          </ul>
+
+          <div class="mt-6 border-t border-[var(--border-subtle)] pt-5">
+            <h3 class="mb-3 flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+              <Icon name="link" size={15} class="text-[var(--color-accent-500)]" />
+              <span>延伸阅读与站内关联</span>
+            </h3>
+            <ul class="space-y-2.5 text-xs">
+              {
+                topic.internalLinks.map((link) => (
+                  <li class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3">
+                    <a href={link.href} class="font-semibold text-[var(--color-accent-500)] hover:underline">
+                      {link.label} →
+                    </a>
+                    <p class="mt-1 text-[var(--text-muted)]">{link.context}</p>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

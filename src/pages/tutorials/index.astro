@@ -1,0 +1,471 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import TutorialPlatformNav from '../../components/TutorialPlatformNav.astro';
+import TutorialSidebar from '../../components/TutorialSidebar.astro';
+import ClientCard from '../../components/ClientCard.astro';
+import ClientInteractiveCompare from '../../components/ClientInteractiveCompare.astro';
+import Icon from '../../components/Icon.astro';
+import {
+  ALL_TEN_CHANNELS,
+  CLIENTS,
+  AI_TOOLS,
+} from '../../data/tutorialsCenter';
+
+const guides = (await getCollection('guides', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const sections = [
+  { id: 'channels', label: '1. 多平台客户端导航' },
+  { id: 'os-hot-tracks', label: '2-6. 五大系统热门教程' },
+  { id: 'ai-zone', label: '7. AI 工具教程专区' },
+  { id: 'special-topics', label: '8-11. 专题、入门与排错' },
+  { id: 'client-compare', label: '同平台客户端对比工具' },
+  { id: 'client-directory', label: '全平台客户端目录筛选' },
+  { id: 'guides-articles', label: '12. 最新更新文章' },
+];
+
+const osTracks = [
+  {
+    id: 'windows-hot',
+    title: '2. Windows 热门教程',
+    channelHref: '/tutorials/windows/',
+    items: [
+      { title: 'Clash Verge Rev 完整安装与配置教程', href: '/guides/clash-verge-rev-windows-guide/' },
+      { title: 'v2rayN 下载安装与订阅配置教程', href: '/guides/v2rayn-windows-guide/' },
+      { title: 'Mihomo Party 使用教程', href: '/guides/mihomo-party-windows-guide/' },
+      { title: 'Windows 系统代理与 TUN 模式配置教程', href: '/guides/windows-system-proxy-tun-guide/' },
+      { title: 'Windows 代理连接失败排查教程', href: '/guides/windows-proxy-troubleshooting-guide/' },
+    ],
+  },
+  {
+    id: 'macos-hot',
+    title: '3. macOS 热门教程',
+    channelHref: '/tutorials/macos/',
+    items: [
+      { title: 'macOS Clash Verge Rev 安装教程', href: '/guides/macos-clash-verge-rev-guide/' },
+      { title: 'macOS Mihomo Party 使用教程', href: '/guides/macos-mihomo-party-guide/' },
+      { title: 'Stash 客户端配置教程（macOS）', href: '/guides/macos-stash-guide/' },
+      { title: 'sing-box macOS 配置教程', href: '/guides/macos-sing-box-guide/' },
+    ],
+  },
+  {
+    id: 'ios-hot',
+    title: '4. iOS 热门教程',
+    channelHref: '/tutorials/ios/',
+    items: [
+      { title: 'Shadowrocket 小火箭完整使用教程', href: '/guides/ios-shadowrocket-guide/' },
+      { title: 'Stash iOS 配置教程', href: '/guides/ios-stash-guide/' },
+      { title: 'Surge iOS 配置教程', href: '/guides/ios-surge-guide/' },
+      { title: 'Quantumult X 配置教程', href: '/guides/ios-quantumult-x-guide/' },
+    ],
+  },
+  {
+    id: 'android-hot',
+    title: '5. Android 热门教程',
+    channelHref: '/tutorials/android/',
+    items: [
+      { title: 'v2rayNG 完整配置教程', href: '/guides/android-v2rayng-guide/' },
+      { title: 'NekoBox 使用教程', href: '/guides/android-nekobox-guide/' },
+      { title: 'Android Mihomo 客户端配置教程', href: '/guides/android-mihomo-guide/' },
+      { title: 'sing-box Android 配置教程', href: '/guides/android-sing-box-guide/' },
+    ],
+  },
+  {
+    id: 'linux-hot',
+    title: '6. Linux 教程',
+    channelHref: '/tutorials/linux/',
+    items: [
+      { title: 'Linux sing-box 安装配置教程', href: '/guides/linux-sing-box-guide/' },
+      { title: 'Linux 命令行代理使用教程', href: '/guides/linux-cli-proxy-guide/' },
+      { title: 'Linux DNS 与 TUN 网络配置教程', href: '/guides/linux-dns-tun-guide/' },
+    ],
+  },
+];
+
+const collectionJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: '多平台客户端与 AI 工具使用教程中心 - 梯子TOP',
+  description:
+    '覆盖 Windows、macOS、iOS、Android、Linux 全平台客户端安装配置、12 款 AI 工具使用诊断、同平台客户端对比及故障排查指南。',
+  url: 'https://2027tizitop.blog/tutorials/',
+};
+---
+
+<BaseLayout
+  title="多平台客户端与 AI 工具使用教程中心 - 梯子TOP"
+  description="覆盖 Windows、macOS、iOS、Android、Linux 全平台客户端选型安装、订阅导入、Clash 与 Shadowrocket 小火箭专题、同平台客户端对比、网络排错及 12 款 AI 工具网络配置指南。"
+  canonicalPath="/tutorials/"
+  jsonLd={collectionJsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <Breadcrumb items={[{ name: '首页', href: '/' }, { name: '使用教程', href: '/tutorials/' }]} />
+
+    <header class="mb-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+      <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-[var(--color-accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-accent-500)]">
+        <Icon name="book-open" size={14} />
+        <span>梯子TOP 多平台客户端与 AI 工具教程中心</span>
+      </div>
+      <h1 class="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+        全平台代理客户端与 AI 工具使用教程导航
+      </h1>
+      <p class="mt-3 max-w-3xl text-base leading-relaxed text-[var(--text-secondary)]">
+        从操作系统选型、正版来源核验、订阅导入到 AI 工具合规连接诊断，按您的设备或实际问题快速直达对应长文指南与同平台客户端横向对比。
+      </p>
+    </header>
+
+    <TutorialPlatformNav activeId="portal" />
+
+    <div class="flex flex-col gap-8 lg:flex-row">
+      <TutorialSidebar sections={sections} activeChannelId="portal" />
+
+      <div class="min-w-0 flex-1 space-y-14">
+        <!-- 1. 多平台客户端导航 -->
+        <section id="channels" class="scroll-mt-24">
+          <div class="mb-5">
+            <h2 class="text-2xl font-bold text-[var(--text-primary)]">1. 多平台客户端与专题导航</h2>
+            <p class="mt-1 text-sm text-[var(--text-secondary)]">
+              按操作系统、专题工具或故障排查进入独立专题频道
+            </p>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {ALL_TEN_CHANNELS.map((ch) => (
+              <a
+                href={ch.href}
+                class="brand-card group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-all hover:border-[var(--color-accent-500)]"
+              >
+                <div>
+                  <div class="mb-3 flex items-center justify-between">
+                    <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent-500)]">
+                      <Icon name={ch.icon} size={18} />
+                    </span>
+                    <Icon
+                      name="arrow-right"
+                      size={16}
+                      class="text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--color-accent-500)]"
+                    />
+                  </div>
+                  <h3 class="text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--color-accent-500)]">
+                    {ch.label}
+                  </h3>
+                  <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {ch.description}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <!-- 2-6. Windows / macOS / iOS / Android / Linux 热门教程 -->
+        <section id="os-hot-tracks" class="scroll-mt-24 space-y-6">
+          <div>
+            <h2 class="text-2xl font-bold text-[var(--text-primary)]">2-6. 五大操作系统热门客户端教程</h2>
+            <p class="mt-1 text-sm text-[var(--text-secondary)]">
+              每篇均为 2000+ 字完整实操指南，涵盖来源核验、订阅导入、分流与排错流程
+            </p>
+          </div>
+          <div class="grid gap-5 md:grid-cols-2">
+            {osTracks.map((track) => (
+              <div id={track.id} class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+                <div class="mb-3 flex items-center justify-between gap-2">
+                  <h3 class="text-lg font-bold text-[var(--text-primary)]">{track.title}</h3>
+                  <a
+                    href={track.channelHref}
+                    class="shrink-0 text-xs font-semibold text-[var(--color-accent-500)] hover:underline"
+                  >
+                    进入频道 →
+                  </a>
+                </div>
+                <ul class="space-y-2">
+                  {track.items.map((item) => (
+                    <li>
+                      <a
+                        href={item.href}
+                        class="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-sm text-[var(--text-primary)] transition-colors hover:border-[var(--color-accent-500)] hover:text-[var(--color-accent-500)]"
+                      >
+                        <span>{item.title}</span>
+                        <Icon name="chevron-right" size={14} class="shrink-0 text-[var(--text-muted)]" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- 7. AI 工具教程 -->
+        <section id="ai-zone" class="scroll-mt-24">
+          <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-bold text-[var(--text-primary)]">7. AI 工具网络配置与使用教程（12 款）</h2>
+              <p class="mt-1 text-sm text-[var(--text-secondary)]">
+                每款工具均提供完整长文教程与快速多端参数卡，仅包含合规连接诊断与客户端规则配置
+              </p>
+            </div>
+            <a
+              href="/tutorials/ai-tools/"
+              class="inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-accent-500)] hover:underline"
+            >
+              <span>进入 AI 工具专题总览</span>
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {AI_TOOLS.map((tool) => (
+              <div class="brand-card flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-bold text-[var(--text-primary)]">{tool.name}</h3>
+                    <span class="text-xs text-[var(--text-muted)]">{tool.vendor}</span>
+                  </div>
+                  <p class="mt-1 text-xs text-[var(--text-secondary)]">{tool.category}</p>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-2.5 text-xs font-semibold">
+                  <a href={`/guides/ai-${tool.slug}-guide/`} class="text-[var(--color-accent-500)] hover:underline">
+                    2000字完整教程
+                  </a>
+                  <span class="text-[var(--text-muted)]">·</span>
+                  <a href={`/tutorials/ai-tools/${tool.slug}/`} class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">
+                    多端速查卡
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- 8-11. Clash专题 / Shadowrocket专题 / 新手入门 / 网络连接故障排查 -->
+        <section id="special-topics" class="scroll-mt-24 space-y-5">
+          <div>
+            <h2 class="text-2xl font-bold text-[var(--text-primary)]">8-11. 核心专题、新手入门与网络故障排查</h2>
+            <p class="mt-1 text-sm text-[var(--text-secondary)]">
+              按使用场景直达 Clash 生态、小火箭专题、入门选型或系统化四步排错
+            </p>
+          </div>
+          <div class="grid gap-5 md:grid-cols-2">
+            <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <h3 class="text-lg font-bold text-[var(--text-primary)]">8. Clash 专题与 Mihomo 生态</h3>
+              <p class="mt-1 text-xs text-[var(--text-secondary)]">
+                Clash Verge Rev → Mihomo Party → 规则分流 → TUN 虚拟网卡配置体系
+              </p>
+              <div class="mt-3 space-y-2 text-sm">
+                <a href="/tutorials/clash/" class="block text-[var(--color-accent-500)] hover:underline">→ Clash 系列与 Mihomo 内核专题中心</a>
+                <a href="/guides/clash-verge-rev-windows-guide/" class="block text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">→ Clash Verge Rev 安装与覆写配置</a>
+                <a href="/guides/mihomo-party-windows-guide/" class="block text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">→ Mihomo Party 图形化连接监控教程</a>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <h3 class="text-lg font-bold text-[var(--text-primary)]">9. Shadowrocket 小火箭专题</h3>
+              <p class="mt-1 text-xs text-[var(--text-secondary)]">
+                iOS 正版获取边界 → 订阅导入 → 配置路由 → 按需连接与省电优化
+              </p>
+              <div class="mt-3 space-y-2 text-sm">
+                <a href="/tutorials/shadowrocket/" class="block text-[var(--color-accent-500)] hover:underline">→ Shadowrocket 小火箭专题导航页</a>
+                <a href="/guides/ios-shadowrocket-guide/" class="block text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">→ Shadowrocket 小火箭完整长文使用教程</a>
+                <a href="/guides/ios-stash-guide/" class="block text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">→ iOS Stash 与小火箭对比选型参考</a>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <h3 class="text-lg font-bold text-[var(--text-primary)]">10. 新手入门必读路径</h3>
+              <p class="mt-1 text-xs text-[var(--text-secondary)]">
+                从套餐流量倍率识别到完成首次订阅导入的零门槛路径
+              </p>
+              <div class="mt-3 space-y-2 text-sm">
+                <a href="/guides/beginner-selection-guide/" class="block text-[var(--color-accent-500)] hover:underline">→ 2027 机场选购入门指南（套餐与倍率）</a>
+                <a href="/guides/clash-verge-rev-windows-guide/" class="block text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">→ Windows 新手首选：Clash Verge Rev 教程</a>
+                <a href="/guides/android-v2rayng-guide/" class="block text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">→ Android 轻量首选：v2rayNG 配置教程</a>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <h3 class="text-lg font-bold text-[var(--text-primary)]">11. 网络连接故障排查专区</h3>
+              <p class="mt-1 text-xs text-[var(--text-secondary)]">
+                系统化定位节点超时、系统代理残留、DNS 泄漏与 TUN 冲突
+              </p>
+              <div class="mt-3 space-y-2 text-sm">
+                <a href="/tutorials/troubleshooting/" class="block text-[var(--color-accent-500)] hover:underline">→ 代理网络故障排查四步定位法专题</a>
+                <a href="/guides/windows-proxy-troubleshooting-guide/" class="block text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">→ Windows 代理连接失败系统排查教程</a>
+                <a href="/guides/linux-dns-tun-guide/" class="block text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">→ Linux DNS 解析环路与 TUN 排错指南</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Client Interactive Compare Tool -->
+        <ClientInteractiveCompare />
+
+        <!-- Interactive Client Directory -->
+        <section id="client-directory" class="scroll-mt-24">
+          <div class="mb-5">
+            <h2 class="text-2xl font-bold text-[var(--text-primary)]">全平台客户端目录与状态核验</h2>
+            <p class="mt-1 text-sm text-[var(--text-secondary)]">
+              按平台筛选或搜索客户端名称、协议（如 VLESS、Hysteria2），点击卡片查看教程与配置代码
+            </p>
+          </div>
+
+          <div class="mb-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div class="flex flex-wrap gap-2" role="group" aria-label="按平台筛选客户端">
+                {[
+                  { id: 'all', label: '全部平台' },
+                  { id: 'windows', label: 'Windows' },
+                  { id: 'macos', label: 'macOS' },
+                  { id: 'ios', label: 'iOS' },
+                  { id: 'android', label: 'Android' },
+                  { id: 'linux', label: 'Linux' },
+                ].map((tab, idx) => (
+                  <button
+                    type="button"
+                    data-filter-platform={tab.id}
+                    aria-pressed={idx === 0 ? 'true' : 'false'}
+                    class={`cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                      idx === 0
+                        ? 'bg-[var(--color-accent-500)] text-white'
+                        : 'bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+              <div class="relative w-full md:w-64">
+                <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[var(--text-muted)]">
+                  <Icon name="search" size={16} />
+                </span>
+                <input
+                  id="client-search-input"
+                  type="search"
+                  placeholder="搜索客户端或协议..."
+                  aria-label="搜索客户端或协议"
+                  class="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] py-2 pr-3 pl-9 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--color-accent-500)] focus:outline-none"
+                />
+              </div>
+            </div>
+            <div id="client-filter-count" class="mt-3 text-xs text-[var(--text-muted)]">
+              当前显示 {CLIENTS.length} 款客户端与命令行方案
+            </div>
+          </div>
+
+          <div id="client-cards-grid" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {CLIENTS.map((client) => (
+              <ClientCard client={client} />
+            ))}
+          </div>
+
+          <div
+            id="client-empty-state"
+            class="hidden rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center"
+          >
+            <p class="text-sm font-medium text-[var(--text-primary)]">未找到匹配的客户端教程</p>
+            <p class="mt-1 text-xs text-[var(--text-muted)]">可尝试清除搜索关键词或切换为「全部平台」</p>
+            <button
+              id="client-filter-reset"
+              type="button"
+              class="mt-4 cursor-pointer rounded-lg bg-[var(--color-accent-500)] px-4 py-2 text-xs font-semibold text-white"
+            >
+              重置筛选条件
+            </button>
+          </div>
+        </section>
+
+        <!-- 12. 最新更新文章 -->
+        <section id="guides-articles" class="scroll-mt-24">
+          <div class="mb-5 flex items-end justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-bold text-[var(--text-primary)]">12. 最新更新长文教程（共 {guides.length} 篇）</h2>
+              <p class="mt-1 text-sm text-[var(--text-secondary)]">
+                全站已发布的客户端安装、系统排错与 AI 工具深度教程归档
+              </p>
+            </div>
+            <a href="/guides/" class="text-sm font-semibold text-[var(--color-accent-500)] hover:underline">
+              查看全部指南
+            </a>
+          </div>
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {guides.slice(0, 12).map((guide) => (
+              <ArticleCard
+                title={guide.data.title}
+                description={guide.data.description}
+                href={`/guides/${guide.id}/`}
+                category={guide.data.category}
+                pubDate={guide.data.pubDate}
+                tags={guide.data.tags}
+              />
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      const buttons = document.querySelectorAll('[data-filter-platform]');
+      const searchInput = document.getElementById('client-search-input');
+      const cards = document.querySelectorAll('[data-client-card]');
+      const countEl = document.getElementById('client-filter-count');
+      const emptyEl = document.getElementById('client-empty-state');
+      const resetBtn = document.getElementById('client-filter-reset');
+      let currentPlatform = 'all';
+
+      function applyFilter() {
+        const q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const p = card.getAttribute('data-platform') || '';
+          const kw = card.getAttribute('data-keywords') || '';
+          const matchPlatform = currentPlatform === 'all' || p === currentPlatform;
+          const matchQuery = !q || kw.indexOf(q) !== -1;
+          if (matchPlatform && matchQuery) {
+            card.classList.remove('hidden');
+            visible += 1;
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+
+        if (countEl) {
+          countEl.textContent = '当前显示 ' + visible + ' 款客户端与命令行方案';
+        }
+        if (emptyEl) {
+          emptyEl.classList.toggle('hidden', visible > 0);
+        }
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentPlatform = btn.getAttribute('data-filter-platform') || 'all';
+          buttons.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.className = active
+              ? 'cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium transition-colors bg-[var(--color-accent-500)] text-white'
+              : 'cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium transition-colors bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]';
+          });
+          applyFilter();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilter);
+      }
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          currentPlatform = 'all';
+          if (searchInput) searchInput.value = '';
+          const firstBtn = document.querySelector('[data-filter-platform="all"]');
+          if (firstBtn) firstBtn.click();
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,109 @@
+---
+title: "sing-box Android 配置教程（SFA 官方客户端与 JSON 规则集）"
+description: "详述 sing-box 官方 Android 客户端（SFA）的 GitHub 与 Google Play 来源核验、JSON 配置导入、VpnService、分应用代理、DNS、IPv6 及排查。"
+primaryKeyword: "sing-box Android教程"
+secondaryKeywords: ["SFA客户端", "Android sing-box配置", "sing-box JSON订阅"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["Android", "sing-box", "SFA", "JSON配置"]
+difficulty: "进阶"
+estimatedMinutes: 10
+coverImage: "/images/tutorials/android-perapp-battery.svg"
+coverAlt: "sing-box Android SFA 分应用代理与后台保活示意图"
+faqs:
+  - question: "sing-box Android (SFA) 是免费开源软件吗？从哪里下载？"
+    answer: "是的，SFA（sing-box for Android）由原作者开源免费提供，可在 GitHub 官方仓库 SagerNet/sing-box 的 Releases 页面下载 APK，也可在 Google Play 商店认准官方发布包安装。"
+  - question: "为什么把机场的 Clash 链接导入 sing-box Android 会直接报错？"
+    answer: "因为官方 sing-box 原生客户端只解析标准的 sing-box JSON 配置文件，无法直接读取 Clash YAML 或 V2Ray Base64 格式。使用前请确认机场面板提供了 sing-box 专用订阅链接，或者换用支持多格式的 v2rayNG / NekoBox。"
+  - question: "SFA 相比其他客户端在手机端有什么优势？"
+    answer: "SFA 基于 Go 语言原生构建且界面极简，完全遵循现代 rule-set 二进制规则集架构，内存占用与待机耗电在 Android 客户端中表现非常出色，非常适合已经统一使用 sing-box 生态的跨平台用户。"
+---
+
+## 软件介绍
+
+**sing-box for Android（简称 SFA）** 是通用代理平台项目 sing-box 官方推出的原生 Android 图形客户端。与社区衍生外壳不同，SFA 直接由核心作者团队维护，在协议同步速度、内存调度效率以及对现代 `.srs` 二进制规则集（`rule-set`）的支持上处于最前沿。
+
+如果你已经在 Linux、macOS（SFM）或 Windows 上使用 sing-box 统一管理自己的代理配置，那么在 Android 手机上部署 SFA 可以让全平台实现完全一致的路由逻辑、DNS 防泄漏策略以及极低功耗的后台长连接表现。
+
+## 官方项目及下载来源核验
+
+<img src="/images/tutorials/source-verify-flow.svg" alt="sing-box Android SFA 官方仓库与 Google Play 来源核验图" loading="lazy" />
+
+- **官方开源地址**：GitHub 仓库 `SagerNet/sing-box`。
+- **商店与安装包**：完全免费开源（GPL-3.0）。Android 端除在 GitHub Releases 提供 `SFA-x.x.x-arm64-v8a.apk`（以及 universal 通用包）外，也同步上架了 **Google Play**（请核验包名 `io.nekohasekai.sfa`）。切勿从非官方国内下载站获取 APK。
+
+## 安装、VPN 接口权限与核心机制
+
+安装完成打开 SFA 后，主界面设计非常干练，底部主要包含「Dashboard（仪表盘）」「Groups（策略组）」「Profiles（配置）」「Logs（日志）」等核心页签。
+
+首次在 Dashboard 点击启动开关时，Android 系统会弹出标准的 **`VpnService`** 网络连接授权请求，点击「确定」允许建立本地虚拟网卡隧道。与系统所有 VPN 应用一样，SFA 运行期间不可与企业 VPN 或其他代理 App 同时开启。
+
+## 订阅导入（Remote JSON）与节点切换
+
+使用 SFA 前最重要的一点是确认配置格式：它只接收合法的 **sing-box JSON**。
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="sing-box Android SFA 远程 JSON 配置导入与更新流程" loading="lazy" />
+
+1. 登录你的机场面板，查看是否提供 **sing-box 专用订阅链接**并复制。
+2. 打开 SFA 进入 **「Profiles」** 页签，点击右上角「New Profile（新建配置）」。
+3. 若导入机场提供的订阅链接，将 Type 设为 **「Remote（远程）」**，填写名称与 URL，并开启合理的自动更新频率（如 24 小时），点击保存。若导入自己编写的本地配置文件，Type 选择「Local」导入 `.json` 文件。
+4. 回到 **「Dashboard」**，在配置选择栏选中刚才保存的 Profile 并点击启动。启动后切换到 **「Groups」** 页签，即可像其他客户端一样展开策略组测速或切换具体节点。
+
+## 分应用代理与系统路由配置
+
+由于 sing-box 的分流高度结构化，Android 端的按应用分流可以通过两种方式实现：
+
+<img src="/images/tutorials/android-perapp-battery.svg" alt="sing-box Android 分应用代理与电池后台保活配置示意图" loading="lazy" />
+
+1. **在配置文件 `tun` 入站中定义**：如果你使用自建或可定制的 JSON 配置，可以直接在 `inbounds` 的 `tun` 对象中配置 `exclude_package`（排除指定国产 App 包名）或 `include_package`。这种方式的优点是配置写死在 JSON 中，换机或重新导入时无需再次手工勾选应用。
+2. **使用 SFA 图形端全局设置覆盖**：对于直接使用机场远程订阅的普通用户，进入 SFA 的 **「Settings -> App」** 或网络覆盖设置（具体位置随版本迭代略有差异），即可图形化勾选需要绕过 VPN 隧道的已安装应用。强烈建议将微信、支付宝、手机银行、网购与国内导航地图加入排除名单，让它们直接通过手机本地网络通信，既能避免银行软件的安全风控弹窗，也能大幅减少不必要的隧道转发耗电。
+
+## DNS 配置、rule-set 与 IPv6 注意事项
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="sing-box Android 加密 DNS 与 rule-set 规则集解析流程图" loading="lazy" />
+
+- **规则集加载与缓存**：现代 sing-box 配置依赖远程 `.srs` 二进制规则集实现高速低内存分流。首次启用新 Profile 时，由于需要从远端拉取规则集文件，可能出现前几秒匹配延迟；此时可在 Dashboard 观察几秒并打开 Logs 确认规则集已成功缓存到本地数据库中，后续启动即可秒级生效。
+- **DNS 与 IPv6**：完善的 sing-box JSON 会把国内域名引导至本地可信 DNS（如 `223.5.5.5`），海外域名交由加密 DoH 解析，确保在手机端不发生 DNS 泄漏。如果在移动 4G/5G 网络下遇到部分网站连接缓慢或偶发断流，可在 Profile 或系统设置中排查是否启用了多余的 IPv6 转发；当移动网络 IPv6 与机场节点出口不匹配时，将 `tun` 中的 IPv6 地址段或路由策略调整为优先 IPv4 通常能快速改善稳定性。
+
+## 跨平台协同与适用边界说明
+
+选择 sing-box for Android (SFA) 的核心价值在于“全平台单一配置标准”。如果你在电脑端使用的是 macOS 的 SFM 客户端，或者在家里 Linux 主机上部署了 sing-box 网关，那么在 Android 手机上安装 SFA 后，只需维护同一套经过验证的 JSON 规则集模板，就能在手机、电脑与家庭网络间获得完全一致的域名分流行为、DNS 解析策略与广告/追踪过滤体验，省去了同时维护 Clash YAML 与 Xray 路由两套规则的精力。
+
+不过也必须客观说明它的适用边界：如果你的机场服务商只提供传统 Clash YAML 或 V2Ray Base64 订阅，并没有官方维护的 sing-box JSON 订阅输出，那么强行使用第三方未知在线转换网站把带有账号密钥的订阅转成 JSON，反而会带来订阅泄露的安全风险。遇到这种情况，Android 端更建议直接选择原生支持对应格式的 `v2rayNG` 或活跃维护的 Mihomo 开源分支客户端。
+
+## 后台保活与常见故障排查
+
+尽管 SFA 原生基于 Go 语言构建且极为省电，国产 Android 系统的后台限制依然会导致锁屏断连。务必在手机「设置 -> 应用管理 -> sing-box -> 电池策略」中将其设为 **「无限制」**，允许自启动与后台高耗电，并在多任务界面锁定卡片且保留通知栏常驻状态提示。同时注意在系统「设置 -> VPN」中不要勾选“始终开启 VPN”配合拦截未走代理的流量（除非你明确了解其断网保护机制），以免配置切换期间误阻断本地基础连接。
+
+<img src="/images/tutorials/troubleshooting-4step.svg" alt="sing-box Android SFA 连接故障四步排查流程图" loading="lazy" />
+
+当遇到启动失败或无法上网时，SFA 最强大的排错入口是底部的 **「Logs（日志）」** 页签，按以下四步排查即可快速定位：
+
+1. **立即断开并报 `decode config` 错误**：说明导入的不是合法 sing-box JSON（例如误填了 Clash YAML 链接），或者配置中包含了已被当前最新版本内核弃用的旧字段，需联系机场更新订阅模板或升级配置语法。
+2. **启动成功但网页超时**：检查手机系统时间是否设为自动同步网络时间，登录服务商面板核对套餐剩余流量，并用 5G 与 Wi-Fi 交叉测试排除局部防火墙拦截。
+3. **规则集拉取失败导致启动卡住**：可在已有可用网络（或先临时借用通用节点）下完成一次配置更新与加载，让 `.srs` 规则集文件成功落盘缓存后再切回正常规则分流。
+4. **策略组切换无响应**：进入「Groups」页签对节点执行一次 URL 测试，剔除超时节点并手动选中稳定地区节点，避免长时间停留在已下线的服务器节点上。日常使用中，建议保留官方 Google Play 或 GitHub Releases 自动更新提示，确保内核版本始终与服务商下发的最新 JSON 规则集格式保持同步；如遇大版本跨代升级，提前备份旧配置文件有助于快速比对排查字段差异；同时建议仅从官方仓库更新，避免混用不兼容的第三方魔改内核包，从而在移动网络与桌面环境之间长期维持可靠、统一且低功耗的代理转发体验，减少多端规则不一致带来的排错成本与维护精力消耗。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [v2rayNG 完整配置教程（Android）](/guides/android-v2rayng-guide/)
+- [NekoBox 使用教程（Android）](/guides/android-nekobox-guide/)
+- [Android Mihomo 客户端配置教程](/guides/android-mihomo-guide/)
+
+**跨平台同生态与排错：**
+- [sing-box macOS 配置教程](/guides/macos-sing-box-guide/)
+- [Linux sing-box 安装配置教程](/guides/linux-sing-box-guide/)
+
+**相关 AI 工具教程：**
+- [Claude 使用与网络配置教程](/tutorials/ai-tools/claude/)
+- [Perplexity AI 搜索连接诊断指南](/tutorials/ai-tools/perplexity/)
+
+**网络基础知识：**
+- [VLESS 协议与边缘节点线路核验文章](/articles/bianyuanjiedian-vless-line-verify/)
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+
+**相关机场品牌档案：**
+- [神行加速机场资料档案（15元起步 · IEPL · VLESS）](/brands/shenxing/)

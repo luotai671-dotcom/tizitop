@@ -1,0 +1,113 @@
+---
+title: "Cursor AI 编辑器使用与网络配置教程（TUN 模式与 HTTP/2 排错）"
+description: "详述 Cursor AI 原生 IDE 核心功能、cursor.com 官方入口、多系统桌面端使用方法、TUN 接管、Disable HTTP/2 排错及 Privacy Mode 隐私。"
+primaryKeyword: "Cursor教程"
+secondaryKeywords: ["Cursor网络配置", "Cursor连接失败", "Disable HTTP2 Cursor"]
+pubDate: 2026-12-10
+category: "选购指南"
+tags: ["AI工具", "Cursor", "AI编程", "IDE"]
+difficulty: "进阶"
+estimatedMinutes: 11
+coverImage: "/images/tutorials/system-proxy-vs-tun.svg"
+coverAlt: "Cursor 桌面 IDE 必须使用系统代理或 TUN 模式联网架构图"
+faqs:
+  - question: "为什么我的浏览器能正常打开 ChatGPT 和 Claude，但 Cursor 里的 AI 对话一直提示 Connection failed？"
+    answer: "这是 Cursor 用户最高频遇到的问题，原因通常有两个：第一，仅开启了浏览器扩展代理而未开启操作系统的「系统代理」或「TUN 模式」，导致 Cursor 后台语言进程无法联网；第二，部分代理节点或中转链路对 HTTP/2 长连接支持不佳，可在 Cursor 设置中勾选 Disable HTTP/2 回退为 HTTP/1.1 解决。"
+  - question: "Cursor 有手机版 App 吗？"
+    answer: "没有。Cursor 是基于 VS Code 深度定制的桌面端代码编辑器，目前仅支持 Windows、macOS 与 Linux 桌面操作系统，没有 iOS 或 Android 独立代码编辑客户端。"
+  - question: "使用 Cursor 写公司项目代码时，如何保护源码不被用于模型训练？"
+    answer: "可以在 Cursor Settings 中明确开启「Privacy Mode（隐私模式）」。开启后，官方承诺代码上下文仅用于当前实时推理请求，不会被存储保留或用于后续通用模型的训练。"
+---
+
+## 工具介绍
+
+Cursor 是由 Anysphere 团队打造的新一代 AI 原生集成开发环境（IDE）。它基于开源的 VS Code 架构深度重构，完整兼容开发者原有的 VS Code 插件、主题与快捷键习惯，同时将大语言模型深度嵌入到代码索引、行内预测补全、跨文件重构与终端协同执行的全流程中。
+
+在网络连接特性上，Cursor 与普通网页版 AI 工具截然不同：它在本地同时运行着主界面进程、Extension Host 扩展宿主、Language Server 以及独立的网络请求模块，任何一环没有正确走过稳定代理，都会导致登录失效、Tab 自动补全卡死或 Agent 模式下文件修改中断。
+
+## 核心功能
+
+- **Tab 智能上下文预测**：不仅能补全当前光标后的几行代码，还能预测你接下来在相邻位置或下一个函数的联动修改，一键按下 `Tab` 即可连续跳转应用。
+- **Codebase 全库语义检索**：自动对本地项目代码建立向量索引，提问时无需手动粘贴几十个文件，直接即可让 AI 检索全库相关依赖并给出修改建议。
+- **Agent / Composer 多文件协同**：在编辑面板下达工程任务后，Agent 可以自主检索目录、跨多个文件批量编写代码、并在内置终端执行编译与测试命令验证修复效果。
+
+## 官方入口与平台兼容性
+
+- **官方下载与控制台入口**：`https://www.cursor.com/`。
+- **桌面平台支持**：全面支持 **Windows（x64/arm64）**、**macOS（Apple Silicon/Intel）** 与 **Linux（AppImage/.deb）** 三大桌面系统；**暂无 iOS 与 Android 移动端编辑应用**。
+
+<img src="/images/tutorials/ai-network-routing.svg" alt="Cursor AI 桌面编辑器与固定地区策略组联网架构图" loading="lazy" />
+
+## 注册及登录流程
+
+1. 从 `cursor.com` 下载对应操作系统的官方安装程序并完成安装。
+2. 首次启动后点击右上角或侧边栏登录按钮，软件会自动唤起系统默认浏览器进入授权页面，支持使用 GitHub、Google 账号或常用邮箱完成注册登录。
+3. 授权完成后浏览器会回调唤醒 Cursor 客户端；个人控制台中的额度消耗（Fast Requests / Pro 订阅）与账单管理均在 `cursor.com` 网页端查看。
+
+## Windows 使用方法
+
+在 Windows 10/11 上稳定运行 Cursor，**强烈建议开启代理客户端的 TUN 虚拟网卡模式**。虽然 Cursor 自身设置里也有 `Http: Proxy` 选项，但内置的 Agent 终端命令调用（如执行 `npm` / `pip` / `git`）及部分扩展子进程经常不完全听从单一编辑器代理字段。在 [Clash Verge Rev](/guides/clash-verge-rev-windows-guide/) 或 [v2rayN](/guides/v2rayn-windows-guide/) 中安装并启用 TUN 模式后，整个编辑器主进程及其拉起的后台终端都能无缝走规则分流。如果暂不开 TUN，至少需确保开启「系统代理」并在 Cursor 设置填入 `http://127.0.0.1:7897`（对应你的实际端口）。
+
+## macOS 与移动端生态说明
+
+- **macOS 使用要点**：在 Apple Silicon 或 Intel Mac 上，同样建议配合 [macOS Clash Verge Rev](/guides/macos-clash-verge-rev-guide/) 或 [Stash macOS](/guides/macos-stash-guide/) 开启增强/TUN 模式；如果发现从 Mac 启动台点击图标打开 Cursor 无法走终端代理，开启 TUN 模式即可一劳永逸解决。
+- **iOS 与 Android 说明**：由于代码编写与工程编译依赖桌面文件系统，Cursor 目前没有 iOS 或 Android 手机端编辑应用，移动端仅可用于通过浏览器登录官网个人后台查看订阅状态与账单用量。
+
+## 浏览器与控制台配合
+
+日常使用浏览器访问 `cursor.com` 主要用于三件事：完成账号 OAuth 登录回调、管理 Pro/Business 团队订阅席位，以及查看当月高级模型快速请求配额的使用进度。完成登录回调时，确保浏览器与 Cursor 客户端处于同一稳定支持地区的代理网络下，以免回调 Token 校验超时。
+
+<img src="/images/tutorials/system-proxy-vs-tun.svg" alt="Cursor 编辑器使用系统代理与 TUN 虚拟网卡模式兼容性对比" loading="lazy" />
+
+## 常用功能实操建议
+
+提升 Cursor 实战效率的两个核心习惯：第一，在项目根目录创建一个 `.cursorrules`（或 `.cursor/rules` 目录下的规范文件），用简洁的语言写明当前项目使用的框架版本、目录约定和代码风格要求，这样每次调用 Chat 或 Agent 时模型都会自动遵守工程规范；第二，善用 `@Files`、`@Codebase` 与 `@Docs` 上下文引用精确框定修改范围，避免模型在无关目录里瞎猜。
+
+## 网络连接诊断与合规边界
+
+Cursor 底层集成了来自 Anthropic、OpenAI 与 Google 等多家的推理模型接口，因此其连接稳定性同时受本地代理链路、HTTP/2 协议传输兼容以及底层模型所在地区支持政策影响。本站仅提供合规的网络客户端配置与编辑器排错方案，请遵守官方订阅条款与使用规范。
+
+<img src="/images/tutorials/ai-diagnostics-matrix.svg" alt="Cursor 编辑器 Connection failed 与 HTTP2 异常排查矩阵图" loading="lazy" />
+
+在实际排错过程中，建议按照“先看客户端连接面板、再查 HTTP/2 开关、最后验证内置终端”的顺序推进：首先打开代理客户端的「连接」日志确认 `api2.cursor.sh` 或 `cursor.com` 请求是否真正经过代理节点；其次若日志中出现大量 `EOF` 或流式断开记录，果断在 Cursor 设置里启用 `Disable Http2`；最后在 Cursor 内置终端执行 `curl -I https://www.google.com` 验证子进程是否已成功被 TUN 虚拟网卡接管。同时记得检查全局 DNS 设置，确保在 TUN 模式下海外 API 域名交由加密 DNS 解析，避免本地解析超时拖慢 Tab 补全响应。
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="Cursor 桌面端 TUN 模式下加密 DNS 分流解析示意图" loading="lazy" />
+
+## 团队协作与大型代码库索引优化
+
+在团队引入 Cursor 处理中大型商业代码库时，除了在 `.cursorignore` 中排除构建产物目录（如 `dist/`、`node_modules/`、`target/`）和敏感环境变量外，还可以利用项目根目录下分模块维护的 `.cursor/rules/` 规则文件，为前端组件、后端接口与数据库迁移分别制定清晰的代码风格约束，让团队成员在各自的桌面环境中都能获得高度一致的工程级辅助输出。同时建议定期查看控制台用量面板，合理分配快速请求额度，并在需要长链路跨文件改造时分阶段提交 Git 版本，以便随时回溯审查每一次改动，确保线上主分支代码始终可控，从而在追求开发速度的同时守住工程质量底线，避免大规模 AI 自动改写引入难以排查的隐性缺陷或破坏核心业务逻辑稳定性。
+
+## 常见报错及处理
+
+1. **对话框提示 `Connection failed`、`Request timed out` 或一直转圈**：这是 Cursor 最经典的 HTTP/2 兼容性问题。按下 `Ctrl + ,`（Mac 为 `Cmd + ,`）打开 Cursor Settings，在顶部搜索框输入 `http2`，找到 **`Cursor > General: Disable Http2`** 选项并**勾选开启**，随后重启 Cursor。回退到 HTTP/1.1 后，绝大多数代理环境下的流式超时报错都会立即消失。
+2. **仅开系统代理时 Agent 终端命令联网超时**：开启客户端的 **TUN 虚拟网卡模式**，让编辑器拉起的 PowerShell/Bash 子进程自动获得代理转发能力。
+3. **点击登录后浏览器回调客户端无反应**：手动复制浏览器授权成功页面提供的回调链接或 Token，按照页面提示粘贴回 Cursor 登录框即可完成验证，同时检查本地浏览器是否拦截了自定义协议 `cursor://` 的跳转弹窗。
+
+## 隐私与账号安全
+
+- **强制开启 Privacy Mode**：处理企业内部项目或未公开商业源码前，进入 `Cursor Settings -> General -> Privacy Mode` 确认已切换为 `Enabled`（启用），保障代码片段不被持久留存用于模型训练。
+- **善用 `.cursorignore`**：与 `.gitignore` 类似，在项目根目录添加 `.cursorignore`，将 `.env` 密钥文件、本地数据库文件、证书私钥及超大构建产物目录排除在全库索引之外，从源头杜绝敏感凭证被意外作为上下文上传。
+
+---
+
+### 相关延伸阅读
+
+**客户端配置教程：**
+- [Windows 系统代理与 TUN 模式配置教程](/guides/windows-system-proxy-tun-guide/)
+- [Clash Verge Rev 完整安装与配置教程（Windows）](/guides/clash-verge-rev-windows-guide/)
+- [Linux 命令行代理使用教程](/guides/linux-cli-proxy-guide/)
+
+**系统故障排查：**
+- [Windows 代理连接失败排查教程](/guides/windows-proxy-troubleshooting-guide/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [Windsurf AI 编辑器使用与网络配置教程](/guides/ai-windsurf-guide/)
+- [GitHub Copilot 使用与网络配置教程](/guides/ai-github-copilot-guide/)
+
+**网络基础知识：**
+- [进阶配置：TUN 虚拟网卡与覆写规则](/tutorials/advanced/)
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+
+**相关机场品牌档案：**
+- [极连云机场资料档案（18元起步 · IEPL · VLESS）](/brands/jilianyun/)

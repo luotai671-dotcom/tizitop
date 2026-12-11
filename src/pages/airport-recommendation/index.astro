@@ -1,0 +1,23 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import FeaturedAirport from '../../components/FeaturedAirport.astro';
+import AirportCard from '../../components/AirportCard.astro';
+import { getTopicBySlug, getRelatedTopics } from '../../data/topics';
+import { getAllServices } from '../../lib/services';
+
+const topic = getTopicBySlug('airport-recommendation');
+const relatedTopics = getRelatedTopics(topic.relatedSlugs);
+const services = getAllServices();
+---
+
+<TopicLayout topic={topic} relatedTopics={relatedTopics}>
+  <div slot="showcase" class="space-y-8">
+    <FeaturedAirport />
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-[var(--text-primary)]">23家合作展示机场卡片总览</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {services.map((service) => <AirportCard service={service} />)}
+      </div>
+    </section>
+  </div>
+</TopicLayout>

@@ -1,0 +1,14 @@
+---
+import FAQ, { type FaqItem } from './FAQ.astro';
+
+interface Props {
+  brandName: string;
+  items: FaqItem[];
+}
+
+const { brandName, items } = Astro.props;
+---
+
+<div id="sec-11" class="scroll-mt-24">
+  <FAQ items={items} title={`11 · ${brandName} 常见问题 FAQ（${items.length}问）`} />
+</div>

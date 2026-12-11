@@ -1,0 +1,16 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import AirportRanking from '../../components/AirportRanking.astro';
+import FeaturedAirport from '../../components/FeaturedAirport.astro';
+import { getTopicBySlug, getRelatedTopics } from '../../data/topics';
+
+const topic = getTopicBySlug('rankings');
+const relatedTopics = getRelatedTopics(topic.relatedSlugs);
+---
+
+<TopicLayout topic={topic} relatedTopics={relatedTopics}>
+  <div slot="showcase" class="space-y-8">
+    <FeaturedAirport />
+    <AirportRanking />
+  </div>
+</TopicLayout>

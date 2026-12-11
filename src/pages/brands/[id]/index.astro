@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import Icon from '../../../components/Icon.astro';
+import AirportProfileHero from '../../../components/AirportProfileHero.astro';
+import AirportBasicInfo from '../../../components/AirportBasicInfo.astro';
+import AirportPriceAnalysis from '../../../components/AirportPriceAnalysis.astro';
+import AirportLineAnalysis from '../../../components/AirportLineAnalysis.astro';
+import AirportProtocolAnalysis from '../../../components/AirportProtocolAnalysis.astro';
+import AirportCompatibility from '../../../components/AirportCompatibility.astro';
+import AirportUsageScenarios from '../../../components/AirportUsageScenarios.astro';
+import AirportTestingGuide from '../../../components/AirportTestingGuide.astro';
+import AirportProsCons from '../../../components/AirportProsCons.astro';
+import AirportPurchaseChecklist from '../../../components/AirportPurchaseChecklist.astro';
+import AirportFAQ from '../../../components/AirportFAQ.astro';
+import AirportInteractiveCompare from '../../../components/AirportInteractiveCompare.astro';
+import AirportRelatedReviews from '../../../components/AirportRelatedReviews.astro';
+import { getAllServices } from '../../../lib/services';
+import { getBrandProfileExtra } from '../../../data/brandProfiles';
+import { BRAND_SEO_META } from '../../../data/profiles/seoMeta';
+
+export async function getStaticPaths() {
+  const services = getAllServices();
+  return services.map((service) => ({
+    params: { id: service.id },
+    props: { service },
+  }));
+}
+
+const { service } = Astro.props;
+const allServices = getAllServices();
+const extra = getBrandProfileExtra(service);
+const seoMeta = BRAND_SEO_META[service.id];
+
+const profileToc = [
+  { id: 'sec-01', num: '01', label: '品牌基本资料' },
+  { id: 'sec-02', num: '02', label: '套餐价格分析' },
+  { id: 'sec-03', num: '03', label: '线路架构分析' },
+  { id: 'sec-04', num: '04', label: '协议技术分析' },
+  { id: 'sec-05', num: '05', label: '流量与倍率分析' },
+  { id: 'sec-06', num: '06', label: '客户端使用说明' },
+  { id: 'sec-07', num: '07', label: '使用场景分析' },
+  { id: 'sec-08', num: '08', label: '稳定性核验指南' },
+  { id: 'sec-09', num: '09', label: '优势与需要注意的问题' },
+  { id: 'sec-10', num: '10', label: '购买前检查清单' },
+  { id: 'sec-11', num: '11', label: '常见问题 FAQ' },
+  { id: 'sec-compare', num: '对比', label: '2～4家品牌交互对比' },
+  { id: 'sec-12', num: '12', label: '综合总结与延伸阅读' },
+];
+---
+
+<BaseLayout
+  title={seoMeta.title}
+  description={seoMeta.description}
+  canonicalPath={service.profileUrl}
+>
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <Breadcrumb
+        items={[
+          { name: '首页', href: '/' },
+          { name: '23家机场横向对比', href: '/airport-comparison/' },
+          { name: `${service.name}品牌档案`, href: service.profileUrl },
+        ]}
+      />
+
+      <!-- 品牌快速切换器 -->
+      <div class="flex items-center gap-2 text-xs">
+        <label for="brand-switcher" class="shrink-0 font-semibold text-[var(--text-muted)]">
+          切换品牌档案：
+        </label>
+        <select
+          id="brand-switcher"
+          class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--color-accent-500)] focus:outline-none"
+        >
+          {
+            allServices.map((item) => (
+              <option value={item.profileUrl} selected={item.id === service.id}>
+                #{item.rank} {item.name}（{item.startingPrice}）
+              </option>
+            ))
+          }
+        </select>
+      </div>
+    </div>
+
+    <AirportProfileHero service={service} extra={extra} />
+
+    <!-- 移动端可折叠目录 -->
+    <details class="mt-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 lg:hidden">
+      <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-[var(--text-primary)]">
+        <span class="flex items-center gap-2">
+          <Icon name="list" size={16} class="text-[var(--color-accent-500)]" />
+          <span>档案目录与交互对比（点击展开/折叠）</span>
+        </span>
+        <Icon name="chevron-down" size={16} class="text-[var(--text-muted)]" />
+      </summary>
+      <nav aria-label="移动端档案目录" class="mt-3 grid grid-cols-2 gap-1.5 border-t border-[var(--border-subtle)] pt-3 text-xs">
+        {
+          profileToc.map((t) => (
+            <a
+              href={`#${t.id}`}
+              class="rounded-md px-2 py-1.5 text-[var(--text-secondary)] hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-accent-500)]"
+            >
+              <span class="font-mono font-bold text-[var(--color-accent-500)]">{t.num}</span> {t.label}
+            </a>
+          ))
+        }
+      </nav>
+    </details>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-12">
+      <!-- 桌面端左侧吸顶目录 -->
+      <aside class="hidden lg:block lg:col-span-3">
+        <nav
+          aria-label="品牌档案章节目录"
+          class="sticky top-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+        >
+          <div class="mb-3 flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+            <Icon name="list" size={16} class="text-[var(--color-accent-500)]" />
+            <span>{service.name} 档案目录</span>
+          </div>
+          <ul class="space-y-1 text-xs">
+            {
+              profileToc.map((t) => (
+                <li>
+                  <a
+                    href={`#${t.id}`}
+                    class="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-accent-500)]"
+                  >
+                    <span class="font-mono font-bold text-[var(--color-accent-500)]">{t.num}</span>
+                    <span>{t.label}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </aside>
+
+      <!-- 12 个独立内容板块 + 交互对比主体 -->
+      <div class="space-y-8 lg:col-span-9">
+        <AirportBasicInfo service={service} extra={extra} />
+        <AirportPriceAnalysis service={service} extra={extra} />
+        <AirportLineAnalysis service={service} extra={extra} />
+        <AirportProtocolAnalysis service={service} extra={extra} />
+        <AirportCompatibility service={service} extra={extra} />
+        <AirportUsageScenarios extra={extra} />
+        <AirportTestingGuide service={service} extra={extra} />
+        <AirportProsCons service={service} extra={extra} />
+        <AirportPurchaseChecklist service={service} />
+        <AirportFAQ brandName={service.name} items={extra.faqs} />
+        <AirportInteractiveCompare currentService={service} allServices={allServices} />
+        <AirportRelatedReviews service={service} extra={extra} seoMeta={seoMeta} allServices={allServices} />
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const switcher = document.getElementById('brand-switcher') as HTMLSelectElement | null;
+  switcher?.addEventListener('change', () => {
+    const target = switcher.value;
+    if (!target) return;
+    if (window.location.protocol === 'file:') {
+      const depth = Number(document.body.dataset.depth || '0');
+      const normPath = window.location.pathname.replace(/\\/g, '/');
+      const inDist = normPath.includes('/dist/');
+      const toDistRoot = inDist ? '../'.repeat(depth) : './dist/';
+      const clean = target.replace(/^\//, '');
+      window.location.href = toDistRoot + clean + 'index.html';
+    } else {
+      window.location.href = target;
+    }
+  });
+</script>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 280" fill="none">
+  <rect width="800" height="280" rx="16" fill="#0B1F3A"/>
+  <text x="36" y="44" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="18" font-weight="700">机场延迟与丢包可复现测试流程图</text>
+  <text x="36" y="68" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12">梯子TOP 标准化自测方法 · 严禁以单次跑分代替多时段稳定性验证</text>
+
+  <rect x="36" y="102" width="160" height="96" rx="10" fill="#102A4C" stroke="#2B82FF" stroke-width="1.5"/>
+  <text x="116" y="132" text-anchor="middle" fill="#60A5FA" font-family="monospace" font-size="12">STEP 01</text>
+  <text x="116" y="154" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">记录基准环境</text>
+  <text x="116" y="176" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">宽带运营商 / 客户端版本</text>
+
+  <path d="M196 150H226" stroke="#468EFF" stroke-width="2"/>
+  <polygon points="226,145 234,150 226,155" fill="#468EFF"/>
+
+  <rect x="234" y="102" width="160" height="96" rx="10" fill="#102A4C" stroke="#2B82FF" stroke-width="1.5"/>
+  <text x="314" y="132" text-anchor="middle" fill="#60A5FA" font-family="monospace" font-size="12">STEP 02</text>
+  <text x="314" y="154" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">早晚高峰对照</text>
+  <text x="314" y="176" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">10:00 vs 21:00 网页加载</text>
+
+  <path d="M394 150H424" stroke="#468EFF" stroke-width="2"/>
+  <polygon points="424,145 432,150 424,155" fill="#468EFF"/>
+
+  <rect x="432" y="102" width="160" height="96" rx="10" fill="#102A4C" stroke="#2B82FF" stroke-width="1.5"/>
+  <text x="512" y="132" text-anchor="middle" fill="#60A5FA" font-family="monospace" font-size="12">STEP 03</text>
+  <text x="512" y="154" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">长连接丢包观察</text>
+  <text x="512" y="176" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">20分钟 SSH/文档不断流</text>
+
+  <path d="M592 150H622" stroke="#468EFF" stroke-width="2"/>
+  <polygon points="622,145 630,150 622,155" fill="#468EFF"/>
+
+  <rect x="630" y="102" width="134" height="96" rx="10" fill="#0F3A2E" stroke="#22C55E" stroke-width="1.5"/>
+  <text x="697" y="132" text-anchor="middle" fill="#86EFAC" font-family="monospace" font-size="12">STEP 04</text>
+  <text x="697" y="154" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">5G 隔离复测</text>
+  <text x="697" y="176" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">排除本地宽带干扰</text>
+
+  <text x="36" y="242" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">提示：任何有效测试结论均需附带测试日期、地区、设备、客户端与网络环境信息。</text>
+</svg>

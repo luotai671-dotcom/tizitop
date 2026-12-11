@@ -1,0 +1,115 @@
+---
+title: "v2rayNG 完整配置教程（Android 安装、分应用代理与 IPv6 设置）"
+description: "详解 Android 开源客户端 v2rayNG 的 GitHub 官方下载核验、订阅导入、VpnService 权限、分应用代理白名单、DNS 与 IPv6 及省电防断流指南。"
+primaryKeyword: "v2rayNG教程"
+secondaryKeywords: ["v2rayNG配置", "Android VLESS客户端", "v2rayNG分应用代理"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["Android", "v2rayNG", "VLESS", "分应用代理"]
+difficulty: "入门"
+estimatedMinutes: 10
+coverImage: "/images/tutorials/android-perapp-battery.svg"
+coverAlt: "v2rayNG Android 分应用代理与后台保活配置示意图"
+faqs:
+  - question: "v2rayNG 在手机应用商店能搜到吗？为什么要注意防假包？"
+    answer: "国内主流手机品牌自带应用商店均不上架此类工具；Google Play 虽有上架但需认准开发者 2dust。第三方网站搜索下载的 APK 常混入广告甚至恶意代码，强烈建议直接从 GitHub Releases 官方仓库下载。"
+  - question: "下载页有很多 APK，arm64-v8a、armeabi-v7a 和 universal 该选哪个？"
+    answer: "近六七年发布的主流 Android 手机均为 64 位 ARM 架构，首选 v2rayNG_x.x.x_arm64-v8a.apk（体积更小性能更好）；如果不确定老旧设备架构，可直接选择 universal 通用包。"
+  - question: "为什么开启 v2rayNG 之后，手机在 5G 网络下能上外网但部分网站仍报错？"
+    answer: "常见原因之一是移动网络开启了 IPv6，而部分机场节点或本地路由配置未完整转发 IPv6 流量。可在 v2rayNG 设置中暂时关闭「启用 IPv6 路由」或调整 DNS 设置做对照测试。"
+---
+
+## 软件介绍
+
+v2rayNG 是 Android 平台上历史最悠久、装机量与口碑均居前列的开源免费多协议客户端。它底层原生集成 Xray-core（并在新版本中支持结合核心调度），对 **VLESS（Reality / Vision）**、VMess、Trojan、Shadowsocks 等协议具备极佳的兼容表现。
+
+与需要加载复杂策略组和重型网页渲染的客户端相比，v2rayNG 采用纯正原生 Android 界面设计，安装体积小巧、内存占用极低，日常后台驻留极其省电。对于追求轻量化、稳定接入单一或少部分固定节点、并且希望精细控制“哪些 App 走代理、哪些 App 直连”的手机用户来说，v2rayNG 是最省心的长期选择。
+
+## 官方项目及下载来源核验
+
+<img src="/images/tutorials/source-verify-flow.svg" alt="v2rayNG Android GitHub 官方发布渠道与 APK 架构核验流程图" loading="lazy" />
+
+- **官方开源地址**：GitHub 仓库 `2dust/v2rayNG`。
+- **收费与商店状态**：完全开源免费（GPL-3.0 协议），无任何付费会员或弹窗广告。除 GitHub Releases 外，亦在 F-Droid 与 Google Play（开发者 `2dust`）发布；切勿在国内第三方下载站或百度搜索结果中直接下载不明 APK。
+- **架构选择**：现代手机（骁龙、天玑、麒麟等近七年机型）一律下载后缀为 `arm64-v8a.apk` 的包。
+
+## 安装、权限与 Android VPN 接口说明
+
+下载完成并安装 APK 时，如果系统提示“未知来源应用风险”，确认安装包来自 `2dust/v2rayNG` 官方发布页后再点击继续安装。
+
+首次打开 v2rayNG 并点击右下角圆形 `V` 字启动按钮时，Android 系统会弹出标准的 **「网络连接请求 / 创建 VPN 连接」** 授权框。这是因为所有非 Root 权限的 Android 代理客户端都必须调用系统的 **`VpnService`** 接口，在系统内建立虚拟网卡通道来拦截并分流数据。点击「确定」授予权限后，状态栏顶部会出现钥匙或 `VPN` 图标。需注意，Android 系统同一时间仅允许一个应用占用 `VpnService` 接口，开启 v2rayNG 时若有其他 VPN 或广告过滤软件在运行将会被自动替换断开。
+
+## 订阅导入与节点测速
+
+v2rayNG 支持通用 Base64 订阅、单节点 URI 剪贴板导入及二维码扫描导入：
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="v2rayNG Android 通用订阅分组导入与真连接测速流程" loading="lazy" />
+
+1. 登录已购买机场的用户中心，复制 **通用订阅链接（V2Ray / Base64 格式）**，注意不要复制成 Clash YAML 专属链接。
+2. 打开 v2rayNG 点击左上角三条横线菜单 -> 选择 **「订阅分组设置」**。
+3. 点击右上角 `+` 号，在「备注」栏填写品牌名称，在「可选地址（Url）」栏粘贴订阅链接并点击右上角「√」保存。
+4. 返回主界面点击右上角三点菜单 -> 选择 **「更新订阅（Update subscription）」**，节点列表即会自动拉取显示。
+5. 点击三点菜单中的 **「测试全部配置真连接」**，剔除超时（`-1`）节点后，点击选中一个延迟表现良好的节点，最后点击右下角启动按钮连通网络。
+
+## 分应用代理（Per-app Proxy）配置
+
+Android 平台最实用的功能之一便是系统级的 **分应用代理**——把日常高频使用的国产 App（微信、支付宝、银行软件、淘宝、高德地图等）直接排除在代理通道之外，既避免国内服务走远变慢，也能防止银行类应用因检测到代理环境触发安全提示。
+
+<img src="/images/tutorials/android-perapp-battery.svg" alt="v2rayNG 分应用代理白名单与国产系统电池保活设置图" loading="lazy" />
+
+1. 点击左上角菜单 -> 进入 **「设置（Settings）」** -> 开启 **「分应用代理（Per-app proxy）」** 开关，随后点击进入列表界面。
+2. 勾选右上角的 **「绕过模式（Bypass mode）」**（即“选中的应用不走代理，其他应用默认走代理”），这样可以一劳永逸：后续新安装的海外浏览器或 AI App 会自动走代理规则，而你在列表中把支付宝、各大银行、微信、抖音、外卖等国产常用软件勾选出来即可完全直连。
+3. 如果你只想让极少数一两个特定软件（例如 Chrome 和 ChatGPT）走代理，也可以取消勾选「绕过模式」改用正向白名单模式。
+
+## 路由规则、DNS 与 IPv6 设置
+
+在「设置」页面中，还建议核对以下三项网络关键参数：
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="v2rayNG 路由规则与远端加密 DNS 及 IPv6 兼容设置" loading="lazy" />
+
+- **预定义规则（Routing）**：建议设为 **「绕过局域网及中国大陆地址（Bypass LAN and mainland）」**，与分应用代理形成双重保护，确保浏览器内访问国内网站也直接走本地宽带。
+- **DNS 设置**：默认配置通常已可满足日常使用；如遇域名解析异常或速度较慢，可在设置中检查「远程 DNS」与「国内 DNS」，确保两者区分清晰（例如远程保持 `1.1.1.1` / `8.8.8.8` 或 DoH，国内使用 `223.5.5.5`），避免境外域名在本地遭到污染。
+- **IPv6 处理**：目前许多手机运营商的 4G/5G 网络默认分配 IPv6 地址，但并非所有机场节点出口或中转链路都完善支持 IPv6 转发。如果遇到“Wi-Fi 下正常、切到 5G 流量后部分网站打不开”的情况，进入设置关闭 **「启用 IPv6 路由 / Enable IPv6」**（或关闭 Mux 多路复用测试）往往能立刻恢复正常。
+
+## 后台防断流与电池优化
+
+国内定制 Android 系统（如小米 HyperOS、OPPO ColorOS、vivo OriginOS、华为 HarmonyOS 等）对后台进程管理极为严格，息屏几分钟后很容易将代理进程强杀导致断网。建议按三步做好保活：
+
+1. 长按桌面 v2rayNG 图标 -> 进入「应用信息 -> 省电策略 / 耗电管理」-> 选择 **「无限制（不优化）」** 并允许后台高耗电与自启动。
+2. 打开手机系统多任务后台界面，下拉或长按 v2rayNG 卡片点击 **「锁定（加锁）」**，防止一键清理后台时误杀。
+3. 保持通知栏中 v2rayNG 的常驻状态通知开启，不要手动屏蔽其通知权限，这是 Android 系统识别前台核心服务不被回收的重要标志。
+
+## 常见故障排查与日常维护技巧
+
+<img src="/images/tutorials/troubleshooting-4step.svg" alt="v2rayNG Android 连接异常四步定位流程图" loading="lazy" />
+
+当开启 v2rayNG 后依然无法访问海外网站时，按四步顺序定位最为迅速：
+
+1. **时间同步与核心状态**：首先检查手机「系统设置 -> 系统 -> 日期和时间」是否开启「自动使用网络时间」，时间误差超过 90 秒会导致 VLESS 与 TLS 握手直接超时；其次确认主界面底部没有出现核心进程报错信息。
+2. **节点真连接测试与网络对照**：点击主界面三点菜单重新执行一次「测试全部配置真连接」，剔除 `-1` 超时节点，切换另一个地区节点重试；随后在手机上暂时关闭 Wi-Fi 仅用 5G 蜂窝数据测试一次，若 5G 下立刻秒开，说明原 Wi-Fi 路由器或校园网存在防火墙端口限制。
+3. **订阅更新与格式核查**：如果更新订阅报 `timeout` 或解析出 0 个节点，先登录服务商官网确认套餐未到期、剩余流量大于 0，并核对复制的是通用 Base64 订阅而非 Clash YAML；若当前直连网络拦截了订阅域名，可先开启一个尚可用的备用节点再执行「通过代理更新订阅」。
+4. **DNS、IPv6 与分应用清理**：如果遇到特定海外站点一直转圈或某国产银行 App 提示网络异常，优先检查「分应用代理」中是否遗漏勾选该国产 App 绕过；若 5G 网络下部分网页打不开，尝试关闭「启用 IPv6 路由」并确认远程 DNS 配置无误。对于长期使用多份配置的玩家，建议偶尔在设置中清理冗余失效节点并导出配置备份，保持客户端轻快稳定。此外，更换新手机时只需通过「设置 -> 导出所有配置」生成本地文件迁移过去，即可免去重新逐一添加订阅和勾选分应用绕过列表的繁琐工作。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [NekoBox 使用教程（Android）](/guides/android-nekobox-guide/)
+- [Android Mihomo 客户端配置教程](/guides/android-mihomo-guide/)
+- [sing-box Android 配置教程](/guides/android-sing-box-guide/)
+
+**通用排错与进阶：**
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+- [Android 客户端教程汇总中心](/tutorials/android/)
+
+**相关 AI 工具教程：**
+- [ChatGPT 使用与网络配置教程](/tutorials/ai-tools/chatgpt/)
+- [Gemini 使用与网络配置教程](/tutorials/ai-tools/gemini/)
+
+**网络基础知识：**
+- [VLESS 协议与边缘节点线路核验文章](/articles/bianyuanjiedian-vless-line-verify/)
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+
+**相关机场品牌档案：**
+- [闪电鼠机场资料档案（8元起步 · IEPL+内网专线 · VLESS）](/brands/shandianshu/)

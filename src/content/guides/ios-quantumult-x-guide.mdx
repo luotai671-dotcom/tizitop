@@ -1,0 +1,109 @@
+---
+title: "Quantumult X 配置教程（iOS 圈X 订阅导入、分流与兼容核验）"
+description: "详述 iOS Quantumult X（圈X）外区商店付费获取、协议兼容核验要点、节点引用订阅导入、策略组分流、DNS、按需连接及省电排错指南。"
+primaryKeyword: "Quantumult X教程"
+secondaryKeywords: ["圈X配置教程", "iOS Quantumult X", "圈X订阅导入"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["iOS", "Quantumult X", "分流规则", "状态核验"]
+difficulty: "进阶"
+estimatedMinutes: 11
+coverImage: "/images/tutorials/ios-store-vpn-flow.svg"
+coverAlt: "Quantumult X iOS 外区商店获取与权限授权流程"
+faqs:
+  - question: "Quantumult X 有官方免费版本吗？"
+    answer: "没有。Quantumult X 是非中国大陆区 Apple App Store 的一次性买断制付费应用，不存在官方免费版。购买前请通过个人外区 Apple ID 在官方 App Store 核对实时售价。"
+  - question: "购买前为什么建议先核验 Quantumult X 对新协议的兼容性？"
+    answer: "近年来主流机场快速普及了 VLESS Reality、Hysteria2 与 TUIC 等新型传输协议。选购 Quantumult X 前务必核对当前商店在架版本号的更新日志及所用机场节点协议，确认你的节点类型在当前版本中已完整支持。"
+  - question: "为什么把机场通用链接粘贴到 Quantumult X 的订阅里解析不出节点？"
+    answer: "Quantumult X 的「节点引用（Server Remote）」需要特定格式的节点列表或 QX 专用订阅输出。请在机场用户中心选择复制 Quantumult X 专用订阅格式，若服务商未直接提供，可先确认是否支持后再使用。"
+---
+
+## 软件介绍
+
+Quantumult X（民间常简称“圈X”）是 iOS 平台上以高度可定制化外观图标、灵活的策略组逻辑以及轻量化请求重写（Rewrite）著称的老牌网络代理工具。对于喜爱自定义策略组图标、精细控制分流列表并保留轻量级定时脚本功能的用户而言，Quantumult X 曾长期占据极高的口碑。
+
+需要客观说明的是，随着近年来代理传输协议向 VLESS Reality、Hysteria2 等新架构演进，用户在决定新购或迁移至 Quantumult X 前，应优先核验所购机场提供的节点协议与当前商店版本说明的兼容度；对于主要使用 Shadowsocks、Trojan、VMess 或基础 VLESS 节点的存量用户，Quantumult X 依然具备简洁高效的运行表现。
+
+## App 获取方式及官方来源核验
+
+<img src="/images/tutorials/ios-store-vpn-flow.svg" alt="Quantumult X iOS 正版商店获取与网络权限边界图" loading="lazy" />
+
+- **商店上架与收费情况**：Quantumult X 仅在**非中国大陆区 Apple App Store** 销售，采用**一次性买断付费**模式（具体价格以所在区服 App Store 实时展示为准），无官方免费版或试用版。
+- **开发者与版本核验**：认准官方开发者 `Cross Utility`。下载购买仅限在 App Store 内使用个人外区 Apple ID，严禁在手机系统设置（iCloud）登录来历不明的共享账号，以免造成设备锁机风险。
+
+## 网络权限与基础界面认识
+
+打开 Quantumult X 后，界面右下角的齿轮风车图标为全局核心设置入口，右上角连接按钮用于启动或断开底层 NetworkExtension VPN 服务。首次点击开启连接时，iOS 系统会弹窗要求添加 VPN 配置，点击「允许」并验证 Face ID / 锁屏密码即可获得系统网络接管权限。
+
+## 订阅链接导入与节点管理
+
+Quantumult X 采用配置模块化的管理思路，将订阅节点存放在 **「节点 -> 引用（订阅）」**（即配置文件 `[server_remote]` 区块）中：
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="Quantumult X 节点引用订阅导入与格式核验流程" loading="lazy" />
+
+1. 登录机场服务商面板，查看是否提供 **Quantumult X 专用订阅链接**并复制。
+2. 打开 Quantumult X 点击右下角设置图标 -> 下滑找到「节点」分类下的 **「引用（订阅）」**。
+3. 点击右上角 `+` 号，在「标签」填入服务商名称，在「资源路径」粘贴订阅链接，建议开启下方的「资源解析器」默认兼容选项（若机场已直接输出原生 QX 格式则按需设置），点击右上角「√」保存。
+4. 回到主界面或策略组视图，长按策略组图标即可展开组内节点列表，点击左侧测速图标对所有节点进行延迟检验，选择延迟稳定的节点使用。
+
+## 全局代理与规则代理
+
+在 Quantumult X 主界面长按右下角风车图标（或点击顶部/设置中的运行模式切换按钮），可以在 **「全部直连」「规则分流」「全部代理」** 三种运行模式之间切换：
+
+<img src="/images/tutorials/rule-routing-flow.svg" alt="Quantumult X 规则分流、全部直连与全部代理模式切换图" loading="lazy" />
+
+- **规则分流（蓝色风车，日常推荐）**：根据 `[filter_local]` 与 `[filter_remote]` 中的分流规则自动判断，国内域名与常见服务走 `DIRECT` 直连，海外目标走指定策略组。
+- **全部代理（橙色风车）**：除系统绕过地址外所有流量强制走单一策略，仅作临时排错对照使用。
+- **全部直连（灰色风车）**：保留 VPN 接口在线但不做任何代理转发。
+
+## DNS 设置与配置备份
+
+点击右下角设置 -> 找到配置文件编辑或「其他设置」下的 DNS 模块：Quantumult X 支持在 `[dns]` 区块中分别配置常规系统 DNS、本地直连 DNS 以及加密 DoH 服务器（`doh-server`），并可通过 `server` 指定国内常用域名走国内 DNS，避免出现“海外能上但国内 App 图片加载缓慢”的情况。同时，配置文件中可设置 `excluded-routes` 与 `no-system` 选项，将私有局域网与特定内网服务排除在 VPN 隧道之外，确保家中 NAS 或办公内网系统正常访问。
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="Quantumult X DNS 分流设置与 DoH 加密解析流程图" loading="lazy" />
+
+在 **配置备份** 方面，Quantumult X 的全部策略、分流、重写与图标均集中保存在单一主配置文件中。进入右下角设置 -> 滑动至最底部「配置文件 -> 下载 / 备份」，可以直接将完整配置导出保存至 iCloud 云盘，或者开启「iCloud 同步」功能，方便后续更换新机时一键还原全部规则与策略布局。由于手动编辑配置文件容易因多一个空格或逗号导致整份规则失效，建议每次大改规则前先备份一版稳定配置。
+
+## 按需连接与电池、网络使用注意事项
+
+1. **配置按需连接（VPN On Demand）**：在 iPhone「设置 -> 通用 -> VPN 与设备管理」或 Quantumult X 配置文件 `[general]` 的 `network_check_url` 与按需参数中，可结合网络状态按需自动维持连接；如果家庭路由器已部署网关代理，建议外出切回 5G 时再启用客户端，能有效减少电量消耗。
+2. **精简远程分流规则与重写**：虽然圈X支持加载丰富的外部 `filter_remote` 与 `rewrite_remote` 规则，但过度叠加未经过滤的庞大规则文件会拉长启动解析耗时并增加内存占用，建议只保留真正需要的分流策略，避免超出 iOS NetworkExtension 严格的内存配额限制而引发系统后台杀进程。
+3. **及时核验协议更新动态**：如果计划更换支持 VLESS Reality 或 Hysteria2 为主的新机场，提前核实当前 Quantumult X 版本是否已兼容，若暂未支持可搭配 Shadowrocket 或 Stash 作为补充方案。
+
+## 常见策略组图标与分流实用技巧
+
+Quantumult X 之所以长期受到老用户喜爱，很大程度上源于其高度自由的策略组展示与轻量分流能力。在 `[policy]` 区块中，用户可以为“海外日常”“AI 专用”“流媒体”和“国内直连”分别指定不同含义的图标资源，在首页一眼区分当前选中的出口地区。同时，建议在 `[filter_local]` 中保留常见国内应用与局域网直连规则，并优先引用社区长期维护的精简规则集，避免引入来源不明、包含过时规则的庞大远程列表。一旦发现某个国内应用加载图片变慢或提示地区不符，打开圈X底部的「最近请求」查看该请求究竟命中了哪个策略，就能精准定位并补全一条本地直连规则。
+
+## 连接失败处理流程
+
+<img src="/images/tutorials/troubleshooting-4step.svg" alt="Quantumult X 连接异常四步定位与排查流程图" loading="lazy" />
+
+1. **检查运行模式图标颜色**：确认风车处于「规则分流」蓝色模式而非误触成「全部直连」灰色模式；若怀疑某站点被规则误直连，可临时切至橙色「全部代理」对照验证。
+2. **核查节点引用是否为空**：进入设置 -> 节点 -> 引用，左滑或点击更新，确认节点数量非 0 且套餐尚未到期、剩余流量充足。如果更新报错，先确认复制的是 QX 兼容格式订阅链接。
+3. **测试节点与切换网络**：长按策略组重新测速，剔除全超时节点；切换 5G 蜂窝网络对比排除当前 Wi-Fi 防火墙屏蔽，并确保手机系统时间设为自动网络同步。
+4. **排查远程资源与 DNS**：若更新配置或网页解析报错，进入设置打开「日志」观察具体报错行，检查配置文件内引用的远程规则列表链接是否因网络超时拉取失败，必要时先恢复默认精简配置验证基础连通性。同时请记住，妥善保管个人外区 Apple ID 与订阅链接，不要在未知第三方网站输入或转换带有账号密钥的订阅地址。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [Shadowrocket 小火箭完整使用教程](/guides/ios-shadowrocket-guide/)
+- [Stash iOS 配置教程](/guides/ios-stash-guide/)
+- [Surge iOS 配置教程](/guides/ios-surge-guide/)
+
+**iOS 专题与故障排查：**
+- [iOS 客户端教程汇总中心](/tutorials/ios/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [Midjourney 图像创作连接指南](/tutorials/ai-tools/midjourney/)
+- [ChatGPT 使用与网络配置教程](/tutorials/ai-tools/chatgpt/)
+
+**网络基础知识：**
+- [VLESS 协议与边缘节点线路核验文章](/articles/bianyuanjiedian-vless-line-verify/)
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+
+**相关机场品牌档案：**
+- [速界机场资料档案（15元起步 · IPLC专线 · VLESS）](/brands/sujie/)

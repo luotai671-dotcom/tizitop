@@ -1,0 +1,138 @@
+---
+title: "Mihomo Party 使用教程（Windows 现代 Mihomo 客户端指南）"
+description: "详述 Windows 平台 Mihomo Party 的官方仓库核验、安装版与便携版选择、内置覆写模板、实时连接监控及 TUN 虚拟网卡开启步骤。"
+primaryKeyword: "Mihomo Party"
+secondaryKeywords: ["Mihomo Party教程", "Windows Mihomo客户端", "Clash覆写配置"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["Windows", "Mihomo Party", "Clash", "覆写"]
+difficulty: "入门"
+estimatedMinutes: 9
+coverImage: "/images/tutorials/source-verify-flow.svg"
+coverAlt: "Mihomo Party 官方发布渠道核验流程图"
+faqs:
+  - question: "Mihomo Party 和 Clash Verge Rev 底层有什么差异？"
+    answer: "两者的核心转发引擎均基于开源的 Mihomo（Clash Meta）内核，协议支持能力完全一致；主要差异在于前端交互设计、内置覆写模板生态以及连接与 DNS 参数的可视化呈现方式。"
+  - question: "Mihomo Party 出现端口 7890 被占用怎么办？"
+    answer: "这通常说明本机同时开启了另一个未关闭的 Clash 系或本地代理程序。可先彻底退出冲突软件，或者进入 Mihomo Party 的「Mihomo 设置」中将混合端口修改为如 7898 等空闲端口。"
+  - question: "为什么安装版提示需要写入权限或部分设置无法保存？"
+    answer: "若选用了便携版并将其解压在 C 盘受保护的系统目录，可能会触发 UAC 写入限制。建议将便携版放在 D 盘独立目录，或直接使用常规安装版并在需要 TUN 时配合系统服务。"
+---
+
+## 软件介绍
+
+Mihomo Party 是专门围绕 **Mihomo（原 Clash Meta）** 内核打造的新一代跨平台开源客户端。它在设计上更加贴近现代桌面应用的直觉体验：不仅支持标准 Clash YAML 订阅一键导入和策略组自动测速，还将原本隐藏在复杂配置文件里的 DNS 设置、连接日志、分流命中统计以及内置覆写模块以图形化卡片的方式直接呈现在用户面前。
+
+对于既不想手写冗长 YAML 代码、又希望能直观查看“到底哪个请求走了哪条规则、有没有命中直连或 AI 策略组”的 Windows 用户来说，Mihomo Party 提供了非常清晰的观测窗口。它同样完整支持 VLESS（含 Reality）、Hysteria2、TUIC、Trojan 等各类现代机场协议。
+
+## 官方项目及下载来源核验
+
+和所有开源网络工具一样，确保客户端来自原作者发布的官方仓库，是防止配置文件与订阅链接泄露的基本前提。
+
+<img src="/images/tutorials/source-verify-flow.svg" alt="Mihomo Party 官方 GitHub 仓库与发行版本核验流程图" loading="lazy" />
+
+- **官方开源地址**：GitHub 仓库 `mihomo-party-org/mihomo-party`。
+- **上架与收费说明**：Mihomo Party 采用 GPL-3.0 开源协议**完全免费**，目前**未上架 Microsoft Store**。
+- **安装包区分**：Windows 发行页通常会提供 `win-x64-setup.exe`（标准安装版，带自动更新支持）和 `win-x64-portable.7z`（绿色便携压缩包）。日常个人电脑推荐安装版；需要在多台电脑移动携带配置的用户可选便携版。
+
+## 安装前准备
+
+1. **检查系统环境**：确认系统为 Windows 10 或 Windows 11（64 位 `x64` 或 `arm64` 架构）。
+2. **退出其他 Clash 系列软件**：由于 Mihomo Party 默认的混合代理端口（`7890`）与控制接口端口（`9090` 等）与常见 Clash 客户端高度重合，安装前务必先关闭正在运行的其他代理工具，避免首次启动就遇到端口冲突。
+3. **校准系统时钟**：确认 Windows 系统时间已自动与网络时间同步，防止 TLS 证书校验误差导致节点全部显示连接超时。
+
+## 详细安装步骤
+
+1. 下载 `mihomo-party-windows-x64-setup.exe` 后双击启动安装程序。
+2. 安装过程中可选择「仅当前用户安装」或「为所有用户安装」。若打算长期使用系统级 TUN 虚拟网卡，建议允许按默认推荐路径安装，并在首次系统防火墙弹窗询问是否允许 `mihomo` 核心访问专有/公用网络时，勾选并点击「允许访问」。
+3. 安装完成后桌面会出现 Mihomo Party 图标，首次启动时先保持界面默认语言与基础端口配置。
+
+## 首次启动配置
+
+进入 Mihomo Party 主界面后，可以看到清晰的功能分区卡片，包括「系统代理」「虚拟网卡（TUN）」「节点代理」「订阅管理」「覆写」「连接」与「Mihomo 设置」。
+
+- 在首次导入订阅前，建议先点开 **「Mihomo 设置」**，确认当前内核版本是否为最新稳定版，并检查「混合端口」状态是否显示正常监听（没有红色端口占用提示）。
+- 若你使用局域网内其他设备（如手机或 WSL2）共享当前电脑的代理，可在此开启「允许局域网连接（Allow LAN）」，普通单机用户保持关闭以保障本地网络边界安全。
+
+## 订阅导入
+
+Mihomo Party 原生读取 Clash / Mihomo YAML 订阅链接，并且支持直接从浏览器唤醒一键导入。
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="Mihomo Party 订阅链接导入与定时更新操作流程图" loading="lazy" />
+
+1. 登录机场服务商用户中心，复制你的 **Clash 订阅地址**。
+2. 切换到 Mihomo Party 的 **「订阅管理」** 页面，在顶部的 URL 输入框中粘贴订阅链接，点击「导入」。
+3. 导入成功后，界面会生成对应的订阅卡片并展示剩余流量、已用流量和到期日期。**点击选中该订阅卡片**使其成为当前生效配置。
+4. 如希望保持节点列表常新，可在订阅卡片设置中开启「自动更新」并设定更新间隔（如每 1440 分钟即每天一次）。
+
+## 节点选择
+
+激活订阅后，进入「代理（Proxies）」标签页：
+
+1. 先确认顶部工作模式处于 **「规则（Rule）」** 模式，以确保国内常用流量直连。
+2. 在策略组列表中点击各分组（如默认节点组、流媒体组、AI 专用组）右上角的测速按钮，程序会并发测试所有节点到测速目标的连通延迟。
+3. 选定延迟稳定且地区符合需求的节点（例如香港/新加坡日常浏览，或日本/美国等官方支持地区用于访问特定 AI 工具）。如果服务商配置了 `自动选择 (url-test)` 组，也可以直接选用自动择优，但访问对话类 AI 时仍建议手动绑定单一固定地区节点以免频繁跳区。
+
+## 系统代理设置
+
+日常只使用浏览器、办公通讯工具和常规桌面应用时，开启主界面顶部的 **「系统代理」** 开关即可。
+
+- Mihomo Party 会自动接管 Windows 系统代理设置，并在「绕过列表」中自动填入本地回环与局域网私网地址（如 `localhost`、`127.0.0.1`、`192.168.*`），防止内部管理后台误走代理。
+- 当你在任务栏右键点击软件图标选择「退出」时，软件会自动清理系统代理；如果遇到强制关机导致的异常残留，只需重新打开一次 Mihomo Party 并手动关闭「系统代理」再退出，或者在 Windows 网络设置中关闭手动代理即可。
+
+## TUN 模式说明
+
+对于命令行工具、WSL2、Docker、部分不读取系统代理的客户端或需要全局接管的游戏平台，可以在 Mihomo Party 主界面开启 **「虚拟网卡（TUN）」**。
+
+<img src="/images/tutorials/system-proxy-vs-tun.svg" alt="Mihomo Party 系统代理与虚拟网卡 TUN 模式差异对比图" loading="lazy" />
+
+1. 首次开启「虚拟网卡」前，如果当前并非以管理员身份运行软件，先前往「设置 -> 核心设置」中安装内置的后台提权服务（或直接以管理员身份启动一次程序）。
+2. 开启 TUN 开关后，内核会建立虚拟网卡接口并采用 `system` 或 `mixed` 栈高效转发数据包。此时打开 **「连接（Connections）」** 面板，能实时看到来自 `git.exe`、`cursor.exe` 或终端进程的网络请求以及它们命中的具体分流规则。
+
+## DNS 配置说明
+
+Mihomo Party 的一大优势在于把复杂且容易配错的 DNS 与覆写逻辑直观化了。
+
+<img src="/images/tutorials/rule-routing-flow.svg" alt="Mihomo Party 规则匹配优先级与内置覆写分流示意图" loading="lazy" />
+
+1. 在 **「覆写（Override）」** 菜单中，可以利用客户端预设或自定义的覆写模板为原订阅叠加精细分流（如将特定开发域名或 AI 域名强制指定到对应策略组），而不必担心下次订阅自动更新把修改冲掉。
+2. 在 **「DNS 设置」** 界面中，一般建议保留内核内置的 Fake-IP 或 Redir-Host 分流策略：国内域名查询本地可信 DNS，海外域名交由加密 DoH 解析，避免 DNS 污染导致连接异常。
+
+## 常见问题
+
+新手在使用 Mihomo Party 时最容易遇到的两个情况：第一是开启覆写模板后导致订阅报错无法启动，通常是因为同时启用了多个互相冲突的覆写脚本，逐个关闭覆写测试即可定位问题脚本；第二是在「连接」面板里看到某网站显示 `DIRECT` 却打不开，这说明该网站域名被错误归类到了直连规则中，可以通过覆写前置一条 `DOMAIN-SUFFIX` 规则将其指向代理策略组。
+
+## 完整排错流程
+
+当 Mihomo Party 无法正常访问目标网页或应用时，按照以下四步流程快速排查：
+
+<img src="/images/tutorials/troubleshooting-4step.svg" alt="Mihomo Party Windows 连接异常四步排查流程图" loading="lazy" />
+
+1. **看连接与日志**：打开「连接」和「日志」面板，确认你的请求是否真正进入了 Mihomo Party。如果列表完全没有新请求出现，说明「系统代理」或「TUN」并未生效。
+2. **查时间与端口**：核对 Windows 系统时间是否准确，检查设置中混合端口是否因冲突报错。
+3. **测订阅与节点**：刷新一次订阅确认套餐流量未用尽，并在代理页对节点重新执行延迟测试，切换备用节点。
+4. **排规则与缓存**：打开浏览器无痕模式验证，如仍异常则临时切到「全局」模式对比，若全局通而规则不通即可确认属于分流规则遗漏。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [Clash Verge Rev 完整安装与配置教程](/guides/clash-verge-rev-windows-guide/)
+- [v2rayN 下载安装与订阅配置教程](/guides/v2rayn-windows-guide/)
+- [Windows 系统代理与 TUN 模式配置教程](/guides/windows-system-proxy-tun-guide/)
+
+**Windows 系统故障排查：**
+- [Windows 代理连接失败排查教程](/guides/windows-proxy-troubleshooting-guide/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [Gemini 使用与网络配置教程](/tutorials/ai-tools/gemini/)
+- [Windsurf AI 编辑器网络配置指南](/tutorials/ai-tools/windsurf/)
+
+**网络基础知识：**
+- [Clash 系列与 Mihomo 内核专题教程](/tutorials/clash/)
+- [进阶配置：TUN 虚拟网卡与覆写规则](/tutorials/advanced/)
+
+**相关机场品牌档案：**
+- [极连云机场资料档案（18元起步 · IEPL · VLESS）](/brands/jilianyun/)

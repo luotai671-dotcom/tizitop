@@ -1,0 +1,142 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_CONFIG, buildCanonicalUrl } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title = SITE_CONFIG.defaultTitle,
+  description = SITE_CONFIG.defaultDescription,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  ogImage = SITE_CONFIG.defaultOgImage,
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const canonicalUrl = buildCanonicalUrl(canonicalPath);
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, SITE_CONFIG.siteUrl).toString();
+const routeDepth = canonicalPath.split('/').filter((s) => s && !s.includes('.')).length;
+const rootPrefix = routeDepth === 0 ? './' : '../'.repeat(routeDepth);
+
+const organizationJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: `${SITE_CONFIG.brandName} (${SITE_CONFIG.englishName})`,
+  url: SITE_CONFIG.siteUrl,
+  logo: new URL('/favicon.svg', SITE_CONFIG.siteUrl).toString(),
+};
+
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: `${SITE_CONFIG.brandName} (${SITE_CONFIG.englishName})`,
+  url: SITE_CONFIG.siteUrl,
+  description: SITE_CONFIG.defaultDescription,
+  inLanguage: 'zh-CN',
+};
+
+const extraSchemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const structuredDataList = [organizationJsonLd, websiteJsonLd, ...extraSchemas];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {
+      SITE_CONFIG.verification.googleSiteVerification && (
+        <meta name="google-site-verification" content={SITE_CONFIG.verification.googleSiteVerification} />
+      )
+    }
+    {
+      SITE_CONFIG.verification.bingMsValidate && (
+        <meta name="msvalidate.01" content={SITE_CONFIG.verification.bingMsValidate} />
+      )
+    }
+
+    <link rel="icon" type="image/svg+xml" href={`${rootPrefix}favicon.svg`} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${SITE_CONFIG.brandName} RSS Feed`}
+      href="/rss.xml"
+    />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={`${SITE_CONFIG.brandName} · ${SITE_CONFIG.englishName}`} />
+    <meta property="og:locale" content={SITE_CONFIG.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content={SITE_CONFIG.twitterCard} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {structuredDataList.map((schema) => <script type="application/ld+json" set:html={JSON.stringify(schema)} />)}
+
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('tizitop-theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (stored === 'dark' || (!stored && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body data-depth={String(routeDepth)}>
+    <Header />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <script is:inline>
+      (() => {
+        if (window.location.protocol !== 'file:') return;
+        const depth = Number(document.body.dataset.depth || '0');
+        const normPath = window.location.pathname.replace(/\\/g, '/');
+        const inDist = normPath.includes('/dist/');
+        const toDistRoot = inDist ? '../'.repeat(depth) : './dist/';
+        document.querySelectorAll('img[src^="/"]').forEach((img) => {
+          const src = img.getAttribute('src');
+          if (src) img.setAttribute('src', toDistRoot + src.replace(/^\//, ''));
+        });
+        document.addEventListener('click', (e) => {
+          const el = e.target instanceof Element ? e.target.closest('a') : null;
+          if (!el) return;
+          const raw = el.getAttribute('href');
+          if (!raw || !raw.startsWith('/')) return;
+          e.preventDefault();
+          const hashIdx = raw.indexOf('#');
+          const pathPart = hashIdx >= 0 ? raw.slice(0, hashIdx) : raw;
+          const hashPart = hashIdx >= 0 ? raw.slice(hashIdx) : '';
+          let target = pathPart === '/' ? 'index.html' : pathPart.replace(/^\//, '');
+          if (target.endsWith('/')) target += 'index.html';
+          else if (!target.includes('.')) target += '/index.html';
+          window.location.href = toDistRoot + target + hashPart;
+        });
+      })();
+    </script>
+  </body>
+</html>

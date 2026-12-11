@@ -1,0 +1,110 @@
+---
+title: "NekoBox 使用教程（Android sing-box 内核多协议客户端）"
+description: "详解 Android 版 NekoBox 的 GitHub 官方来源与维护状态核验、订阅导入、VpnService 权限、分应用代理、DNS、IPv6 及后台保活排查。"
+primaryKeyword: "NekoBox使用教程"
+secondaryKeywords: ["NekoBox Android", "Android sing-box客户端", "NekoBox配置"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["Android", "NekoBox", "sing-box", "多协议"]
+difficulty: "入门"
+estimatedMinutes: 10
+coverImage: "/images/tutorials/android-perapp-battery.svg"
+coverAlt: "NekoBox Android 分应用代理与后台保活配置图"
+faqs:
+  - question: "NekoBox 和 v2rayNG 在 Android 上最大的区别是什么？"
+    answer: "v2rayNG 默认以 Xray-core 为主，而 NekoBox for Android 底层基于 sing-box 核心构建，对 Hysteria2、TUIC、WireGuard 与各类混合分享链接的原生整合度非常高；不过下载前均需核验 GitHub Releases 仓库的最新维护动态。"
+  - question: "NekoBox 是免费的吗？从哪里下载最安全？"
+    answer: "NekoBox for Android 是完全免费的开源软件（GPL-3.0），未在国内各大应用商店上架。请通过 GitHub 官方仓库 Releases 下载对应架构 APK，并核对发布者签名，避免第三方打包站。"
+  - question: "为什么 NekoBox 测速正常，但手机打开网页却一直加载中？"
+    answer: "多数情况下是 DNS 配置或 IPv6 路由兼容性导致的。可尝试在 NekoBox 路由设置中检查远程 DNS 地址，或暂时将 IPv6 路由模式改为关闭（Disable）再重新连接测试。"
+---
+
+## 软件介绍
+
+NekoBox for Android 是一款功能丰富、协议覆盖极广的开源 Android 代理客户端。它在界面操作习惯上继承了经典的分组节点管理逻辑，底层则换装了现代化的 **sing-box** 通用引擎，能够在一个客户端内无缝兼容 VLESS（Reality）、VMess、Trojan、Shadowsocks、Hysteria2、TUIC 以及自定义链接分享格式。
+
+对于同时持有多个机场通用订阅、或者偶尔需要导入单条协议链接进行对比测试的 Android 用户来说，NekoBox 提供了直观的界面控制和详尽的连接日志观察窗口，兼顾了易用性与底层调试透明度。
+
+## 官方项目及下载来源核验
+
+<img src="/images/tutorials/source-verify-flow.svg" alt="NekoBox Android 官方 GitHub Releases 来源与维护状态核验流程" loading="lazy" />
+
+- **官方开源地址**：GitHub 仓库 `MatsuriDayo/NekoBoxForAndroid`。
+- **维护状态核验提示**：开源社区项目的迭代节奏会随维护者精力发生变化，下载使用前建议先查看仓库最近一次 Release 日期与 Issues 动态；若遇到最新协议兼容问题，也可对照测试官方持续高频更新的 `v2rayNG` 或原厂 `sing-box (SFA)`。
+- **APK 挑选**：目前主流 Android 手机优先下载 `arm64-v8a` 版本，老旧 32 位设备或不确定型号可选 `universal` 通用包。
+
+## 安装、VPN 接口权限与基础设置
+
+安装完成后首次点击主界面底部的纸飞机启动按钮时，Android 系统会弹出授权请求窗口：“NekoBox 请求设置 VPN 连接”。这是因为软件需要调用 Android 系统的 **`VpnService`** 接口建立虚拟隧道接管流量。点击「确定」授予权限，并注意此时同一部手机上不能同时运行其他 VPN 软件（包括公司企业 VPN 或其他代理 App），否则后启动的一方会强行挤掉前者。
+
+## 订阅导入与节点管理
+
+NekoBox 支持分组管理多份机场订阅，也支持识别剪贴板单条节点链接：
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="NekoBox Android 订阅分组添加与节点真连接测速流程图" loading="lazy" />
+
+1. 在机场用户中心复制 **通用订阅链接（Base64 / V2Ray 格式）** 或 Clash 格式链接（推荐优先使用通用订阅格式以获得最稳定的跨核心解析）。
+2. 打开 NekoBox 点击左上角菜单 -> 进入 **「分组（Groups）」**。
+3. 点击右上角新建分组图标，在「名称」填入品牌名，将「分组类型」改为 **「订阅（Subscription）」**，在「订阅链接」栏粘贴 URL 并保存。
+4. 回到分组列表，点击该分组右侧的「更新」按钮（若直连更新超时，可先切换节点或通过已有代理更新），拉取完毕后返回主「配置」列表即可看到所有节点。
+5. 点击右上角三点菜单选择 **「连接测试 -> URL 测试（真连接）」**，过滤掉无法握手的超时节点，单击选中一个低延迟节点并点击底部启动按钮。
+
+## 分应用代理设置
+
+在日常使用中，开启 NekoBox 的分应用代理可以大幅减少不必要的流量消耗与国产 App 异常：
+
+<img src="/images/tutorials/android-perapp-battery.svg" alt="NekoBox Android 分应用代理绕过国内应用与省电保活设置" loading="lazy" />
+
+1. 进入左上角菜单 -> **「路由设置」**（或设置中的分应用代理选项），打开 **「分应用代理（Per-app VPN）」** 开关。
+2. 推荐勾选 **「绕过模式（Bypass）」**，然后在应用列表中勾选微信、支付宝、手机银行、网购与地图导航等日常高频国产应用。这样配置后，这些国产软件流量直接走手机宽带，不经过 NekoBox 虚拟网卡，既快又省电；而浏览器与海外 AI App 则会自动走代理分流。
+
+## 路由规则、DNS 与 IPv6 兼容处理
+
+在 NekoBox 的 **「设置 -> 路由设置 / DNS 设置」** 中，有几个关键选项直接影响不同网络环境下的连通率与响应速度：
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="NekoBox Android 绕过大陆路由与 DNS 防泄漏设置示意图" loading="lazy" />
+
+- **绕过大陆地址（Bypass China）**：开启「绕过局域网及中国大陆 IP/域名」规则，确保未加入分应用绕过列表的浏览器在访问国内网页时也能自动直连，不浪费任何机场套餐流量。同时可在路由规则中核对局域网私有地址段处于直连状态，保障手机投屏与局域网文件共享正常。
+- **DNS 解析策略**：NekoBox 依托 sing-box 核心提供独立的远程 DNS 与直连 DNS 分流。若遇到特定海外网站无法打开或提示连接重置，可进入 DNS 设置检查远程 DNS（例如保持标准的加密 DoH 或 `1.1.1.1`）以及国内直连 DNS（如 `223.5.5.5`），并关闭实验性的激进参数；同时注意开启「Sniffing（流量嗅探）」中的常见协议探测，以便更准确地按域名进行规则分流。
+- **IPv6 策略**：在移动蜂窝网络或部分校园网环境下，虽然运营商已分配 IPv6 地址，但许多机场的中转入口或落地节点并未完整配置 IPv6 转发。如果开启 IPv6 后导致部分网站一直转圈加载失败（俗称“IPv6 黑洞卡顿”），建议进入「设置 -> IPv6 路由」选择 **「禁用（Disable）」**，优先保证 IPv4 链路的稳定畅通。
+
+## 后台防断流与常见故障排查
+
+为了让 NekoBox 在锁屏、熄屏或切换后台后不被国产手机系统强杀，必须做好系统级保活设置：前往手机「设置 -> 应用管理 -> NekoBox -> 耗电管理 / 电池」，将省电策略设为 **「无限制（不优化）」** 并开启「允许后台运行 / 自启动」；随后在系统多任务最近使用视图中下拉或长按锁定 NekoBox 卡片，防止一键清理内存时被误杀，并保留通知栏常驻运行图标。
+
+## 多分组管理、配置备份与切换建议
+
+很多 Android 用户之所以选择 NekoBox，是因为它既能按分组管理多家不同机场的通用订阅，又能同时把自建测试节点或临时分享的单条节点链接放在本地默认分组中随时对比。在日常管理多份配置时，建议在分组设置中开启「按需手动更新」而非全部设为高频自动刷新，这样既能节省后台电量，又能避免某一家测试订阅失效时报错弹窗干扰日常使用。同时，定期通过设置菜单中的「导出配置/备份」功能将个人分应用白名单与常用节点列表备份到手机本地文档目录，重装应用或换机时就能一键恢复全部习惯设置。
+
+<img src="/images/tutorials/troubleshooting-4step.svg" alt="NekoBox Android 连接异常四步定位流程图" loading="lazy" />
+
+当遇到无法上网的情况时，按以下四步系统化排查最为高效：
+
+1. **核对时间与权限**：检查手机系统日期与时间是否设为自动同步网络时间（偏差过大会直接造成 VLESS/TLS 握手失败），并确认手机未同时运行其他 VPN 或系统自带加速功能。
+2. **查看核心运行日志**：打开左上角菜单中的 **「日志（Logs）」**，观察连接瞬间是否有明显的域名解析超时、证书错误或协议字段不支持报错；若发现新协议报错，需核对 GitHub Releases 是否有更新版本或对比测试 v2rayNG / SFA。
+3. **交叉切换网络环境**：在 5G 蜂窝数据与 Wi-Fi 之间切换对照，如果 5G 下畅通而 Wi-Fi 下全部超时，说明当前 Wi-Fi 路由器或企业网络存在端口屏蔽。
+4. **刷新订阅与流量核验**：登录机场用户中心确认套餐尚未到期且剩余流量充足，回到 NekoBox 分组页面手动点击更新一次订阅以同步最新节点入口；如直接更新超时，可先连接一个可用节点后再刷新订阅。切记只从官方 GitHub Releases 核验安装包签名更新，不要随意覆盖安装来源不明的第三方修改版。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [v2rayNG 完整配置教程（Android）](/guides/android-v2rayng-guide/)
+- [Android Mihomo 客户端配置教程](/guides/android-mihomo-guide/)
+- [sing-box Android 配置教程](/guides/android-sing-box-guide/)
+
+**全平台与通用排错：**
+- [Android 客户端教程汇总中心](/tutorials/android/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [Claude 使用与网络配置教程](/tutorials/ai-tools/claude/)
+- [DeepSeek 使用与直连分流说明](/tutorials/ai-tools/deepseek/)
+
+**网络基础知识：**
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+- [进阶配置：TUN 虚拟网卡与覆写规则](/tutorials/advanced/)
+
+**相关机场品牌档案：**
+- [极连云机场资料档案（18元起步 · IEPL · VLESS）](/brands/jilianyun/)

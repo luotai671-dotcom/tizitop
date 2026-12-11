@@ -1,0 +1,60 @@
+---
+import type { AirportService } from '../lib/services';
+import type { BrandProfileExtra } from '../data/profiles/types';
+
+interface Props {
+  service: AirportService;
+  extra: BrandProfileExtra;
+}
+
+const { service, extra } = Astro.props;
+---
+
+<section id="sec-06" class="scroll-mt-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+  <h2 class="mb-4 flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3 text-xl font-bold text-[var(--text-primary)]">
+    <span class="font-mono text-sm text-[var(--color-accent-500)]">06</span>
+    <span>客户端使用说明</span>
+  </h2>
+
+  <p class="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">{extra.compatibilityNote}</p>
+
+  <div class="mt-4 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#0B1F3A]">
+    <img
+      src="/images/diagrams/client-subscription-setup.svg"
+      alt={`${service.name} 客户端订阅导入与Rule规则分流配置流程图`}
+      width="800"
+      height="280"
+      loading="lazy"
+      class="h-auto w-full"
+    />
+  </div>
+
+  <div class="mt-4 overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
+    <table class="w-full text-left text-xs sm:text-sm">
+      <thead class="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-muted)]">
+        <tr>
+          <th class="px-4 py-3">操作系统</th>
+          <th class="px-4 py-3">主流开源/正版客户端</th>
+          <th class="px-4 py-3">基础导入流程与核验说明</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
+        <tr>
+          <td class="px-4 py-3 font-semibold text-[var(--text-primary)]">Windows / macOS</td>
+          <td class="px-4 py-3">Clash Verge Rev / v2rayN</td>
+          <td class="px-4 py-3">从官方 GitHub 下载，粘贴订阅 URL 更新后开启 Rule 规则分流模式</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-semibold text-[var(--text-primary)]">iOS / iPadOS</td>
+          <td class="px-4 py-3">Shadowrocket（小火箭）</td>
+          <td class="px-4 py-3">外区 App Store 正版下载，导入订阅后核对是否支持 {service.protocol}</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-semibold text-[var(--text-primary)]">Android</td>
+          <td class="px-4 py-3">v2rayNG / Clash Meta</td>
+          <td class="px-4 py-3">开启绕过局域网及大陆地址，确认系统时间自动同步</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

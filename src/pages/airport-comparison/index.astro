@@ -1,0 +1,14 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+import AirportComparison from '../../components/AirportComparison.astro';
+import { getTopicBySlug, getRelatedTopics } from '../../data/topics';
+
+const topic = getTopicBySlug('airport-comparison');
+const relatedTopics = getRelatedTopics(topic.relatedSlugs);
+---
+
+<TopicLayout topic={topic} relatedTopics={relatedTopics}>
+  <div slot="showcase">
+    <AirportComparison />
+  </div>
+</TopicLayout>

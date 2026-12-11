@@ -1,0 +1,64 @@
+---
+import Icon from './Icon.astro';
+import type { AirportService } from '../lib/services';
+import type { BrandProfileExtra } from '../data/profiles/types';
+
+interface Props {
+  service: AirportService;
+  extra: BrandProfileExtra;
+}
+
+const { service, extra } = Astro.props;
+---
+
+<section id="sec-01" class="scroll-mt-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+  <h2 class="mb-4 flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3 text-xl font-bold text-[var(--text-primary)]">
+    <span class="font-mono text-sm text-[var(--color-accent-500)]">01</span>
+    <span>品牌基本资料与四态核验矩阵</span>
+  </h2>
+
+  <div class="space-y-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+    {extra.introParagraphs.map((p) => <p>{p}</p>)}
+  </div>
+
+  <!-- 独立四态资料核验区 -->
+  <div class="mt-6 grid gap-4 md:grid-cols-2">
+    <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+      <h3 class="mb-2 flex items-center gap-1.5 text-sm font-bold text-[var(--text-primary)]">
+        <Icon name="file-text" size={15} class="text-[var(--color-accent-500)]" />
+        <span>已提供资料（登记原始字段）</span>
+      </h3>
+      <ul class="space-y-1.5 text-xs text-[var(--text-secondary)] sm:text-sm">
+        {extra.providedItems.map((item) => <li>• {item}</li>)}
+      </ul>
+    </div>
+
+    <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+      <h3 class="mb-2 flex items-center gap-1.5 text-sm font-bold text-[var(--text-primary)]">
+        <Icon name="check-circle" size={15} class="text-emerald-600 dark:text-emerald-400" />
+        <span>已核实资料（最近核对：{service.lastVerified}）</span>
+      </h3>
+      <ul class="space-y-1.5 text-xs text-[var(--text-secondary)] sm:text-sm">
+        {extra.verifiedItems.map((item) => <li>• {item}</li>)}
+      </ul>
+    </div>
+
+    <div class="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
+      <h3 class="mb-2 flex items-center gap-1.5 text-sm font-bold text-[var(--text-primary)]">
+        <Icon name="alert-circle" size={15} class="text-amber-500" />
+        <span>待核验资料（无公开依据不编造）</span>
+      </h3>
+      <ul class="space-y-1.5 text-xs text-[var(--text-secondary)] sm:text-sm">
+        {extra.pendingItems.map((item) => <li>• {item}</li>)}
+      </ul>
+    </div>
+
+    <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-4">
+      <h3 class="mb-2 flex items-center gap-1.5 text-sm font-bold text-[var(--text-primary)]">
+        <Icon name="activity" size={15} class="text-[var(--color-accent-500)]" />
+        <span>实际测试记录状态</span>
+      </h3>
+      <p class="text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">{extra.testRecordNote}</p>
+    </div>
+  </div>
+</section>

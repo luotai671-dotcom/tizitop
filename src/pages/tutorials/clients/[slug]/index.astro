@@ -1,0 +1,365 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../../components/Breadcrumb.astro';
+import TutorialPlatformNav from '../../../../components/TutorialPlatformNav.astro';
+import TutorialSidebar from '../../../../components/TutorialSidebar.astro';
+import FAQ from '../../../../components/FAQ.astro';
+import Icon from '../../../../components/Icon.astro';
+import { CLIENTS, type ClientItem } from '../../../../data/tutorialsCenter';
+
+export function getStaticPaths() {
+  return CLIENTS.map((client) => ({
+    params: { slug: client.slug },
+    props: { client },
+  }));
+}
+
+interface Props {
+  client: ClientItem;
+}
+
+const { client } = Astro.props;
+
+const samePlatformClients = CLIENTS.filter((c) => c.platform === client.platform);
+const currentIndex = samePlatformClients.findIndex((c) => c.slug === client.slug);
+const prevClient = currentIndex > 0 ? samePlatformClients[currentIndex - 1] : null;
+const nextClient =
+  currentIndex >= 0 && currentIndex < samePlatformClients.length - 1
+    ? samePlatformClients[currentIndex + 1]
+    : null;
+
+const guideUrlMap: Record<string, string> = {
+  'clash-verge-rev': '/guides/clash-verge-rev-windows-guide/',
+  v2rayn: '/guides/v2rayn-windows-guide/',
+  'mihomo-party': '/guides/mihomo-party-windows-guide/',
+  'sing-box-windows': '/guides/windows-system-proxy-tun-guide/',
+  nekoray: '/guides/windows-proxy-troubleshooting-guide/',
+  'clash-verge-rev-macos': '/guides/macos-clash-verge-rev-guide/',
+  'mihomo-party-macos': '/guides/macos-mihomo-party-guide/',
+  'stash-macos': '/guides/macos-stash-guide/',
+  'sing-box-macos': '/guides/macos-sing-box-guide/',
+  shadowrocket: '/guides/ios-shadowrocket-guide/',
+  'stash-ios': '/guides/ios-stash-guide/',
+  'surge-ios': '/guides/ios-surge-guide/',
+  'quantumult-x': '/guides/ios-quantumult-x-guide/',
+  'clash-meta-android': '/guides/android-mihomo-guide/',
+  v2rayng: '/guides/android-v2rayng-guide/',
+  'sing-box-android': '/guides/android-sing-box-guide/',
+  'nekobox-android': '/guides/android-nekobox-guide/',
+  'sing-box-linux': '/guides/linux-sing-box-guide/',
+  'mihomo-linux': '/guides/linux-dns-tun-guide/',
+  'linux-cli-guide': '/guides/linux-cli-proxy-guide/',
+};
+
+const deepGuideHref = guideUrlMap[client.slug] ?? `/tutorials/${client.platform}/`;
+
+const configSnippet =
+  client.platform === 'linux'
+    ? `# 校验配置并验证终端代理连通性\nsing-box check -c /etc/sing-box/config.json\nexport https_proxy="http://127.0.0.1:7890" no_proxy="localhost,127.0.0.1,192.168.0.0/16"\ncurl -I https://www.google.com`
+    : client.slug.includes('sing-box')
+      ? `// sing-box 规则集与私有网段绕过示例片段\n{\n  "route": {\n    "rules": [\n      { "ip_is_private": true, "outbound": "direct" }\n    ]\n  }\n}`
+      : `# Clash / Mihomo 规则前置覆写示例 (Merge)\nprepend-rules:\n  - DOMAIN-SUFFIX,deepseek.com,DIRECT\n  - DOMAIN-SUFFIX,openai.com,AI节点组`;
+
+const sections = [
+  { id: 'overview', label: '客户端资料与维护状态' },
+  { id: 'features', label: '功能特性与适用人群' },
+  { id: 'install', label: '安装与订阅导入步骤' },
+  { id: 'config-snippet', label: '常用配置代码参考' },
+  { id: 'tips', label: '配置注意事项与排错' },
+  { id: 'faq', label: '常见问题 FAQ' },
+  { id: 'related', label: '相关教程入口' },
+];
+
+const toneBadge = {
+  active: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20',
+  caution: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20',
+  check: 'bg-slate-500/10 text-[var(--text-secondary)] border-[var(--border-subtle)]',
+}[client.maintenanceTone];
+
+const howToJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: `${client.name} 安装与订阅配置步骤`,
+  description: client.summary,
+  step: [...client.installSteps, ...client.subscriptionSteps].map((text, idx) => ({
+    '@type': 'HowToStep',
+    position: idx + 1,
+    name: `步骤 ${idx + 1}`,
+    text,
+  })),
+};
+---
+
+<BaseLayout
+  title={`${client.name} 安装与使用教程（${client.platformLabel}） - 梯子TOP`}
+  description={`${client.name}（${client.platformLabel}）官方来源核验、维护状态、支持协议（${client.protocols.join(' / ')}）、订阅导入与常见故障排查教程。`}
+  canonicalPath={`/tutorials/clients/${client.slug}/`}
+  jsonLd={howToJsonLd}
+>
+  <div
+    id="client-progress-wrap"
+    aria-hidden="true"
+    class="fixed top-0 left-0 z-50 h-1 w-full bg-transparent pointer-events-none"
+  >
+    <div id="client-progress-bar" class="h-full w-0 bg-[var(--color-accent-500)] transition-[width] duration-75"></div>
+  </div>
+
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <Breadcrumb
+      items={[
+        { name: '首页', href: '/' },
+        { name: '使用教程', href: '/tutorials/' },
+        { name: client.platformLabel, href: `/tutorials/${client.platform}/` },
+        { name: client.name, href: `/tutorials/clients/${client.slug}/` },
+      ]}
+    />
+
+    <TutorialPlatformNav activeId={client.platform} />
+
+    <div class="flex flex-col gap-8 lg:flex-row">
+      <TutorialSidebar sections={sections} activeChannelId={client.platform} />
+
+      <article id="client-article" class="min-w-0 flex-1 space-y-10">
+        <section id="overview" class="scroll-mt-24 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+          <div class="mb-3 flex flex-wrap items-center gap-2">
+            <span class="rounded-md bg-[var(--color-accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--color-accent-500)]">
+              {client.platformLabel}
+            </span>
+            <span class={`rounded-md border px-2.5 py-1 text-xs font-medium ${toneBadge}`}>
+              {client.maintenanceStatus}
+            </span>
+          </div>
+
+          <h1 class="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            {client.name} 安装与使用教程
+          </h1>
+          <p class="mt-4 text-base leading-relaxed text-[var(--text-secondary)]">
+            {client.summary}
+          </p>
+
+          <div class="mt-5 flex flex-wrap gap-3">
+            <a
+              href={deepGuideHref}
+              class="inline-flex items-center gap-2 rounded-lg bg-[var(--color-accent-500)] px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+            >
+              <Icon name="book-open" size={16} />
+              <span>阅读 2000+ 字完整图文深耕指南</span>
+            </a>
+            <a
+              href="/tutorials/#client-compare"
+              class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--color-accent-500)]"
+            >
+              <Icon name="activity" size={16} />
+              <span>同平台客户端横向对比</span>
+            </a>
+          </div>
+
+          <dl class="mt-6 grid gap-4 rounded-xl bg-[var(--bg-surface-muted)] p-5 text-sm sm:grid-cols-2">
+            <div>
+              <dt class="font-semibold text-[var(--text-primary)]">授权与价格</dt>
+              <dd class="mt-1 text-[var(--text-secondary)]">{client.pricingModel}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold text-[var(--text-primary)]">应用商店上架状态</dt>
+              <dd class="mt-1 text-[var(--text-secondary)]">{client.storeStatus}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold text-[var(--text-primary)]">官方下载来源</dt>
+              <dd class="mt-1 text-[var(--text-secondary)]">{client.downloadSource}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold text-[var(--text-primary)]">支持协议</dt>
+              <dd class="mt-1 text-[var(--text-secondary)]">{client.protocols.join(' · ')}</dd>
+            </div>
+          </dl>
+
+          <img
+            src="/images/tutorials/source-verify-flow.svg"
+            alt={`${client.name} 官方下载来源与校验流程图`}
+            loading="lazy"
+            class="mt-6 w-full rounded-xl border border-[var(--border-subtle)]"
+          />
+        </section>
+
+        <section id="features" class="scroll-mt-24 grid gap-6 md:grid-cols-2">
+          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+            <h2 class="text-xl font-bold text-[var(--text-primary)]">核心功能特点</h2>
+            <ul class="mt-4 space-y-2.5 text-sm text-[var(--text-secondary)]">
+              {client.features.map((feat) => (
+                <li class="flex items-start gap-2">
+                  <Icon name="check-circle" size={16} class="mt-0.5 shrink-0 text-[var(--color-accent-500)]" />
+                  <span>{feat}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+            <h2 class="text-xl font-bold text-[var(--text-primary)]">适用人群</h2>
+            <p class="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">{client.suitableFor}</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              {client.categoryTags.map((tag) => (
+                <span class="rounded-md bg-[var(--bg-surface-muted)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]">
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="install" class="scroll-mt-24 space-y-6">
+          <div class="grid gap-6 md:grid-cols-2">
+            <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+              <h2 class="text-xl font-bold text-[var(--text-primary)]">安装步骤</h2>
+              <ol class="mt-4 space-y-3 text-sm text-[var(--text-secondary)]">
+                {client.installSteps.map((step, i) => (
+                  <li class="flex gap-2.5">
+                    <span class="font-bold text-[var(--color-accent-500)]">{i + 1}.</span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+              <h2 class="text-xl font-bold text-[var(--text-primary)]">订阅导入方法</h2>
+              <ol class="mt-4 space-y-3 text-sm text-[var(--text-secondary)]">
+                {client.subscriptionSteps.map((step, i) => (
+                  <li class="flex gap-2.5">
+                    <span class="font-bold text-[var(--color-accent-500)]">{i + 1}.</span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+
+          <img
+            src="/images/tutorials/subscription-import-flow.svg"
+            alt={`${client.name} 订阅导入与更新流程示意图`}
+            loading="lazy"
+            class="w-full rounded-xl border border-[var(--border-subtle)]"
+          />
+        </section>
+
+        <section id="config-snippet" class="scroll-mt-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+          <div class="mb-3 flex items-center justify-between gap-3">
+            <h2 class="text-xl font-bold text-[var(--text-primary)]">常用配置参考片段</h2>
+            <button
+              type="button"
+              id="copy-client-snippet"
+              class="cursor-pointer rounded-lg bg-[var(--color-accent-500)] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+            >
+              复制配置代码
+            </button>
+          </div>
+          <pre class="overflow-x-auto rounded-lg bg-slate-900 p-4 text-xs leading-relaxed text-slate-100"><code id="client-snippet-code">{configSnippet}</code></pre>
+        </section>
+
+        <section id="tips" class="scroll-mt-24 space-y-6">
+          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+            <h2 class="text-xl font-bold text-[var(--text-primary)]">配置注意事项</h2>
+            <ul class="mt-4 space-y-2.5 text-sm text-[var(--text-secondary)]">
+              {client.configTips.map((tip) => (
+                <li class="flex items-start gap-2">
+                  <Icon name="info" size={16} class="mt-0.5 shrink-0 text-[var(--color-accent-500)]" />
+                  <span>{tip}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="mb-4 text-xl font-bold text-[var(--text-primary)]">常见故障与排查</h2>
+            <div class="space-y-3">
+              {client.troubleshooting.map((item) => (
+                <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+                  <div class="font-bold text-[var(--text-primary)]">{item.issue}</div>
+                  <p class="mt-1.5 text-sm text-[var(--text-secondary)]">{item.solution}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="faq" class="scroll-mt-24">
+          <FAQ items={client.faqs} title={`${client.name} 常见问题`} />
+        </section>
+
+        {(prevClient || nextClient) && (
+          <nav aria-label="同平台客户端上下篇" class="grid gap-4 border-t border-[var(--border-subtle)] pt-6 sm:grid-cols-2">
+            {prevClient ? (
+              <a href={`/tutorials/clients/${prevClient.slug}/`} class="brand-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+                <span class="text-xs text-[var(--text-muted)]">← 上一个 {client.platformLabel} 客户端</span>
+                <div class="mt-1 font-bold text-[var(--text-primary)]">{prevClient.name}</div>
+              </a>
+            ) : (
+              <div />
+            )}
+            {nextClient && (
+              <a href={`/tutorials/clients/${nextClient.slug}/`} class="brand-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-right">
+                <span class="text-xs text-[var(--text-muted)]">下一个 {client.platformLabel} 客户端 →</span>
+                <div class="mt-1 font-bold text-[var(--text-primary)]">{nextClient.name}</div>
+              </a>
+            )}
+          </nav>
+        )}
+
+        <section id="related" class="scroll-mt-24">
+          <h2 class="mb-4 text-xl font-bold text-[var(--text-primary)]">相关教程与延伸阅读</h2>
+          <div class="flex flex-wrap gap-3">
+            <a
+              href={deepGuideHref}
+              class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-accent-500)] bg-[var(--color-accent-soft)] px-4 py-2 text-sm font-semibold text-[var(--color-accent-500)]"
+            >
+              <span>完整图文长文教程</span>
+              <Icon name="arrow-right" size={14} />
+            </a>
+            {client.relatedHrefs.map((rel) => (
+              <a
+                href={rel.href}
+                class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--color-accent-500)] hover:text-[var(--color-accent-500)]"
+              >
+                <span>{rel.label}</span>
+                <Icon name="arrow-right" size={14} />
+              </a>
+            ))}
+          </div>
+        </section>
+      </article>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      const bar = document.getElementById('client-progress-bar');
+      const article = document.getElementById('client-article');
+      if (bar && article) {
+        const update = () => {
+          const rect = article.getBoundingClientRect();
+          const total = Math.max(1, article.offsetHeight - window.innerHeight * 0.6);
+          const scrolled = Math.min(total, Math.max(0, -rect.top));
+          bar.style.width = Math.round((scrolled / total) * 100) + '%';
+        };
+        window.addEventListener('scroll', update, { passive: true });
+        update();
+      }
+
+      const copyBtn = document.getElementById('copy-client-snippet');
+      const codeEl = document.getElementById('client-snippet-code');
+      if (copyBtn && codeEl) {
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(codeEl.textContent || '');
+            copyBtn.textContent = '已复制';
+            setTimeout(() => {
+              copyBtn.textContent = '复制配置代码';
+            }, 1800);
+          } catch {
+            copyBtn.textContent = '复制失败';
+          }
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,113 @@
+---
+import { ALL_TEN_CHANNELS } from '../data/tutorialsCenter';
+import Icon from './Icon.astro';
+
+export interface SidebarSection {
+  id: string;
+  label: string;
+}
+
+interface Props {
+  sections: SidebarSection[];
+  activeChannelId?: string;
+  title?: string;
+}
+
+const { sections, activeChannelId, title = '本页目录与频道导航' } = Astro.props;
+---
+
+<!-- Mobile collapsible directory -->
+<div class="mb-6 lg:hidden">
+  <details class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+    <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-[var(--text-primary)]">
+      <span class="flex items-center gap-2">
+        <Icon name="list" size={16} class="text-[var(--color-accent-500)]" />
+        {title}
+      </span>
+      <Icon name="chevron-down" size={16} class="text-[var(--text-muted)]" />
+    </summary>
+    <div class="mt-4 space-y-4 border-t border-[var(--border-subtle)] pt-3">
+      <div>
+        <div class="mb-2 text-xs font-semibold tracking-wide text-[var(--text-muted)] uppercase">本页内容锚点</div>
+        <ul class="space-y-1.5">
+          {sections.map((sec) => (
+            <li>
+              <a
+                href={`#${sec.id}`}
+                class="block rounded-md px-2 py-1 text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--color-accent-500)]"
+              >
+                {sec.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <div class="mb-2 text-xs font-semibold tracking-wide text-[var(--text-muted)] uppercase">十大教程频道</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          {ALL_TEN_CHANNELS.map((ch) => (
+            <a
+              href={ch.href}
+              class={`rounded-md px-2 py-1 text-xs font-medium ${
+                activeChannelId === ch.id
+                  ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent-500)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)]'
+              }`}
+            >
+              {ch.shortLabel}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </details>
+</div>
+
+<!-- Desktop sticky sidebar -->
+<aside class="hidden lg:block lg:w-64 lg:shrink-0">
+  <div class="sticky top-24 space-y-6">
+    <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+      <div class="mb-3 flex items-center gap-2 text-xs font-semibold tracking-wide text-[var(--text-muted)] uppercase">
+        <Icon name="list" size={14} class="text-[var(--color-accent-500)]" />
+        <span>页面目录</span>
+      </div>
+      <nav aria-label="页面内容目录">
+        <ul class="space-y-1">
+          {sections.map((sec) => (
+            <li>
+              <a
+                href={`#${sec.id}`}
+                class="block rounded-lg px-2.5 py-1.5 text-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-muted)] hover:text-[var(--color-accent-500)]"
+              >
+                {sec.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+
+    <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+      <div class="mb-3 text-xs font-semibold tracking-wide text-[var(--text-muted)] uppercase">全部教程频道</div>
+      <nav aria-label="全部教程频道">
+        <ul class="space-y-1">
+          {ALL_TEN_CHANNELS.map((ch) => (
+            <li>
+              <a
+                href={ch.href}
+                class={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition-colors ${
+                  activeChannelId === ch.id
+                    ? 'bg-[var(--color-accent-soft)] font-semibold text-[var(--color-accent-500)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <span>{ch.shortLabel}</span>
+                <Icon name="chevron-right" size={14} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</aside>

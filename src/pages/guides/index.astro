@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+
+const guides = (await getCollection('guides', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout
+  title="机场选购指南与新手知识库 - 梯子TOP"
+  description="面向新手与进阶用户的机场选购指南，涵盖套餐计费、节点倍率、协议选择与安全建议。"
+>
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <Breadcrumb items={[{ name: '首页', href: '/' }, { name: '选购指南', href: '/guides/' }]} />
+
+    <header class="mb-8">
+      <h1 class="text-3xl font-extrabold text-[var(--text-primary)]">选购指南</h1>
+      <p class="mt-2 max-w-3xl text-base text-[var(--text-secondary)]">
+        从入门术语到实战选型，帮你建立清晰的网络服务评估框架。
+      </p>
+    </header>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      {
+        guides.map((guide) => (
+          <ArticleCard
+            title={guide.data.title}
+            description={guide.data.description}
+            href={`/guides/${guide.id}/`}
+            category={guide.data.category}
+            pubDate={guide.data.pubDate}
+            tags={guide.data.tags}
+          />
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

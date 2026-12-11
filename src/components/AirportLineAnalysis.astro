@@ -1,0 +1,40 @@
+---
+import type { AirportService } from '../lib/services';
+import type { BrandProfileExtra } from '../data/profiles/types';
+
+interface Props {
+  service: AirportService;
+  extra: BrandProfileExtra;
+}
+
+const { service, extra } = Astro.props;
+---
+
+<section id="sec-03" class="scroll-mt-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+  <h2 class="mb-4 flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3 text-xl font-bold text-[var(--text-primary)]">
+    <span class="font-mono text-sm text-[var(--color-accent-500)]">03</span>
+    <span>线路架构分析</span>
+  </h2>
+
+  <div class="space-y-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+    {extra.lineAnalysisParagraphs.map((p) => <p>{p}</p>)}
+  </div>
+
+  <div class="mt-5 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#0B1F3A]">
+    <img
+      src="/images/diagrams/iepl-iplc-architecture.svg"
+      alt={`${service.name} IEPL与IPLC跨境专线及公网中转传输路径原理示意图`}
+      width="800"
+      height="320"
+      loading="lazy"
+      class="h-auto w-full"
+    />
+  </div>
+
+  <div class="mt-4 rounded-lg bg-[var(--bg-surface-muted)] p-4 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+    <strong class="block text-[var(--text-primary)]">针对 {service.name}（{service.lineType}）仍需实测与核实的要点：</strong>
+    <ul class="mt-2 space-y-1.5">
+      {extra.lineVerifyPoints.map((pt) => <li>• {pt}</li>)}
+    </ul>
+  </div>
+</section>

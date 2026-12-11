@@ -1,0 +1,125 @@
+---
+title: "macOS Clash Verge Rev 安装与配置教程（Apple Silicon 与 Intel 通用）"
+description: "详解 macOS 平台 Clash Verge Rev 芯片架构区分、官方来源核验、隐私安全性放行、Helper 辅助服务与 TUN 模式及完整卸载流程。"
+primaryKeyword: "macOS Clash Verge Rev"
+secondaryKeywords: ["Mac代理客户端", "Apple Silicon代理", "Clash Verge Rev Mac安装"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["macOS", "Clash Verge Rev", "Apple Silicon", "TUN模式"]
+difficulty: "入门"
+estimatedMinutes: 10
+coverImage: "/images/tutorials/macos-arch-permissions.svg"
+coverAlt: "macOS Clash Verge Rev 芯片架构与权限授权流程图"
+faqs:
+  - question: "Apple M1/M2/M3/M4 芯片安装 Clash Verge Rev 需要 Rosetta 2 转译吗？"
+    answer: "不需要。官方 GitHub Releases 提供了原生的 aarch64（arm64）版本安装包，下载对应架构的 dmg 即可直接在 Apple Silicon 上原生低功耗运行。"
+  - question: "为什么 Mac 打开应用时提示“无法验证开发者”或“文件已损坏”？"
+    answer: "由于开源个人/社区项目通常未购买高昂的 Apple Developer 企业公证签名，macOS Gatekeeper 会默认拦截。在确认安装包源自 GitHub 官方仓库后，可在「系统设置 -> 隐私与安全性」中选择仍要打开完成放行。"
+  - question: "退出 Clash Verge Rev 后 Safari 打不开任何网页怎么办？"
+    answer: "这是系统代理残留所致。打开「系统设置 -> 网络 -> 当前连接的 Wi-Fi 详细信息 -> 代理」，手动关闭「网页代理 (HTTP)」和「安全网页代理 (HTTPS)」即可恢复。"
+---
+
+## 软件介绍
+
+Clash Verge Rev 是 macOS 桌面端广受欢迎的开源免费代理客户端。它基于 Tauri 与 macOS 原生 WebKit 渲染界面，内存占用远低于早期的 Electron 桌面应用，在 MacBook 笔记本离电使用时也能保持较低的电量消耗。底层搭载活跃维护的 Mihomo（Clash Meta）内核，原生支持 VLESS Reality、Hysteria2、TUIC、Trojan 等现代主流协议。
+
+针对 macOS 用户，Clash Verge Rev 提供了统一的菜单栏快捷控制、标准 Clash YAML 订阅导入、规则覆写以及免密授权的增强 TUN 模式，能够同时兼顾 Safari 浏览体验与 Terminal、Homebrew、Docker 等开发工具的联网需求。
+
+## 官方项目及下载来源核验
+
+macOS 环境下安装未上架商店的开源软件时，核验官方仓库归属尤为重要，切勿通过非官方打包站或网盘分享链接下载不明 dmg 文件。
+
+<img src="/images/tutorials/source-verify-flow.svg" alt="macOS Clash Verge Rev GitHub 官方发布渠道核验流程" loading="lazy" />
+
+- **官方开源地址**：GitHub 仓库 `clash-verge-rev/clash-verge-rev`。
+- **商店上架与收费情况**：Clash Verge Rev **未上架 Mac App Store**，采用 GPL-3.0 协议**完全免费开源**。
+- **架构选择说明**：点击 Mac 屏幕左上角苹果图标「关于本机」确认处理器类型。搭载 **M1/M2/M3/M4** 等 Apple 芯片的设备务必下载 `aarch64.dmg`；老款 **Intel** 芯片 Mac 则下载 `x64.dmg`。
+
+## Apple Silicon 与 Intel 架构差异及准备
+
+两类 Mac 在运行机制和底层目录上存在明显区别：Apple Silicon 架构默认将 Homebrew 等命令行工具安装在 `/opt/homebrew`，而 Intel 架构安装在 `/usr/local`。Clash Verge Rev 针对这两种架构分别编译了独立的 Mihomo 核心二进制文件。如果误装了 `x64` 版本在 M 系列 Mac 上，不仅会强制依赖 Rosetta 2 转译增加发热，在安装后台 Service 服务时也可能出现权限路径匹配异常。
+
+<img src="/images/tutorials/macos-arch-permissions.svg" alt="macOS Apple Silicon 与 Intel 架构挑选及系统授权流程图" loading="lazy" />
+
+安装前还需确认两件事：一是先彻底关闭旧版 ClashX 或其他已安装的网络代理工具；二是前往「系统设置 -> 通用 -> 日期与时间」确认已开启自动设置时间与时区。
+
+## 详细安装与系统权限放行步骤
+
+1. 双击下载完成的 `Clash.Verge_x.x.x_aarch64.dmg`（或 `x64.dmg`），在弹出的磁盘映像窗口中将 Clash Verge 图标拖入右侧 `Applications`（应用程序）文件夹。
+2. 首次从「应用程序」或启动台打开 Clash Verge Rev 时，macOS 的 Gatekeeper 机制会弹出“无法打开，因为无法验证开发者”提示。此时点击「好」或「完成」，随后打开「系统设置 -> 隐私与安全性」，向下滚动至安全性区域，可以看到刚才被拦截的应用名称，点击「仍要打开」并输入开机密码确认。
+3. 进入主界面后，软件顶部状态栏右侧会出现快捷图标，方便随时切换节点和出站模式。
+
+## 首次启动与订阅导入
+
+进入软件左侧「设置」，建议先将界面语言设为简体中文，并检查混合端口（Mixed Port，默认 `7897`）无冲突报错。随后切换到「订阅（Profiles）」界面导入配置：
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="macOS Clash Verge Rev 订阅链接导入与激活流程" loading="lazy" />
+
+1. 在机场服务商面板复制 **Clash / Mihomo 订阅链接**。
+2. 粘贴至顶部输入框点击「导入」，导入成功后**用鼠标左键点击一次新生成的配置卡片**将其激活。
+3. 切至「代理（Proxies）」页签，保持顶部为「规则（Rule）」模式，点击测速按钮筛选延迟正常且地区合适的节点。
+
+## 代理模式、系统代理与终端配合
+
+在 macOS 上，“系统代理”和“TUN 增强模式”有着明确的使用分工：
+
+<img src="/images/tutorials/system-proxy-vs-tun.svg" alt="macOS 系统代理与 TUN 增强模式接管范围对比图" loading="lazy" />
+
+- **系统代理模式**：开启 Clash Verge Rev 菜单栏中的「系统代理」开关，即可让 Safari、Chrome、Edge 等浏览器及遵循 macOS 系统网络设置的应用顺畅联网。首次开启或关闭系统代理时，系统可能提示 `verge-mihomo` 或辅助工具请求更改网络配置，输入锁屏密码授权即可。
+- **Mac 终端与开发工具**：macOS 自带的 Terminal、iTerm2、git、curl 与 Homebrew 默认**不会读取系统 HTTP 代理**。如果你只在浏览器上网，无需额外操作；如果需要在终端拉取海外依赖包，有两种方法：一是安装软件内置的 Service Mode 并开启 **TUN 模式**；二是在 `~/.zshrc` 中按需临时导出环境变量 `export https_proxy=http://127.0.0.1:7897`。
+
+## DNS 与分流规则说明
+
+在 macOS 环境下开启 TUN 模式时，客户端会接管系统的 DNS 解析请求，防止部分海外域名在本地被污染。
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="macOS Clash Verge Rev DNS 分流与局域网过滤流程" loading="lazy" />
+
+如果发现公司内网域名、路由器管理后台或 AirDrop/局域网隔空投送受到影响，可在「订阅 -> 覆写/扩展配置」中检查 `fake-ip-filter` 与私有网段绕过列表，确保 `*.local`、`localhost` 与 `192.168.0.0/16` 等私有地址保持真实直连。
+
+## 完整卸载方法与注意事项
+
+macOS 卸载带有后台权限服务的代理软件时，**绝对不能直接把应用拖进废纸篓了事**，否则系统里残留的网络代理设置与后台 Helper 进程会导致网页打不开或浪费系统资源。正确的完整卸载顺序如下：
+
+1. 先在 Clash Verge Rev 内关闭「TUN 模式」和「系统代理」开关。
+2. 如果曾经安装过 Service Mode 后台服务，前往「设置 -> 服务模式」点击卸载/移除服务。
+3. 从状态栏菜单完全退出 Clash Verge Rev。
+4. 打开「访达 -> 应用程序」，将应用移入废纸篓；如希望彻底清除本地配置缓存，可在访达按下 `Command + Shift + G` 前往 `~/Library/Application Support/` 检查并清理对应的应用配置目录。
+
+## 完整排错流程与合盖睡眠断连处理
+
+在 MacBook 笔记本日常使用中，合盖休眠再唤醒后偶尔会出现“菜单栏图标显示已连接，但 Safari 和 Chrome 打开网页一直转圈”的现象。这通常是因为 Mac 从深度睡眠恢复时，Wi-Fi 网卡重新获取 DHCP 地址和网关路由需要数秒时间，而旧的代理长连接句柄尚未及时重置。此时最快捷的做法是点击菜单栏 Clash Verge Rev 图标，先关闭再重新打开一次「系统代理」，或者在「代理」页面点击一次延迟测试刷新连接池。
+
+当 macOS 端出现更复杂的连接异常时，建议按以下四步顺序逐层排查：
+
+1. **验证基础物理网络**：先在 Clash Verge Rev 菜单栏关闭「系统代理」与「TUN 模式」，使用 Safari 打开国内门户网站，确认当前 Wi-Fi 或手机热点本身畅通无阻。
+2. **核查系统残留代理**：打开 macOS「系统设置 -> 网络 -> 当前 Wi-Fi 详细信息 -> 代理」，确认没有残留旧版客户端留下的错误端口，也不要同时开启其他厂商的 VPN 工具。
+3. **校对时间与更新订阅**：在「系统设置 -> 通用 -> 日期与时间」确保开启自动同步；随后在 Clash Verge Rev 的「订阅」页点击刷新按钮，确认套餐未到期、剩余流量充足且节点列表是最新的。
+4. **查看实时日志与分流命中**：打开客户端左侧「日志（Logs）」与「连接（Connections）」面板，观察目标网站请求究竟走了 `DIRECT` 还是代理节点；若发现特定终端命令或桌面软件根本没有出现在连接列表里，说明它不读取系统代理，需要安装 Service Mode 并开启 TUN 模式，或者在终端中显式导出代理环境变量。
+
+## 常见使用误区与多场景调优建议
+
+很多从 Windows 转到 macOS 的新用户容易沿用旧习惯，导致体验打折扣。第一，不要长期开启「全局（Global）」模式，否则国内网银、视频平台以及 Apple 自带的 iCloud 同步、App Store 更新和系统升级都会被迫绕行海外节点，不仅速度变慢还会迅速消耗套餐流量，日常务必保持在「规则（Rule）」模式。第二，对于需要同时运行 Docker Desktop、Homebrew 安装包或本地 Node/Python 开发服务的程序员，建议在 Clash Verge Rev 的「设置 -> 系统代理绕过列表」中保留默认私有网段，并在开启 TUN 模式时核对 `fake-ip-filter` 包含局域网和内网开发域名，避免影响本地容器与微服务的联调测试。第三，若你同时使用 iPhone，可以通过导出本地配置或开启 WebDAV 备份将常用覆写规则妥善保存，以便重装系统或更换新 Mac 时快速恢复工作环境。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [macOS Mihomo Party 使用教程](/guides/macos-mihomo-party-guide/)
+- [Stash 客户端配置教程（macOS）](/guides/macos-stash-guide/)
+- [sing-box macOS 配置教程](/guides/macos-sing-box-guide/)
+
+**系统故障排查：**
+- [Windows 代理连接失败排查教程](/guides/windows-proxy-troubleshooting-guide/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [Claude 使用与网络配置教程](/tutorials/ai-tools/claude/)
+- [Cursor AI 编辑器联网排错指南](/tutorials/ai-tools/cursor/)
+
+**网络基础知识：**
+- [Clash 系列与 Mihomo 内核专题教程](/tutorials/clash/)
+- [进阶配置：TUN 虚拟网卡与覆写规则](/tutorials/advanced/)
+
+**相关机场品牌档案：**
+- [闪电鼠机场资料档案（8元起步 · IEPL+内网专线 · VLESS）](/brands/shandianshu/)

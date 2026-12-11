@@ -1,0 +1,659 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import KeywordSection from '../components/KeywordSection.astro';
+import AirportCard from '../components/AirportCard.astro';
+import FeaturedAirport from '../components/FeaturedAirport.astro';
+import AirportComparison from '../components/AirportComparison.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import HomeLeftSidebar from '../components/HomeLeftSidebar.astro';
+import HomeRightSidebar from '../components/HomeRightSidebar.astro';
+import FAQ from '../components/FAQ.astro';
+import Icon from '../components/Icon.astro';
+import { getAllServices } from '../lib/services';
+import {
+  MATRIX_GROUPS,
+  TWENTY_SECTIONS,
+  COMPARISON_MATRIX_ROWS,
+  BILLING_CYCLE_COMPARISON,
+} from '../data/homepageMatrix';
+
+const services = getAllServices();
+const reviews = (await getCollection('reviews', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const guides = (await getCollection('guides', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const latestPostsForSidebar = [
+  ...guides.map((g) => ({
+    title: g.data.title,
+    href: `/guides/${g.id}/`,
+    category: g.data.category,
+    pubDate: g.data.pubDate.valueOf(),
+  })),
+  ...articles.map((a) => ({
+    title: a.data.title,
+    href: `/articles/${a.id}/`,
+    category: a.data.category,
+    pubDate: a.data.pubDate.valueOf(),
+  })),
+]
+  .sort((a, b) => b.pubDate - a.pubDate)
+  .slice(0, 6);
+
+function getPriceNumber(priceStr: string): number {
+  const m = priceStr.match(/\d+/);
+  return m ? Number(m[0]) : 999;
+}
+
+const homeFaqs = [
+  {
+    question: '新手如何选择机场？',
+    answer:
+      '新手建议先明确自己的主要使用场景（例如查阅文档、AI 工具交互或观看高清视频），然后优先选择支持 Trojan 或 VLESS 等通用协议、提供清晰客户端配置教程，且允许小额月付试用的机场。初次购买切勿直接选择年付或多年付，先通过一个月实际使用确认与本地宽带的兼容性后再做决定。',
+  },
+  {
+    question: '机场推荐应该看哪些指标？',
+    answer:
+      '评估机场推荐信息时应重点关注五个可核验指标：第一是线路架构（如 IEPL/IPLC 专线、BGP 多线中转或公网直连）；第二是传输协议与主流开源客户端兼容性；第三是套餐流量倍率与重置周期规则；第四是同时在线设备或 IP 限制；第五是公告维护透明度与售后响应方式。',
+  },
+  {
+    question: '机场月付和年付有什么区别？',
+    answer:
+      '月付的单月名义价格通常高于年付折算均价，但每次资金投入仅覆盖 30 天，灵活性高且试错成本低；年付虽然常提供 7 折至 8 折优惠，但用户需要承担更长周期内的线路变动或服务停止更新风险。因此通常建议新用户先月付 1 至 2 个周期，确认稳定后再考虑季付或年付。',
+  },
+  {
+    question: 'IEPL与IPLC有什么区别？',
+    answer:
+      'IPLC（国际私有租用线路）与 IEPL（国际以太网专线）都属于不经过公共互联网国际出口的跨境点对点专线。IPLC 偏重传统专用电路租用形态，而 IEPL 基于二层以太网技术，在多点组网扩展与带宽弹性调度上更灵活。对终端用户而言，两者的实际体验都取决于国内入口机房质量与海外落地负载。',
+  },
+  {
+    question: '如何判断套餐实际流量？',
+    answer:
+      '判断套餐实际可用流量不能只看标称的总 GB 数，必须结合节点倍率与重置规则计算。例如标称 200GB 月流量但使用 2x 倍率节点时，实际只能消耗 100GB 原始数据；此外还需确认流量是按自然月 1 号清零、按购买日每 30 天重置，还是不限时按量计费。',
+  },
+  {
+    question: '为什么晚高峰速度会变化？',
+    answer:
+      '每日 20:00 至 23:30 是家庭宽带集中使用时段，跨境链路容易受到国际公网出口拥塞、部分机场入口带宽超售以及本地运营商对特定海外协议或 UDP 流量的 QoS 限速影响，从而导致延迟升高或吞吐量下降。通过切换多线入口或调整传输协议通常可以缓解部分波动。',
+  },
+  {
+    question: '如何判断机场评测是否可信？',
+    answer:
+      '可信的机场评测应当明确标注资料核验时间、适用客户端版本、套餐限制条款以及商业合作披露；对于未获得可靠数据的指标应如实标注“待核验”或“资料未提供”。如果一篇评测通篇只给出无法复核的极高测速截图、绝对化承诺且隐藏商业推广关系，则应保持审慎态度。',
+  },
+  {
+    question: '机场订阅链接如何保护？',
+    answer:
+      '机场订阅链接相当于账户与节点配置的直接凭证，切勿在社交群组、截图或公开代码仓库中泄露完整订阅 URL。建议在客户端仅从官方渠道下载软件、定期在面板后台重置订阅令牌，并且不要将代理服务后台密码与个人重要邮箱、支付账号设为相同密码。',
+  },
+];
+---
+
+<BaseLayout
+  title="2027梯子推荐与机场推荐排行榜 - 梯子TOP (Ladder TOP)"
+  description="梯子TOP（2027tizitop.blog）汇集机场推荐、机场排行榜、品牌评测、IEPL/IPLC线路分析、套餐价格与客户端使用教程，所有未核验资料如实标注。"
+>
+  <Hero />
+
+  <!-- Three-Column Portal Layout (1400px max: 240px Left + Adaptive Center + 260px Right) -->
+  <div class="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)_260px] lg:items-start">
+      <!-- Left Sidebar: 机场推荐选型中心 -->
+      <HomeLeftSidebar />
+
+      <!-- Center Main Content (700-850px adaptive) -->
+      <main class="min-w-0 space-y-10">
+        <!-- Featured #1 Airport + 23-Airport Showcase with Interactive Brand Filter -->
+        <section id="airport-matrix" class="scroll-mt-24 space-y-8">
+          <FeaturedAirport />
+
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 class="text-2xl font-bold text-[var(--text-primary)]">2027 梯子TOP 23家机场品牌推荐矩阵</h2>
+                <p class="mt-1 text-sm text-[var(--text-muted)]">
+                  全部读取自统一数据中心（第1至第23位固定顺序展示，非第三方客观测速排名，含合作推广链接）
+                </p>
+              </div>
+              <a href="/rankings/" class="text-sm font-semibold text-[var(--color-accent-500)] hover:underline">
+                查看完整排行榜表格 →
+              </a>
+            </div>
+
+            <!-- Interactive Brand Filter Bar -->
+            <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
+              <div class="flex flex-wrap items-center gap-2" role="group" aria-label="机场品牌筛选">
+                {[
+                  { id: 'all', label: '全部品牌 (23)' },
+                  { id: 'budget', label: '低价机场 (≤15元)' },
+                  { id: 'iepl', label: 'IEPL机场' },
+                  { id: 'iplc', label: 'IPLC机场' },
+                  { id: 'high-traffic', label: '大流量机场' },
+                  { id: 'ai-scene', label: 'AI工具使用场景' },
+                ].map((tab, idx) => (
+                  <button
+                    type="button"
+                    data-brand-filter={tab.id}
+                    aria-pressed={idx === 0 ? 'true' : 'false'}
+                    class:list={[
+                      'brand-filter-btn cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors',
+                      idx === 0
+                        ? 'border-[var(--color-accent-500)] bg-[var(--color-accent-500)] text-white'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:border-[var(--color-accent-500)]',
+                    ]}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+              <p id="brand-filter-status" class="mt-2.5 text-xs text-[var(--text-muted)]">
+                当前展示全部 23 家机场品牌（按固定顺序 1–23 排列）。
+              </p>
+            </div>
+
+            <div id="brand-cards-container" class="grid gap-4 sm:grid-cols-2">
+              {services.map((service) => {
+                const priceNum = getPriceNumber(service.startingPrice);
+                const isIepl = service.lineType.includes('IEPL');
+                const isIplc = service.lineType.includes('IPLC');
+                const isBudget = priceNum <= 15;
+                const isHighTraffic = priceNum <= 25 && (isIepl || isIplc);
+                const isAiScene = service.protocol.includes('VLESS') && (isIepl || isIplc);
+                return (
+                  <div
+                    class="brand-filter-item min-w-0"
+                    data-budget={isBudget ? '1' : '0'}
+                    data-iepl={isIepl ? '1' : '0'}
+                    data-iplc={isIplc ? '1' : '0'}
+                    data-high-traffic={isHighTraffic ? '1' : '0'}
+                    data-ai-scene={isAiScene ? '1' : '0'}
+                  >
+                    <AirportCard service={service} />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <AirportComparison />
+        </section>
+
+        <KeywordSection />
+
+        <!-- 20-Section Directory & Category Filter -->
+        <section id="matrix-directory" class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
+          <div class="mb-5 flex flex-col justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-[var(--text-primary)]">20大核心内容矩阵目录</h2>
+              <p class="mt-1 text-sm text-[var(--text-muted)]">
+                支持按主题筛选或点击锚点直达对应板块（所有未确认品牌数据均如实标注待核验）
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2" role="group" aria-label="板块分类筛选">
+              {MATRIX_GROUPS.map((grp, idx) => (
+                <button
+                  type="button"
+                  data-filter-group={grp.id}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                  class:list={[
+                    'matrix-filter-btn cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors',
+                    idx === 0
+                      ? 'border-[var(--color-accent-500)] bg-[var(--color-accent-500)] text-white'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:border-[var(--color-accent-500)]',
+                  ]}
+                >
+                  {grp.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <nav aria-label="20大板块锚点目录" class="grid gap-2 sm:grid-cols-2 md:grid-cols-4">
+            {TWENTY_SECTIONS.map((sec) => (
+              <a
+                href={`#${sec.id}`}
+                data-toc-group={sec.group}
+                class="matrix-toc-item flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--color-accent-500)] hover:text-[var(--color-accent-500)]"
+              >
+                <span class="font-mono text-[11px] font-bold text-[var(--color-accent-500)]">
+                  {String(sec.order).padStart(2, '0')}
+                </span>
+                <span class="truncate">{sec.title}</span>
+              </a>
+            ))}
+          </nav>
+        </section>
+
+        <!-- 20 Content Matrix Sections -->
+        <section class="space-y-6" id="matrix-sections-container">
+          {TWENTY_SECTIONS.map((sec) => (
+            <article
+              id={sec.id}
+              data-section-group={sec.group}
+              class:list={[
+                'matrix-section scroll-mt-24 rounded-xl border p-5 sm:p-7',
+                sec.layoutVariant === 'highlight'
+                  ? 'border-[var(--color-accent-500)]/40 bg-[var(--bg-surface)] shadow-sm'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]',
+              ]}
+            >
+              <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+                <div class="flex items-center gap-3">
+                  <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] font-mono text-sm font-bold text-[var(--color-accent-500)]">
+                    {String(sec.order).padStart(2, '0')}
+                  </span>
+                  <div>
+                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      {sec.groupLabel}
+                    </span>
+                    <h2 class="text-xl font-bold text-[var(--text-primary)]">{sec.title}</h2>
+                  </div>
+                </div>
+
+                <a
+                  href={sec.targetHref}
+                  class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2 text-xs font-semibold text-[var(--color-accent-500)] transition-colors hover:border-[var(--color-accent-500)] hover:bg-[var(--color-accent-soft)]"
+                >
+                  <span>{sec.targetLabel}</span>
+                  <Icon name="arrow-right" size={14} />
+                </a>
+              </div>
+
+              {sec.layoutVariant === 'split' ? (
+                <div class="grid gap-6 md:grid-cols-12">
+                  <div class="space-y-3 md:col-span-6">
+                    <p class="text-sm leading-relaxed text-[var(--text-secondary)]">{sec.intro}</p>
+                    <p class="rounded-lg bg-[var(--bg-surface-muted)] p-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {sec.analysis}
+                    </p>
+                  </div>
+                  <div class="md:col-span-6">
+                    <h3 class="mb-2.5 text-sm font-bold text-[var(--text-primary)]">核心知识点与核查项</h3>
+                    <ul class="space-y-2 text-sm text-[var(--text-secondary)]">
+                      {sec.points.map((pt) => (
+                        <li class="flex items-start gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3">
+                          <Icon name="check-circle" size={16} class="mt-0.5 shrink-0 text-[var(--color-accent-500)]" />
+                          <span>{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ) : sec.layoutVariant === 'card-grid' ? (
+                <div class="space-y-4">
+                  <p class="text-sm leading-relaxed text-[var(--text-secondary)]">{sec.intro}</p>
+                  <div class="grid gap-3 sm:grid-cols-2">
+                    {sec.points.map((pt, idx) => (
+                      <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
+                        <div class="mb-1 text-xs font-bold text-[var(--color-accent-500)]">要点 0{idx + 1}</div>
+                        <p class="text-sm text-[var(--text-secondary)]">{pt}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <p class="text-sm leading-relaxed text-[var(--text-muted)]">{sec.analysis}</p>
+                </div>
+              ) : (
+                <div class="space-y-4">
+                  <p class="text-sm leading-relaxed text-[var(--text-secondary)]">{sec.intro}</p>
+                  <ul class="grid gap-2.5 sm:grid-cols-2">
+                    {sec.points.map((pt) => (
+                      <li class="flex items-start gap-2 text-sm text-[var(--text-secondary)]">
+                        <Icon name="check" size={16} class="mt-0.5 shrink-0 text-[var(--color-accent-500)]" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="rounded-lg border-l-3 border-[var(--color-accent-500)] bg-[var(--bg-surface-muted)] px-4 py-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {sec.analysis}
+                  </p>
+                </div>
+              )}
+
+              {/* Specialized Table for #2 排行榜维度 */}
+              {sec.order === 2 && (
+                <div class="mt-6 overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
+                  <table class="w-full text-left text-sm">
+                    <thead class="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-xs text-[var(--text-muted)]">
+                      <tr>
+                        <th class="px-4 py-3">评估维度</th>
+                        <th class="px-4 py-3">核心核验内容</th>
+                        <th class="px-4 py-3">当前数据状态</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
+                      <tr>
+                        <td class="px-4 py-3 font-semibold text-[var(--text-primary)]">线路架构</td>
+                        <td class="px-4 py-3">IEPL / IPLC 专线、BGP 多线中转或公网直连标注</td>
+                        <td class="px-4 py-3 text-xs">随品牌入库逐项核验</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 font-semibold text-[var(--text-primary)]">协议兼容性</td>
+                        <td class="px-4 py-3">Trojan / VLESS Reality / Hysteria2 支持情况</td>
+                        <td class="px-4 py-3 text-xs">已建立统一核验字段</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 font-semibold text-[var(--text-primary)]">套餐与倍率</td>
+                        <td class="px-4 py-3">月付门槛、重置周期、节点扣费倍率与设备上限</td>
+                        <td class="px-4 py-3 text-xs">未公开项标注资料未提供</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {/* Specialized Table for #11 年付 vs 月付对比 */}
+              {sec.order === 11 && (
+                <div class="mt-6 overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
+                  <table class="w-full text-left text-sm">
+                    <thead class="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-xs text-[var(--text-muted)]">
+                      <tr>
+                        <th class="px-4 py-3">计费周期</th>
+                        <th class="px-4 py-3">单价水平</th>
+                        <th class="px-4 py-3">资金风险</th>
+                        <th class="px-4 py-3">适用人群</th>
+                        <th class="px-4 py-3">注意事项</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
+                      {BILLING_CYCLE_COMPARISON.map((row) => (
+                        <tr>
+                          <td class="px-4 py-3 font-semibold text-[var(--text-primary)]">{row.cycle}</td>
+                          <td class="px-4 py-3">{row.costLevel}</td>
+                          <td class="px-4 py-3">{row.riskLevel}</td>
+                          <td class="px-4 py-3">{row.suitableFor}</td>
+                          <td class="px-4 py-3 text-xs">{row.note}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {/* Specialized Table for #13 23家机场横向对比框架 */}
+              {sec.order === 13 && (
+                <div class="mt-6 overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
+                  <table class="w-full text-left text-sm">
+                    <thead class="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-xs text-[var(--text-muted)]">
+                      <tr>
+                        <th class="px-4 py-3">对比分组</th>
+                        <th class="px-4 py-3">品牌与档案状态</th>
+                        <th class="px-4 py-3">线路类型</th>
+                        <th class="px-4 py-3">协议支持</th>
+                        <th class="px-4 py-3">价格参考</th>
+                        <th class="px-4 py-3">核验状态</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
+                      {COMPARISON_MATRIX_ROWS.map((row) => (
+                        <tr>
+                          <td class="px-4 py-3 font-semibold text-[var(--text-primary)]">
+                            <a href={row.href} class="hover:text-[var(--color-accent-500)] hover:underline">
+                              {row.category}
+                            </a>
+                          </td>
+                          <td class="px-4 py-3">{row.brandStatus}</td>
+                          <td class="px-4 py-3">{row.lineType}</td>
+                          <td class="px-4 py-3 text-xs">{row.protocols}</td>
+                          <td class="px-4 py-3 text-xs">{row.priceRef}</td>
+                          <td class="px-4 py-3 text-xs font-medium text-[var(--color-accent-500)]">{row.verifyState}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </article>
+          ))}
+        </section>
+
+        <!-- Featured Reviews -->
+        <section class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+          <div class="mb-6 flex items-end justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-[var(--text-primary)]">品牌评测档案与样板</h2>
+              <p class="mt-1 text-sm text-[var(--text-muted)]">独立核验线路质量、协议栈与价格透明度</p>
+            </div>
+            <a href="/reviews/" class="text-sm font-semibold text-[var(--color-accent-500)] hover:underline">
+              全部评测 →
+            </a>
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            {reviews.slice(0, 4).map((review) => (
+              <AirportCard
+                brandName={review.data.brandName}
+                title={review.data.title}
+                description={review.data.description}
+                href={`/reviews/${review.id}/`}
+                rating={review.data.rating}
+                priceRange={review.data.priceRange}
+                lineTypes={review.data.lineTypes}
+                protocols={review.data.protocols}
+                highlights={review.data.highlights}
+              />
+            ))}
+          </div>
+        </section>
+
+        <!-- Latest Articles & Guides -->
+        <section class="space-y-6">
+          <div class="flex items-end justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-[var(--text-primary)]">最新线路分析与选购指南</h2>
+              <p class="mt-1 text-sm text-[var(--text-muted)]">持续更新的网络传输技术文章与新手教程</p>
+            </div>
+            <a href="/guides/" class="text-sm font-semibold text-[var(--color-accent-500)] hover:underline">
+              全部指南 →
+            </a>
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            {articles.slice(0, 2).map((article) => (
+              <ArticleCard
+                title={article.data.title}
+                description={article.data.description}
+                href={`/articles/${article.id}/`}
+                category={article.data.category}
+                pubDate={article.data.pubDate}
+                tags={article.data.tags}
+              />
+            ))}
+            {guides.slice(0, 2).map((guide) => (
+              <ArticleCard
+                title={guide.data.title}
+                description={guide.data.description}
+                href={`/guides/${guide.id}/`}
+                category={guide.data.category}
+                pubDate={guide.data.pubDate}
+                tags={guide.data.tags}
+              />
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <!-- Right Sidebar: 机场知识与热门研究 -->
+      <HomeRightSidebar latestPosts={latestPostsForSidebar} />
+    </div>
+
+    <!-- Bottom Full-Width Portal Directory, FAQ & Commercial Disclosure -->
+    <section id="home-faq" class="mt-12 space-y-10 border-t border-[var(--border-subtle)] pt-10">
+      <FAQ items={homeFaqs} title="机场推荐与使用常见问题（FAQ）" />
+
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+        <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <h3 class="text-sm font-bold text-[var(--text-primary)]">机场品牌资料库</h3>
+          <p class="mt-1.5 text-xs text-[var(--text-muted)]">23家品牌固定排名与档案入口</p>
+          <ul class="mt-3 space-y-1.5 text-xs">
+            <li><a href="/rankings/" class="text-[var(--color-accent-500)] hover:underline">2027 23家机场排行榜</a></li>
+            <li><a href="/brands/shandianshu/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">闪电鼠品牌档案</a></li>
+            <li><a href="/brands/dalaoyun/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">大佬云品牌档案</a></li>
+            <li><a href="/brands/huanqiuti/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">环球梯品牌档案</a></li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <h3 class="text-sm font-bold text-[var(--text-primary)]">机场深度测评入口</h3>
+          <p class="mt-1.5 text-xs text-[var(--text-muted)]">23家独立品牌评测与资料核验</p>
+          <ul class="mt-3 space-y-1.5 text-xs">
+            <li><a href="/reviews/" class="text-[var(--color-accent-500)] hover:underline">全部23家深度测评</a></li>
+            <li><a href="/reviews/shandianshu/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">闪电鼠深度测评</a></li>
+            <li><a href="/reviews/jilianyun/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">极连云深度测评</a></li>
+            <li><a href="/reviews/muguang/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">暮光加速深度测评</a></li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <h3 class="text-sm font-bold text-[var(--text-primary)]">线路技术知识</h3>
+          <p class="mt-1.5 text-xs text-[var(--text-muted)]">IEPL、IPLC 与传输协议原理</p>
+          <ul class="mt-3 space-y-1.5 text-xs">
+            <li><a href="/lines/" class="text-[var(--color-accent-500)] hover:underline">线路分析专题总览</a></li>
+            <li><a href="/iepl-airports/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">IEPL 专线机场分析</a></li>
+            <li><a href="/iplc-airports/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">IPLC 专线机场分析</a></li>
+            <li><a href="/line-quality-guide/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">机场线路质量怎么判断</a></li>
+            <li><a href="/articles/iepl-vs-bgp-overview/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">IEPL 与 BGP 差异科普</a></li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <h3 class="text-sm font-bold text-[var(--text-primary)]">客户端使用教程</h3>
+          <p class="mt-1.5 text-xs text-[var(--text-muted)]">全平台客户端与 12 款 AI 工具</p>
+          <ul class="mt-3 space-y-1.5 text-xs">
+            <li><a href="/tutorials/" class="text-[var(--color-accent-500)] hover:underline">教程中心总览</a></li>
+            <li><a href="/tutorials/windows/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">Windows 客户端教程</a></li>
+            <li><a href="/tutorials/ios/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">iOS 小火箭与 Stash 教程</a></li>
+            <li><a href="/tutorials/ai-tools/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">AI 工具网络配置专区</a></li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <h3 class="text-sm font-bold text-[var(--text-primary)]">相关专题研究</h3>
+          <p class="mt-1.5 text-xs text-[var(--text-muted)]">价格核算、月付避坑与对比</p>
+          <ul class="mt-3 space-y-1.5 text-xs">
+            <li><a href="/airport-comparison/" class="text-[var(--color-accent-500)] hover:underline">23家机场横向对比</a></li>
+            <li><a href="/pricing/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">套餐定价与预算参考</a></li>
+            <li><a href="/monthly-airports/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">月付机场推荐专题</a></li>
+            <li><a href="/traffic-multiplier-guide/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">机场流量倍率解析</a></li>
+            <li><a href="/multi-device-airports/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">多设备使用机场推荐</a></li>
+            <li><a href="/buying-guide/" class="text-[var(--text-secondary)] hover:text-[var(--color-accent-500)]">机场选购与避坑指南</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 网站免责声明与商业合作说明 -->
+      <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-xs leading-relaxed text-[var(--text-secondary)]">
+        <h3 class="text-sm font-bold text-[var(--text-primary)]">网站免责声明与商业合作说明</h3>
+        <p class="mt-2">
+          1. <strong>商业合作披露</strong>：梯子TOP（https://2027tizitop.blog）展示的 23 家机场品牌中，部分官网跳转链接包含推广邀请参数（统一标注 <code>rel="nofollow sponsored noopener noreferrer"</code>），用户通过本站链接注册或购买不会产生额外费用，但可能为本站带来推广佣金。首页及排行榜固定顺序（第1至第23位）属于商业展示与资料归档顺序，不代表第三方权威机构客观测速结论。
+        </p>
+        <p class="mt-1.5">
+          2. <strong>资料真实性边界</strong>：本站所有价格、优惠码、协议及线路字段均依据公开或已提供资料如实记录，未获得可靠来源的节点数量、带宽、在线率、流媒体解锁与售后条款均标注为“待核验”或“未提供”。用户订阅任何网络服务前应遵守当地法律法规与服务商条款，并优先以小额月付方式自行验证本地宽带兼容性。
+        </p>
+      </div>
+
+      <div class="flex justify-end">
+        <button
+          type="button"
+          id="back-to-top-btn"
+          class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--color-accent-500)] hover:text-[var(--color-accent-500)]"
+        >
+          <Icon name="arrow-up" size={16} />
+          <span>回到顶部</span>
+        </button>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const brandBtns = document.querySelectorAll<HTMLButtonElement>('.brand-filter-btn');
+  const brandItems = document.querySelectorAll<HTMLElement>('.brand-filter-item');
+  const brandStatus = document.getElementById('brand-filter-status');
+
+  const brandFilterLabelMap: Record<string, string> = {
+    all: '全部品牌（按固定顺序 1–23 排列）',
+    budget: '低价机场（起步价 ≤ 15元/月）',
+    iepl: 'IEPL 线路机场',
+    iplc: 'IPLC 专线机场',
+    'high-traffic': '大流量适用预算区间专线机场',
+    'ai-scene': 'AI 工具使用场景（VLESS + 专线）',
+  };
+
+  brandBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.brandFilter ?? 'all';
+      let visibleCount = 0;
+
+      brandBtns.forEach((b) => {
+        const active = b === btn;
+        b.setAttribute('aria-pressed', String(active));
+        b.classList.toggle('bg-[var(--color-accent-500)]', active);
+        b.classList.toggle('border-[var(--color-accent-500)]', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-[var(--bg-page)]', !active);
+        b.classList.toggle('border-[var(--border-subtle)]', !active);
+        b.classList.toggle('text-[var(--text-secondary)]', !active);
+      });
+
+      brandItems.forEach((item) => {
+        let show = true;
+        if (mode === 'budget') show = item.dataset.budget === '1';
+        else if (mode === 'iepl') show = item.dataset.iepl === '1';
+        else if (mode === 'iplc') show = item.dataset.iplc === '1';
+        else if (mode === 'high-traffic') show = item.dataset.highTraffic === '1';
+        else if (mode === 'ai-scene') show = item.dataset.aiScene === '1';
+
+        item.classList.toggle('hidden', !show);
+        if (show) visibleCount += 1;
+      });
+
+      if (brandStatus) {
+        brandStatus.textContent = `当前筛选：${brandFilterLabelMap[mode] ?? mode}，共匹配 ${visibleCount} 家机场品牌。`;
+      }
+    });
+  });
+
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>('.matrix-filter-btn');
+  const sections = document.querySelectorAll<HTMLElement>('.matrix-section');
+  const tocItems = document.querySelectorAll<HTMLAnchorElement>('.matrix-toc-item');
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const group = btn.dataset.filterGroup ?? 'all';
+
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.setAttribute('aria-pressed', String(active));
+        b.classList.toggle('bg-[var(--color-accent-500)]', active);
+        b.classList.toggle('border-[var(--color-accent-500)]', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-[var(--bg-page)]', !active);
+        b.classList.toggle('border-[var(--border-subtle)]', !active);
+        b.classList.toggle('text-[var(--text-secondary)]', !active);
+      });
+
+      sections.forEach((sec) => {
+        const match = group === 'all' || sec.dataset.sectionGroup === group;
+        sec.classList.toggle('hidden', !match);
+      });
+
+      tocItems.forEach((item) => {
+        const match = group === 'all' || item.dataset.tocGroup === group;
+        item.classList.toggle('opacity-40', !match);
+      });
+    });
+  });
+
+  const backToTopBtn = document.getElementById('back-to-top-btn');
+  backToTopBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>

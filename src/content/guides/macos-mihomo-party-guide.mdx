@@ -1,0 +1,110 @@
+---
+title: "macOS Mihomo Party 使用教程（Apple Silicon 原生与连接监控）"
+description: "介绍 macOS 平台 Mihomo Party 的 M 系列与 Intel 架构区分、辅助服务授权、Clash 订阅导入、覆写模板、终端联动及规范卸载方法。"
+primaryKeyword: "macOS Mihomo Party"
+secondaryKeywords: ["Mihomo Party Mac教程", "Mac Clash客户端", "macOS代理配置"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["macOS", "Mihomo Party", "Apple Silicon", "Clash"]
+difficulty: "入门"
+estimatedMinutes: 9
+coverImage: "/images/tutorials/macos-arch-permissions.svg"
+coverAlt: "macOS Mihomo Party 架构选择与系统授权流程"
+faqs:
+  - question: "Mihomo Party 在 Mac 上是否收费或上架 Mac App Store？"
+    answer: "Mihomo Party 为 GPL-3.0 开源免费软件，目前未上架 Mac App Store，仅通过 GitHub 官方仓库 Releases 分发安装包。"
+  - question: "Mac 端开启 Mihomo Party 虚拟网卡后，AirDrop 隔空投送会受影响吗？"
+    answer: "正常配置下不会。只要保持私有局域网段及 .local 域名在绕过列表与 fake-ip-filter 中，局域网设备发现与隔空投送均可正常使用。"
+  - question: "如何彻底卸载 macOS 上的 Mihomo Party 避免断网？"
+    answer: "务必先在软件内部关闭「系统代理」与「虚拟网卡 (TUN)」开关，如已安装辅助提权服务需先卸载该服务，再退出主程序并将其移至废纸篓。"
+---
+
+## 软件介绍
+
+Mihomo Party 是一款围绕 Mihomo（Clash Meta）内核构建的现代化跨平台图形客户端。在 macOS 平台上，它为追求直观交互与可视化的用户提供了极佳的体验：不仅支持标准 Clash YAML 订阅导入，还将核心参数、内置覆写模板、DNS 管理与实时连接流向直接以面板卡片形式呈现，免去了频繁用文本编辑器手动修改配置文件的麻烦。
+
+无论是日常在 Safari 中浏览海外资讯、调用各类云端 AI 服务，还是开发者需要在 MacBook 上排查特定进程究竟命中了直连还是代理策略组，Mihomo Party 都能提供清晰直观的反馈。
+
+## 官方项目及下载来源核验
+
+<img src="/images/tutorials/source-verify-flow.svg" alt="macOS Mihomo Party 官方 GitHub Releases 核验流程" loading="lazy" />
+
+- **官方开源仓库**：GitHub 上的 `mihomo-party-org/mihomo-party`。
+- **商店与授权说明**：完全免费开源，**未上架 Mac App Store**。
+- **架构与打包格式**：Releases 中面向 macOS 提供 `.dmg` 与 `.pkg` 格式。Apple Silicon（M1/M2/M3/M4）请认准 `arm64` 构建版，Intel 处理器 Mac 则选择 `x64` 构建版。
+
+## Apple Silicon 与 Intel 区别及安装步骤
+
+两代 Mac 处理器在指令集与底层系统权限边界上有所区别：Apple Silicon 原生运行 `arm64` 核心二进制文件效率极高，且配合现代电源管理在待机唤醒后能迅速恢复网络连接；Intel Mac 则需确保下载 `x64` 包以免架构不匹配无法启动。
+
+<img src="/images/tutorials/macos-arch-permissions.svg" alt="macOS Mihomo Party 芯片架构挑选与权限放行流程图" loading="lazy" />
+
+1. 打开下载的 `.dmg` 文件，将 Mihomo Party 图标拖入「应用程序」文件夹。
+2. 首次启动若被 macOS Gatekeeper 拦截，在确认下载源为官方 GitHub Releases 后，打开「系统设置 -> 隐私与安全性」点击「仍要打开」并验证本机密码。
+3. 如果需要随系统登录自动启动，可在软件「应用设置」中按需勾选开机自启，建议先完成订阅配置后再开启。
+
+## 订阅导入、节点选择与覆写功能
+
+导入流程简洁直观，支持复制链接与一键跳转：
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="macOS Mihomo Party 订阅链接导入与更新流程图" loading="lazy" />
+
+1. 从已购机场后台复制 **Clash / Mihomo 格式订阅链接**。如果你只有通用 V2Ray 链接，需先确认服务商面板是否提供 Clash 输出切换，避免直接粘贴导致 YAML 解析失败。
+2. 在 Mihomo Party 左侧进入 **「订阅管理」** 页签，将链接粘贴至顶部输入框点击导入。导入完成后系统会展示订阅卡片，**务必点击选中该卡片**使其成为当前生效的配置文件；同时建议在卡片选项中打开每日自动更新，以便及时同步服务商新调整的中转入口。
+3. 切至「代理（Proxies）」界面，首先确认顶部的出站模式处于 **「规则（Rule）」** 模式。展开主策略组后点击右上角测速图标，程序会并发测量各节点延迟，优先挑选延迟稳定且地区符合需求的节点。若日常需要访问 ChatGPT 或 Claude 等对话类 AI 服务，建议在对应策略组中手动绑定单一固定支持地区的节点，避免自动测速组在不同国家之间频繁跳转引发会话中断。
+4. 借助左侧 **「覆写（Override）」** 功能，用户可以在不破坏原订阅自动更新的前提下，叠加自己的自定义分流规则或 DNS 优化模板。例如把特定开发域名或公司内部测试站点前置为直连或指定出口，即便下次订阅自动刷新也不会丢失个人规则。
+
+## 系统代理、虚拟网卡（TUN）与终端协同
+
+<img src="/images/tutorials/system-proxy-vs-tun.svg" alt="macOS Mihomo Party 系统代理与虚拟网卡模式工作原理对比" loading="lazy" />
+
+- **系统代理**：在主界面开启「系统代理」开关后，macOS 网络设置会自动填入本地混合端口（默认 `7890`）。该模式资源占用极低，适合 Safari、Chrome、Edge 以及大多数常规办公软件，且不会干涉 MacBook 与局域网打印机或 NAS 设备的通信。
+- **虚拟网卡（TUN）**：由于 macOS 下的 Terminal、iTerm2、git、Homebrew 以及 Cursor/Windsurf 等多进程开发工具默认不读取系统 HTTP 代理，当你需要让这些工具顺畅联网时，可在「设置 -> 核心设置」中按引导安装辅助授权服务（会弹出系统密码确认框），随后开启主界面的「虚拟网卡（TUN）」开关。开启后打开 **「连接（Connections）」** 实时面板，就能清晰观察到每一个终端进程发起的请求究竟命中了直连还是代理节点。
+
+## DNS 配置与网络权限细节
+
+macOS 系统在从办公室 Wi-Fi 切换到手机个人热点时，系统 DNS 缓存偶尔不会立即刷新，容易造成短暂的网页打不开或证书错误。Mihomo Party 内置了图形化的 DNS 管理界面，日常建议保持内核默认的加密 DoH 与国内外域名分流策略：国内常见域名走国内可信 DNS，确保国内网盘和视频就近接入 CDN；海外域名交由加密 DNS 或 Fake-IP 处理，防止本地解析污染。
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="macOS Mihomo Party DNS 分流解析与内网兼容流程图" loading="lazy" />
+
+如果你在公司内网环境中需要访问 `.corp`、`.internal` 或 `.local` 等自定义私有域名，可以在「DNS 设置」或覆写模板中将这些内网域名后缀加入 `fake-ip-filter` 过滤列表，确保它们恢复真实内网 IP 解析，同时在设置中保留私有网段（`192.168.0.0/16`、`10.0.0.0/8`）直连绕过。
+
+## 完整卸载、故障排查与续航优化
+
+在 MacBook 笔记本离电移动办公时，建议避免将节点自动测速间隔设置得过短，减少后台频繁唤醒网络网卡带来的电量消耗；同时在「订阅管理」中仅保留当前常用的 1～2 份配置，避免导入过多废弃订阅拖慢切换速度。
+
+当遇到连接异常时，按四步顺序定位：先打开「连接」与「日志」面板确认请求是否真正进入客户端；再核对「系统设置 -> 通用 -> 日期与时间」是否开启自动同步；接着确认服务商套餐流量充足并刷新一次订阅；最后通过浏览器无痕模式与「全局模式」临时对照，排查是否属于规则遗漏。
+
+## 多设备协同、配置备份与注意事项
+
+对于同时在办公室使用 Windows 台式机、外出携带 MacBook 的双系统用户，Mihomo Party 提供了非常友好的配置迁移体验。你可以在「应用设置 -> 备份与恢复」中绑定个人支持的 WebDAV 云盘，将本地精心调试好的覆写模板、界面偏好和常用策略选择加密同步到云端，在另一台电脑登录同一配置即可快速还原一致的使用习惯。同时需要注意，部分机场会对单账号的同时在线设备数或并发 IP 数量做出限制，如果手机、平板和 Mac 同时在线，应提前核对所购套餐的设备数条款。
+
+若计划更换其他客户端或彻底移除 Mihomo Party，请严格遵循“先关开关、再卸服务、最后删程序”的三步流程：
+
+1. 在主界面关闭「系统代理」与「虚拟网卡（TUN）」开关，确认菜单栏状态恢复常规。
+2. 若曾安装核心辅助服务，前往设置面板执行核心授权卸载，避免后台残留守护进程继续占用系统资源。
+3. 完全退出应用后将其从「应用程序」移入废纸篓。万一因强杀进程导致 Safari 无法联网，前往「系统设置 -> 网络 -> 详细信息 -> 代理」取消勾选残留的网页代理开关即可瞬间恢复。此外，日常请将机场订阅链接视为个人账号密码妥善保管，切勿将带有鉴权信息的订阅直接粘贴到陌生在线转换网站；如怀疑链接泄露，应及时在服务商面板执行重置订阅操作。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [macOS Clash Verge Rev 安装教程](/guides/macos-clash-verge-rev-guide/)
+- [Stash 客户端配置教程（macOS）](/guides/macos-stash-guide/)
+- [sing-box macOS 配置教程](/guides/macos-sing-box-guide/)
+
+**系统故障排查：**
+- [Windows 代理连接失败排查教程](/guides/windows-proxy-troubleshooting-guide/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [ChatGPT 使用与网络配置教程](/tutorials/ai-tools/chatgpt/)
+- [GitHub Copilot IDE 联网配置指南](/tutorials/ai-tools/github-copilot/)
+
+**网络基础知识：**
+- [Clash 系列与 Mihomo 内核专题教程](/tutorials/clash/)
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+
+**相关机场品牌档案：**
+- [榴莲云机场资料档案（8元起步 · IEPL · VLESS）](/brands/liulianyun/)

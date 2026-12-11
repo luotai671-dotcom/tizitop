@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AirportCard from '../../components/AirportCard.astro';
+import FeaturedAirport from '../../components/FeaturedAirport.astro';
+import { getAllServices } from '../../lib/services';
+
+const mdxReviews = (await getCollection('reviews', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const services = getAllServices();
+---
+
+<BaseLayout
+  title="23家机场品牌独立评测汇总 - 梯子TOP"
+  description="汇总梯子TOP 23家合作机场品牌档案与深度测评入口，包含主推闪电鼠、线路类型、起步价、协议与优惠码信息。"
+>
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-10">
+    <div>
+      <Breadcrumb items={[{ name: '首页', href: '/' }, { name: '品牌评测', href: '/reviews/' }]} />
+
+      <header>
+        <h1 class="text-3xl font-extrabold text-[var(--text-primary)]">23家机场品牌评测汇总</h1>
+        <p class="mt-2 max-w-3xl text-base text-[var(--text-secondary)]">
+          全部 23 家品牌资料均读取自统一数据中心，严格按固定展示顺序排列，未实测指标如实标注待核验。
+        </p>
+      </header>
+    </div>
+
+    <FeaturedAirport />
+
+    <section>
+      <h2 class="mb-5 text-2xl font-bold text-[var(--text-primary)]">全部 23 家品牌测评入口</h2>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {services.map((service) => <AirportCard service={service} />)}
+      </div>
+    </section>
+
+    {mdxReviews.length > 0 && (
+      <section>
+        <h2 class="mb-5 text-2xl font-bold text-[var(--text-primary)]">评测方法论与专题样板</h2>
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {mdxReviews.map((review) => (
+            <AirportCard
+              brandName={review.data.brandName}
+              title={review.data.title}
+              description={review.data.description}
+              href={`/reviews/${review.id}/`}
+              rating={review.data.rating}
+              priceRange={review.data.priceRange}
+              lineTypes={review.data.lineTypes}
+              protocols={review.data.protocols}
+              highlights={review.data.highlights}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

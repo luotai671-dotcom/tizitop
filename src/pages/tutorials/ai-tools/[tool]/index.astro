@@ -1,0 +1,244 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../../components/Breadcrumb.astro';
+import TutorialPlatformNav from '../../../../components/TutorialPlatformNav.astro';
+import TutorialSidebar from '../../../../components/TutorialSidebar.astro';
+import FAQ from '../../../../components/FAQ.astro';
+import Icon from '../../../../components/Icon.astro';
+import { AI_TOOLS, type AiToolItem } from '../../../../data/tutorialsCenter';
+
+export function getStaticPaths() {
+  return AI_TOOLS.map((tool) => ({
+    params: { tool: tool.slug },
+    props: { tool },
+  }));
+}
+
+interface Props {
+  tool: AiToolItem;
+}
+
+const { tool } = Astro.props;
+
+const sections = [
+  { id: 'overview', label: '基本功能与官方入口' },
+  { id: 'signup', label: '注册及登录流程' },
+  { id: 'platforms', label: '多端使用方法（Win/iOS/Android/浏览器）' },
+  { id: 'diagnostics', label: '常见网络连接问题诊断' },
+  { id: 'regions', label: '官方支持地区与服务限制' },
+  { id: 'security', label: '账号安全与隐私注意事项' },
+  { id: 'faq', label: '常见问题 FAQ' },
+];
+
+const otherTools = AI_TOOLS.filter((t) => t.slug !== tool.slug).slice(0, 6);
+---
+
+<BaseLayout
+  title={`${tool.name} 使用与网络配置教程：官方入口、多端方法与连接排查 - 梯子TOP`}
+  description={`${tool.name}（${tool.vendor}）基本功能、官方入口、注册登录流程、Windows/iOS/Android/浏览器使用方法、网络诊断及官方支持地区合规说明。`}
+  canonicalPath={`/tutorials/ai-tools/${tool.slug}/`}
+>
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <Breadcrumb
+      items={[
+        { name: '首页', href: '/' },
+        { name: '使用教程', href: '/tutorials/' },
+        { name: 'AI 工具专区', href: '/tutorials/ai-tools/' },
+        { name: tool.name, href: `/tutorials/ai-tools/${tool.slug}/` },
+      ]}
+    />
+
+    <TutorialPlatformNav activeId="ai-tools" />
+
+    <div class="flex flex-col gap-8 lg:flex-row">
+      <TutorialSidebar sections={sections} activeChannelId="ai-tools" />
+
+      <div class="min-w-0 flex-1 space-y-10">
+        <!-- 1. 工具基本功能 & 官方使用入口 -->
+        <section id="overview" class="scroll-mt-24 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+          <div class="mb-3 flex flex-wrap items-center gap-2">
+            <span class="rounded-md bg-[var(--color-accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--color-accent-500)]">
+              {tool.vendor}
+            </span>
+            <span class="rounded-md bg-[var(--bg-surface-muted)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]">
+              {tool.category}
+            </span>
+          </div>
+          <h1 class="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            {tool.name} 使用与网络配置教程
+          </h1>
+          <p class="mt-4 text-base leading-relaxed text-[var(--text-secondary)]">
+            {tool.summary}
+          </p>
+
+          <div class="mt-6 grid gap-5 md:grid-cols-2">
+            <div class="rounded-xl bg-[var(--bg-surface-muted)] p-5">
+              <h2 class="text-base font-bold text-[var(--text-primary)]">工具核心功能</h2>
+              <ul class="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
+                {tool.coreFeatures.map((f) => (
+                  <li class="flex items-start gap-2">
+                    <Icon name="check-circle" size={16} class="mt-0.5 shrink-0 text-[var(--color-accent-500)]" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div class="rounded-xl bg-[var(--bg-surface-muted)] p-5 flex flex-col justify-between">
+              <div>
+                <h2 class="text-base font-bold text-[var(--text-primary)]">官方使用入口与状态</h2>
+                <p class="mt-2 text-sm text-[var(--text-secondary)]">{tool.officialStatus}</p>
+              </div>
+              <div class="mt-4">
+                <a
+                  href={tool.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 rounded-lg bg-[var(--color-accent-500)] px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+                >
+                  <span>访问 {tool.name} 官网入口</span>
+                  <Icon name="external-link" size={15} />
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. 注册及登录流程 -->
+        <section id="signup" class="scroll-mt-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+          <h2 class="text-xl font-bold text-[var(--text-primary)]">注册及登录流程</h2>
+          <ol class="mt-4 space-y-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+            {tool.signupAndLogin.map((step, i) => (
+              <li class="flex gap-2.5">
+                <span class="font-bold text-[var(--color-accent-500)]">{i + 1}.</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <!-- 3. Windows / iOS / Android / 浏览器使用方法 -->
+        <section id="platforms" class="scroll-mt-24 space-y-5">
+          <h2 class="text-2xl font-bold text-[var(--text-primary)]">多平台使用方法</h2>
+          <div class="grid gap-5 md:grid-cols-2">
+            <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <h3 class="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
+                <Icon name="globe" size={17} class="text-[var(--color-accent-500)]" />
+                <span>Windows 使用方法</span>
+              </h3>
+              <ul class="mt-3 space-y-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {tool.windowsUsage.map((line) => (
+                  <li>• {line}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <h3 class="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
+                <Icon name="smartphone" size={17} class="text-[var(--color-accent-500)]" />
+                <span>iOS 使用方法</span>
+              </h3>
+              <ul class="mt-3 space-y-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {tool.iosUsage.map((line) => (
+                  <li>• {line}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <h3 class="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
+                <Icon name="smartphone" size={17} class="text-[var(--color-accent-500)]" />
+                <span>Android 使用方法</span>
+              </h3>
+              <ul class="mt-3 space-y-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {tool.androidUsage.map((line) => (
+                  <li>• {line}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <h3 class="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
+                <Icon name="compass" size={17} class="text-[var(--color-accent-500)]" />
+                <span>浏览器使用方法</span>
+              </h3>
+              <ul class="mt-3 space-y-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {tool.browserUsage.map((line) => (
+                  <li>• {line}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. 常见网络连接问题 -->
+        <section id="diagnostics" class="scroll-mt-24">
+          <h2 class="mb-4 text-2xl font-bold text-[var(--text-primary)]">常见网络连接问题与合规诊断</h2>
+          <div class="space-y-3">
+            {tool.networkDiagnostics.map((item) => (
+              <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+                <div class="flex items-start gap-2 font-bold text-[var(--text-primary)]">
+                  <Icon name="alert-triangle" size={18} class="mt-0.5 shrink-0 text-amber-500" />
+                  <span>{item.symptom}</span>
+                </div>
+                <p class="mt-2 pl-7 text-sm leading-relaxed text-[var(--text-secondary)]">{item.causeAndFix}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- 5. 官方支持地区与服务限制 + 6. 账号安全与隐私 -->
+        <section id="regions" class="scroll-mt-24 grid gap-6 md:grid-cols-2">
+          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+            <h2 class="text-xl font-bold text-[var(--text-primary)]">官方支持地区和服务限制</h2>
+            <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {tool.supportedRegionsAndLimits.map((item) => (
+                <li class="flex items-start gap-2">
+                  <Icon name="info" size={16} class="mt-0.5 shrink-0 text-[var(--color-accent-500)]" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div id="security" class="scroll-mt-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+            <h2 class="text-xl font-bold text-[var(--text-primary)]">账号安全与隐私注意事项</h2>
+            <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {tool.securityAndPrivacy.map((item) => (
+                <li class="flex items-start gap-2">
+                  <Icon name="shield-check" size={16} class="mt-0.5 shrink-0 text-[var(--color-accent-500)]" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <!-- 7. FAQ -->
+        <section id="faq" class="scroll-mt-24">
+          <FAQ items={tool.faqs} title={`${tool.name} 常见问题`} />
+        </section>
+
+        <!-- Other AI Tools -->
+        <section class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-[var(--text-primary)]">其他 AI 工具教程</h2>
+            <a href="/tutorials/ai-tools/" class="text-sm font-semibold text-[var(--color-accent-500)] hover:underline">
+              查看全部 12 款
+            </a>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {otherTools.map((other) => (
+              <a
+                href={`/tutorials/ai-tools/${other.slug}/`}
+                class="rounded-lg border border-[var(--border-subtle)] p-3 text-sm transition-colors hover:border-[var(--color-accent-500)]"
+              >
+                <div class="font-bold text-[var(--text-primary)]">{other.name}</div>
+                <div class="mt-0.5 text-xs text-[var(--text-muted)]">{other.category}</div>
+              </a>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,69 @@
+---
+import { PLATFORM_SWITCHER_NAV } from '../data/tutorialsCenter';
+import Icon from './Icon.astro';
+
+interface Props {
+  activeId?: string;
+}
+
+const { activeId } = Astro.props;
+---
+
+<nav
+  aria-label="客户端与教程平台切换"
+  class="mb-8 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-xs"
+>
+  <div class="flex flex-wrap items-center gap-2">
+    <a
+      href="/tutorials/"
+      class={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+        activeId === 'portal'
+          ? 'bg-[var(--color-accent-500)] text-white'
+          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]'
+      }`}
+    >
+      <Icon name="compass" size={15} />
+      <span>教程中心总览</span>
+    </a>
+    <span class="hidden h-4 w-px bg-[var(--border-subtle)] sm:inline-block" aria-hidden="true"></span>
+    {PLATFORM_SWITCHER_NAV.map((item) => {
+      const isActive = activeId === item.id;
+      return (
+        <a
+          href={item.href}
+          aria-current={isActive ? 'page' : undefined}
+          class={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+            isActive
+              ? 'bg-[var(--color-accent-500)] text-white'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          <Icon name={item.icon} size={15} />
+          <span>{item.shortLabel}</span>
+        </a>
+      );
+    })}
+    <a
+      href="/tutorials/shadowrocket/"
+      aria-current={activeId === 'shadowrocket' ? 'page' : undefined}
+      class={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+        activeId === 'shadowrocket'
+          ? 'bg-[var(--color-accent-500)] text-white'
+          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]'
+      }`}
+    >
+      <span>小火箭专题</span>
+    </a>
+    <a
+      href="/tutorials/advanced/"
+      aria-current={activeId === 'advanced' ? 'page' : undefined}
+      class={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+        activeId === 'advanced'
+          ? 'bg-[var(--color-accent-500)] text-white'
+          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]'
+      }`}
+    >
+      <span>进阶配置</span>
+    </a>
+  </div>
+</nav>

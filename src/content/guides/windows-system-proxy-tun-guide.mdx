@@ -1,0 +1,139 @@
+---
+title: "Windows 系统代理与 TUN 模式配置教程（原理、差异与协同）"
+description: "深入对比 Windows 系统代理（WinINET/HTTP 端口）与 TUN 虚拟网卡（三层流量接管）的底层差异、适用软件、Service Mode 权限与局域网绕过配置。"
+primaryKeyword: "Windows TUN模式"
+secondaryKeywords: ["Windows系统代理", "TUN虚拟网卡", "Service Mode配置"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["Windows", "系统代理", "TUN模式", "网络原理"]
+difficulty: "进阶"
+estimatedMinutes: 11
+coverImage: "/images/tutorials/system-proxy-vs-tun.svg"
+coverAlt: "Windows 系统代理模式与 TUN 虚拟网卡工作原理对比图"
+faqs:
+  - question: "平时上网应该开系统代理还是开 TUN 模式？"
+    answer: "如果日常仅使用 Chrome、Edge 等浏览器和常规办公软件，开启轻量的「系统代理」即可；只有当终端命令行、WSL2、Docker、Cursor/Windsurf 或某些桌面软件不走系统代理时，才建议开启 TUN 模式。"
+  - question: "为什么开启 TUN 模式后不能再开系统代理，或者两者能同时开吗？"
+    answer: "两者可以同时开启但并无必要。开启 TUN 后系统底层数据包已全部进入虚拟网卡接管，同时保留系统代理会让浏览器流量多经历一次本地 HTTP 端口转发；通常开启 TUN 时关闭系统代理更加干净稳定。"
+  - question: "开启 TUN 模式后无法访问公司内网或局域网 NAS 怎么办？"
+    answer: "这是因为虚拟网卡拦截了所有 IP 段或使用了 Fake-IP 解析。应确认配置中已包含私有网段直连规则（如 192.168.0.0/16、10.0.0.0/8）与 skip-prefix 绕过，并将内网专用域名后缀加入 fake-ip-filter。"
+---
+
+## 机制介绍与应用场景
+
+在 Windows 平台上使用 Clash Verge Rev、v2rayN 或 Mihomo Party 时，几乎每个用户都会遇到两个核心开关：**「系统代理（System Proxy）」**与**「TUN 模式（虚拟网卡）」**。很多初学者疑惑“为什么浏览器能打开外网，终端里的 `git` 或 `curl` 却一直超时”，或者“为什么一开 TUN 就需要管理员权限”。理解这两种工作机制的本质差异，就能彻底掌控 Windows 下的代理流量调度。
+
+简而言之，系统代理工作在应用层，由应用程序主动询问 Windows 并连接本地监听端口；而 TUN 模式工作在操作系统网络内核层，通过安装一块虚拟网卡，把整台电脑的 TCP/UDP 数据包直接截获并送入代理引擎处理。
+
+## 官方组件与安全来源核验
+
+无论使用哪款客户端开启系统代理或 TUN 模式，其底层均依赖官方签名的开源内核或虚拟网卡驱动（如 `wintun.dll`），切勿使用来历不明的第三方修改版内核或所谓“全网加速驱动包”。
+
+<img src="/images/tutorials/source-verify-flow.svg" alt="Windows 代理客户端与 TUN 虚拟网卡核心组件来源核验流程" loading="lazy" />
+
+- **系统代理**：直接调用 Windows 原生 WinINET / 注册表接口，不安装任何第三方系统驱动。
+- **TUN 模式驱动**：主流开源端（Mihomo、sing-box、Xray）在 Windows 上普遍调用 WireGuard 官方开源的 **Wintun** 三层虚拟网卡驱动。请确保你的客户端来自 GitHub 官方仓库（如 `clash-verge-rev`、`2dust/v2rayN`、`mihomo-party-org`），不要从非官方下载站获取捆绑未知驱动的安装包。
+
+## 配置前准备
+
+在动手切换系统代理与 TUN 模式前，需先排查以下三项环境条件：
+
+1. **停用冲突代理软件与浏览器扩展**：关闭旧版客户端、加速器以及浏览器内的 SwitchyOmega 等插件。多套工具同时修改系统代理或创建多张虚拟网卡，极易引发路由环路导致全网断开。
+2. **确认账户管理员权限**：修改当前用户的系统代理不需要管理员权限；但创建 Wintun 虚拟网卡和修改系统路由表必须拥有管理员权限（或提前安装授权的后台 Service Mode 服务）。
+3. **完成基础订阅导入与节点测速**：确保配置文件已正常激活，且至少有一个可用节点在真连接测速中能够正常握手。
+
+## 详细配置步骤：系统代理模式
+
+如果你主要在 Chrome、Edge、Firefox 中查资料、看流媒体或使用网页版 AI 工具，优先使用「系统代理」：
+
+1. 打开客户端（以 Clash Verge Rev 或 Mihomo Party 为例），确保核心已启动并在本地回环地址监听混合端口（常见为 `127.0.0.1:7897` 或 `7890`；v2rayN 默认为 `10809`）。
+2. 打开客户端的「系统代理」开关。此时你可以打开 Windows「设置 -> 网络和 Internet -> 代理」，看到「使用代理服务器」已被自动打开，地址为 `127.0.0.1`，端口与客户端一致。
+3. 检查系统代理绕过列表（Bypass）：正规客户端会自动填入 `localhost;127.*;10.*;172.16.*;192.168.*;<local>`，确保本地开发调试（如 `localhost:3000`）和局域网路由器管理页面不经过代理端口。
+
+## 详细配置步骤：TUN 虚拟网卡模式
+
+当你需要让 PowerShell、Git、Python pip、Node npm、WSL2、Docker 或者 Cursor、Windsurf 等 AI 编程工具稳定走代理时，按以下步骤启用 TUN 模式：
+
+<img src="/images/tutorials/system-proxy-vs-tun.svg" alt="Windows 系统代理与应用层对比 TUN 虚拟网卡三层接管流程图" loading="lazy" />
+
+1. **安装服务模式（Service Mode）**：在 Clash Verge Rev 或 Mihomo Party 设置中点击安装 Service Mode，在 Windows UAC 弹窗点击确认。若使用 v2rayN，则需彻底退出后右键选择「以管理员身份运行」。
+2. **开启 TUN 开关**：服务就绪后打开「TUN 模式（或 Enable Tun）」开关。此时打开 Windows「控制面板 -> 网络和共享中心 -> 更改适配器设置」，能看到多出一张名为 `Meta` 或 `sing-box` 的虚拟网络适配器。
+3. **选择合适的协议栈（Stack）**：客户端设置中的 TUN Stack 通常提供 `gvisor`、`system` 与 `mixed` 三种选项。Windows 环境下一般推荐 **`mixed`**（TCP 走高性能 system 栈、UDP 走 gvisor 栈）或 `system`，兼容性与吞吐表现较均衡；若遇到特定安全软件冲突再尝试切换为 `gvisor`。
+
+## 首次启动与双模式协同策略
+
+首次启用 TUN 后，建议在客户端内将「系统代理」开关暂时关闭，避免浏览器请求既读系统代理又进虚拟网卡。接着打开 PowerShell 终端执行 `curl -I https://www.google.com` 验证命令行是否已成功连通。
+
+对于日常切换频率高的用户，可以遵循“按场景按需开启”原则：日常纯网页浏览与办公开系统代理，CPU 负载与电量消耗更低；进入研发编程、拉取海外依赖库或运行多进程 AI 工具时再开启 TUN 模式。
+
+## 订阅导入与规则配合
+
+无论是系统代理还是 TUN 模式，流量的具体去向仍完全由订阅配置文件中的「规则（Rules）」决定。
+
+<img src="/images/tutorials/rule-routing-flow.svg" alt="Windows 系统代理与 TUN 模式下规则自上而下匹配分流流程" loading="lazy" />
+
+- **保持规则模式（Rule）**：千万不要因为开了 TUN 就顺手切到「全局（Global）」，否则电脑上所有后台更新、国内网盘下载与局域网共享都会被强行塞入代理隧道。
+- **善用覆写排除特定进程**：在 Mihomo 内核的 TUN 配置中，如果某款国产游戏反作弊程序或本地数据库进程与虚拟网卡不兼容，可以通过 `skip-processes` 参数或规则将其排除出接管范围。
+
+## 节点选择与延迟考量
+
+开启 TUN 模式后，大量平时不走代理的 UDP 流量（如 QUIC、语音通话、在线协作）也会开始经过虚拟网卡。因此在节点选择上需要更关注稳定度：
+
+- 优先选择支持 **UDP 转发** 且标注线路稳定的节点（如 IEPL/IPLC 专线节点），避免选用仅支持单向 TCP 的老旧节点导致部分应用丢包卡死。
+- 如果浏览器打开某网页提示连接重置，可尝试在客户端中切换同一机场的其他地区入口节点，排除单一入口拥堵影响。
+
+## 系统代理残留与恢复方法
+
+Windows 系统代理的一个高频痛点是：如果电脑突然断电、蓝屏，或者用户在任务管理器直接强杀了代理软件进程，Windows 注册表里的手动代理设置来不及被软件还原，就会导致“明明已经退出代理软件，但 Chrome 和 Edge 全部打不开任何网站（连国内百度也打不开）”。
+
+遇到这种状况无需慌张，也不必重装系统：按下 `Win + I` 打开 Windows 设置，进入「网络和 Internet -> 代理」，找到「手动设置代理 -> 使用代理服务器」，点击「编辑」并将其关闭即可瞬间恢复全网直连。
+
+## DNS 配置说明
+
+在 TUN 模式下，DNS 处理的合理性直接决定上网体验。由于虚拟网卡会截获本机的 `53` 端口 UDP DNS 请求，如果客户端 DNS 配置不当，极易出现“国内网站解析慢”或“局域网域名失灵”。
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="Windows TUN 模式下 DNS 分流与 Fake-IP 内网过滤流程图" loading="lazy" />
+
+- **开启 DNS 劫持与分流**：确保客户端配置启用了 `dns.enable: true`，国内域名使用国内可信 DNS，海外域名交由加密 DoH 解析。
+- **保护内网与特殊域名**：在 `fake-ip-filter` 中保留 `*.lan`、`*.local`、Windows 时间同步域名 `time.windows.com` 及常见局域网设备域名，防止开启 TUN 后系统时间同步失败或局域网打印机失联。
+
+## 常见问题
+
+不少开发者在开启 Windows TUN 模式后，发现 **WSL2（Windows Subsystem for Linux）** 依然无法连上外网。这是因为早期默认 NAT 模式下 WSL2 的虚拟子网流量有时会被 Windows 防火墙拦截。最稳妥的解决方式是：在 Windows 11 的 `.wslconfig` 配置文件中启用 `networkingMode=mirrored`（镜像网络模式）与 `autoProxy=true`，让 WSL2 与宿主机共享同一套网络栈，宿主机开启 TUN 后 WSL2 即可无缝继承连通能力。
+
+此外，部分企业电脑强制安装了终端安全管控（DLP）或公司专属 VPN，同时开启个人 TUN 虚拟网卡可能会触发路由表争夺，此时应优先退回轻量级「系统代理」或遵循企业 IT 网络规范。
+
+## 完整排错流程
+
+当系统代理或 TUN 模式工作异常时，按以下四步排错：
+
+<img src="/images/tutorials/troubleshooting-4step.svg" alt="Windows 系统代理与 TUN 模式故障四步排查流程图" loading="lazy" />
+
+1. **区分应用范围**：如果浏览器能开但终端不行，说明当前仅开了系统代理而未启用 TUN（或未配置终端环境变量）。
+2. **检查虚拟网卡与 Service 状态**：打开客户端设置确认 Service Mode 为绿灯运行状态，并在网络连接适配器列表中确认存在 `Meta` / `sing-box` 虚拟网卡。
+3. **关闭冲突虚拟网络**：暂时禁用闲置的 VPN 软件、虚拟机多余网桥或第三方加速器的虚拟网卡，避免路由优先级冲突。
+4. **查看实时连接日志**：打开客户端「连接」或「日志」窗口，观察目标应用发起请求后究竟命中了 `DIRECT`、`Proxy` 还是直接报 `timeout / EOF`，再针对性调整规则或更换节点。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [Clash Verge Rev 完整安装与配置教程](/guides/clash-verge-rev-windows-guide/)
+- [v2rayN 下载安装与订阅配置教程](/guides/v2rayn-windows-guide/)
+- [Mihomo Party 使用教程](/guides/mihomo-party-windows-guide/)
+
+**Windows 系统故障排查：**
+- [Windows 代理连接失败排查教程](/guides/windows-proxy-troubleshooting-guide/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [Cursor AI 编辑器联网排错指南](/tutorials/ai-tools/cursor/)
+- [Windsurf AI 编辑器网络配置指南](/tutorials/ai-tools/windsurf/)
+
+**网络基础知识：**
+- [进阶配置：TUN 虚拟网卡与覆写规则](/tutorials/advanced/)
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+
+**相关机场品牌档案：**
+- [神行加速机场资料档案（15元起步 · IEPL · VLESS）](/brands/shenxing/)

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-label="客户端官方下载来源与安装包安全性核验流程">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect width="880" height="340" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" font-size="19" font-weight="800" fill="#0f172a">客户端官方下载来源与安装包安全性核验流程</text>
+  <text x="32" y="62" font-size="13" fill="#64748b">拒绝搜索引擎广告与第三方打包站，坚持官方仓库与校验和核对</text>
+  
+  <line x1="217" y1="193" x2="243" y2="193" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+
+  <line x1="430" y1="193" x2="456" y2="193" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+
+  <line x1="643" y1="193" x2="669" y2="193" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+  
+  <g>
+    <rect x="32" y="98" width="185" height="190" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+    <text x="124.5" y="130" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">1. 确认官方仓库</text>
+    <text x="124.5" y="156" text-anchor="middle" font-size="12.5" fill="#475569">核对 GitHub Owner</text>
+    <text x="124.5" y="176" text-anchor="middle" font-size="12.5" fill="#475569">或官方 App Store</text>
+    <text x="124.5" y="196" text-anchor="middle" font-size="12.5" fill="#475569">开发者名称</text>
+    <text x="124.5" y="216" text-anchor="middle" font-size="12.5" fill="#475569">拒绝未知镜像站</text>
+  </g>
+
+  <g>
+    <rect x="245" y="98" width="185" height="190" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="337.5" y="130" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">2. 匹配系统架构</text>
+    <text x="337.5" y="156" text-anchor="middle" font-size="12.5" fill="#475569">Windows: x64 / arm64</text>
+    <text x="337.5" y="176" text-anchor="middle" font-size="12.5" fill="#475569">Mac: Apple / Intel</text>
+    <text x="337.5" y="196" text-anchor="middle" font-size="12.5" fill="#475569">Android: arm64-v8a</text>
+    <text x="337.5" y="216" text-anchor="middle" font-size="12.5" fill="#475569">Linux: deb / rpm / bin</text>
+  </g>
+
+  <g>
+    <rect x="458" y="98" width="185" height="190" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+    <text x="550.5" y="130" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">3. 核验维护状态</text>
+    <text x="550.5" y="156" text-anchor="middle" font-size="12.5" fill="#475569">查看最近 Release 日期</text>
+    <text x="550.5" y="176" text-anchor="middle" font-size="12.5" fill="#475569">确认未归档停更</text>
+    <text x="550.5" y="196" text-anchor="middle" font-size="12.5" fill="#475569">若已停更需及时</text>
+    <text x="550.5" y="216" text-anchor="middle" font-size="12.5" fill="#475569">迁移至活跃分支</text>
+  </g>
+
+  <g>
+    <rect x="671" y="98" width="177" height="190" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="2"/>
+    <text x="759.5" y="130" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">4. 校验文件指纹</text>
+    <text x="759.5" y="156" text-anchor="middle" font-size="12.5" fill="#475569">比对 SHA256 哈希</text>
+    <text x="759.5" y="176" text-anchor="middle" font-size="12.5" fill="#475569">或官方签名证书</text>
+    <text x="759.5" y="196" text-anchor="middle" font-size="12.5" fill="#475569">解压至非受限目录</text>
+    <text x="759.5" y="216" text-anchor="middle" font-size="12.5" fill="#475569">安全完成首次启动</text>
+  </g>
+</svg>

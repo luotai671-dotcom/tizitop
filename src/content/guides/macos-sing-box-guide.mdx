@@ -1,0 +1,119 @@
+---
+title: "sing-box macOS 配置教程（SFM 苹果原生端与 Homebrew CLI）"
+description: "详解 sing-box 在 macOS 上的两种正规用法：App Store 官方免费客户端 SFM 与 Homebrew 命令行服务，涵盖 JSON 配置、网络扩展及卸载。"
+primaryKeyword: "sing-box macOS"
+secondaryKeywords: ["SFM客户端", "Mac sing-box配置", "Homebrew sing-box"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["macOS", "sing-box", "SFM", "Homebrew"]
+difficulty: "进阶"
+estimatedMinutes: 11
+coverImage: "/images/tutorials/macos-arch-permissions.svg"
+coverAlt: "sing-box macOS SFM 与命令行双形态架构授权流程图"
+faqs:
+  - question: "sing-box 官方苹果端 SFM 是免费的吗？如何获取？"
+    answer: "是的，sing-box（包括 macOS 端 SFM 与 iOS 端 SFI）完全开源免费。用户可在支持该应用的非中国大陆区 Mac App Store 搜索 sing-box 获取，或通过官方 GitHub Releases 与 Homebrew 安装命令行版本。"
+  - question: "为什么把机场的 Clash 订阅链接粘贴到 sing-box 里会提示格式报错？"
+    answer: "因为 sing-box 原生只读取标准 JSON 格式的配置文件，不能直接解析 Clash YAML 订阅。你的机场面板必须提供 sing-box 专用订阅格式，或者使用支持自动转换格式的多内核图形端（如 Clash Verge Rev）。"
+  - question: "SFM 图形版和 Homebrew 命令行版适合哪类用户？"
+    answer: "追求原生系统集成、iCloud 跨苹果设备同步且拥有现成 sing-box 远程订阅的用户适合直接用 SFM；需要自定义脚本启动、与开发服务器环境高度结合的技术用户则适合 Homebrew 命令行版。"
+---
+
+## 软件介绍
+
+sing-box 是新一代高性能、通用型的开源代理平台内核，以单二进制实现几乎所有现代代理协议、规则集（`rule-set`）与统一 DNS 路由体系而闻名。在 macOS 平台上，sing-box 提供了两种截然不同但同样官方纯正的运行形态：
+
+1. **SFM（sing-box for macOS）**：由原作者基于 Swift 与苹果官方 NetworkExtension 框架开发的原生图形客户端，完全免费且支持通过 iCloud 在 Mac、iPhone（SFI）和 Apple TV（SFT）之间同步配置文件。
+2. **Homebrew / 二进制命令行版**：通过终端包管理器直接部署无头核心进程，适合对 JSON 配置有深度掌控需求的开发者。
+
+## 官方项目及下载来源核验
+
+<img src="/images/tutorials/source-verify-flow.svg" alt="sing-box macOS SFM 与 Homebrew 官方获取渠道核验流程" loading="lazy" />
+
+- **官方开源仓库**：GitHub 上的 `SagerNet/sing-box`。
+- **商店上架状态**：官方图形客户端 **SFM（sing-box）** 已上架非中国大陆区 Mac App Store，**完全免费**；命令行核心则通过官方 Homebrew 配方或 GitHub Releases 发布。
+- **架构说明**：无论 SFM 还是 Homebrew 安装路径（Apple Silicon 为 `/opt/homebrew/bin/sing-box`，Intel 为 `/usr/local/bin/sing-box`），官方均原生提供对 **Apple Silicon** 与 **Intel** 双架构的支持。
+
+## Apple Silicon 与 Intel 差异及安装准备
+
+使用 SFM 图形端时，Mac App Store 会自动下载对应芯片的通用包，用户无需操心路径差异；若采用命令行方案，在 M1/M2/M3/M4 芯片 Mac 上需注意 Homebrew 配置文件默认存放在 `/opt/homebrew/etc/sing-box/`，而 Intel Mac 则常位于 `/usr/local/etc/sing-box/`。
+
+<img src="/images/tutorials/macos-arch-permissions.svg" alt="sing-box macOS 芯片路径区分与 NetworkExtension 授权流程" loading="lazy" />
+
+在配置前，请先确认你的机场服务商后台是否直接提供了 **sing-box JSON 订阅链接**。由于官方客户端坚持极简开源路线且内置不包含第三方在线订阅转换接口，若机场仅提供 Clash YAML，则推荐改用 Clash Verge Rev，或先自行确认安全合规的本地 JSON 生成方案。
+
+## 方式一：SFM 图形客户端安装与配置
+
+1. 在非中国大陆区 Mac App Store 登录个人 Apple ID，搜索 `sing-box` 并认准开发者 `Nekohasekai` 免费下载安装。
+2. 打开 SFM 后切换到「Profiles（配置文件）」页签，点击右上角新增配置：
+   - 若服务商提供 sing-box 订阅链接：Type 选择 **Remote（远程）**，填入名称与订阅 URL，设置合理的自动更新间隔后保存。
+   - 若使用本地编写好的配置文件：Type 选择 **Local（本地）**，直接导入 `.json` 文件。
+3. 回到「Dashboard（仪表盘）」选择刚导入的配置并点击顶部启动开关。首次启用时，macOS 会弹窗请求添加 NetworkExtension VPN 配置权限，点击允许并输入系统密码即可。
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="sing-box macOS JSON 配置文件与远程订阅导入流程图" loading="lazy" />
+
+## 方式二：Homebrew 命令行安装与使用
+
+对于习惯全终端工作流的开发者，可以通过 Homebrew 快速安装与校验 sing-box：
+
+1. 在终端执行 `brew install sing-box` 安装最新稳定核心。
+2. 编写或放置有效的 `config.json` 至配置目录后，务必先执行 `sing-box check -c config.json` 进行严格语法校验——新版本 sing-box 对废弃字段检查较为严格，校验通过后再启动可快速排除配置错误。
+3. 若以 TUN 模式启动，由于创建虚拟网卡需要系统网络权限，需配合管理员权限运行或配置系统服务；若仅开启混合监听端口（`mixed` inbound），则普通用户权限即可启动，并在 `~/.zshrc` 中配合 `http_proxy` 环境变量使用。
+
+## 代理模式、DNS 与规则集说明
+
+sing-box 采用基于二进制 `.srs` 规则集（`rule-set`）和结构化 DNS 路由的新一代分流方式，内存占用极低且匹配速度极快，非常契合 macOS 长期后台驻留的场景。
+
+<img src="/images/tutorials/rule-routing-flow.svg" alt="sing-box rule-set 规则集与自上而下路由匹配示意图" loading="lazy" />
+
+在标准配置文件中，`route.rules` 会自上而下依次判断域名与 IP：首先放行私有局域网段（如 `192.168.0.0/16`、`10.0.0.0/8`）与 `geosite-cn` 等国内规则走向 `direct` 出站；其余海外流量转入默认代理出站组。同时，DNS 模块会明确区分本地直连解析与远端加密 DoH 解析，确保在开启全系统 NetworkExtension / TUN 接管时不会发生本地 DNS 泄漏。如果在公司内网环境下发现局域网域名解析受影响，可在配置 `dns.rules` 中显式将内网后缀路由至直连 DNS，并配置 `fakeip` 过滤规则。
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="sing-box macOS 加密 DNS 分流解析示意图" loading="lazy" />
+
+## 常见连接异常排查与日志定位
+
+无论是 SFM 图形端还是 Homebrew 命令行版，sing-box 最直观的排错方式都是查看结构化运行日志：
+
+1. **导入远程配置提示 `decode config` 错误**：确认所粘贴的链接确认为 sing-box JSON 格式而非 Clash YAML；如果确认格式无误仍报错，通常是机场下发的 JSON 中包含了已被当前最新版本 sing-box 弃用的旧字段（例如早期旧式 `geoip`/`geosite` 写法迁移为 `rule_set`），需联系服务商更新订阅模板。
+2. **命令行版修改配置后无法启动**：务必先运行 `sing-box check -c config.json` 定位具体报错行号与字段名，修复语法错误后再重启服务；如开启系统代理或混合端口失败，运行 `lsof -i :7890` 检查是否有其他代理软件占用了同一监听端口。
+3. **SFM 开启后浏览器正常但终端不通**：检查配置文件 `inbounds` 中是否已正确包含 `tun` 入站或配置了系统 HTTP 代理映射；若使用 Homebrew 纯混合端口模式，记得在 `~/.zshrc` 中配合按需切换的 `http_proxy` 与 `https_proxy` 环境变量，并设置好 `no_proxy` 排除本地回环地址。
+4. **节点全超时**：进入 Mac「系统设置 -> 通用 -> 日期与时间」确保系统时间自动同步，并切换至手机热点排查当前 Wi-Fi 网络是否存在端口或协议拦截。
+
+## 跨苹果设备 iCloud 同步与场景建议
+
+对于同时拥有 MacBook、iPhone 与 iPad 的纯苹果生态用户，使用 App Store 官方 SFM 图形客户端的一大隐藏优势在于 **iCloud 原生配置文件同步**。只要在 Mac 端完成一次 Remote 远程订阅或 Local JSON 配置文件的导入，并确保系统设置中开启了 sing-box 的 iCloud Drive 权限，同一 Apple ID 下的 iPhone 端 SFI 客户端就能直接读取并共用同一份结构化规则，无需逐台设备重复粘贴链接。
+
+需要特别提醒的是，如果你的机场服务商主要提供 Clash YAML 格式、且经常需要通过覆写脚本微调某个特定网站出口地区，那么直接选用原生兼容 YAML 的 Clash Verge Rev 或 Stash 会比强行手写转换 sing-box JSON 更加省心；反之，若你习惯标准 JSON 工程化配置或需要极致的低内存长连接表现，sing-box 则是长期稳定的理想底座。
+
+## 完整卸载方法
+
+无论你使用的是图形端还是命令行版本，卸载前都应先确保已停止运行代理，防止系统网络配置残留导致断网：
+
+- **卸载 SFM 图形版**：先在 SFM 仪表盘关闭代理开关，前往「系统设置 -> 网络 / VPN」移除不再需要的 sing-box VPN 描述文件；若开启过 iCloud 同步且不再需要云端配置，可一并清理。随后打开「应用程序」文件夹，将 sing-box 移入废纸篓即可。
+- **卸载 Homebrew 命令行版**：如果此前通过 `brew services start sing-box` 注册了后台服务，先执行 `brew services stop sing-box` 停止守护进程，再执行 `brew uninstall sing-box` 移除二进制程序，最后按需清理 `/opt/homebrew/etc/sing-box/`（或 Intel Mac 的 `/usr/local/etc/sing-box/`）下的配置文件目录。
+
+日常维护中，建议关注官方 GitHub Releases 的版本更新说明后再执行 `brew upgrade sing-box`，避免跨大版本升级时因配置语法微调导致现有 JSON 启动失败；每次升级前先用新版本执行 `sing-box check` 是最稳妥的工程习惯。同时请妥善保管好本地的订阅配置文件，不要随意上传至公开代码仓库或网盘，防止个人节点密钥泄露造成流量异常消耗，一旦怀疑订阅地址外泄，请第一时间前往机场用户中心执行订阅重置操作，并在新配置生效后重新核验一次本地连通状态与节点延迟表现。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [macOS Clash Verge Rev 安装教程](/guides/macos-clash-verge-rev-guide/)
+- [macOS Mihomo Party 使用教程](/guides/macos-mihomo-party-guide/)
+- [Stash 客户端配置教程（macOS）](/guides/macos-stash-guide/)
+
+**跨平台与系统排错：**
+- [Linux sing-box 安装配置教程](/guides/linux-sing-box-guide/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [Perplexity AI 搜索连接诊断指南](/tutorials/ai-tools/perplexity/)
+- [Cursor AI 编辑器联网排错指南](/tutorials/ai-tools/cursor/)
+
+**网络基础知识：**
+- [进阶配置：TUN 虚拟网卡与覆写规则](/tutorials/advanced/)
+- [VLESS 协议与边缘节点线路核验文章](/articles/bianyuanjiedian-vless-line-verify/)
+
+**相关机场品牌档案：**
+- [云界线机场资料档案（15元起步 · IEPL · VLESS）](/brands/yunjiexian/)

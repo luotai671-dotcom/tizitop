@@ -1,0 +1,310 @@
+---
+import type { AirportService } from '../lib/services';
+
+interface Props {
+  currentService: AirportService;
+  allServices: AirportService[];
+}
+
+const { currentService, allServices } = Astro.props;
+
+// 默认选中当前品牌及另外 2 个同档位或相邻品牌（共 3 家）
+const defaultIds = new Set<string>([currentService.id]);
+for (const s of allServices) {
+  if (defaultIds.size >= 3) break;
+  if (s.id !== currentService.id && (s.startingPrice === currentService.startingPrice || s.rank <= 3)) {
+    defaultIds.add(s.id);
+  }
+}
+for (const s of allServices) {
+  if (defaultIds.size >= 3) break;
+  defaultIds.add(s.id);
+}
+---
+
+<section
+  id="sec-compare"
+  class="scroll-mt-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8"
+  aria-label="可交互品牌比较工具"
+>
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
+    <div>
+      <h2 class="flex items-center gap-2 text-xl font-bold text-[var(--text-primary)]">
+        <span class="font-mono text-sm text-[var(--color-accent-500)]">交互对比</span>
+        <span>2～4 家机场品牌参数实时比较</span>
+      </h2>
+      <p class="mt-1 text-xs text-[var(--text-muted)]">
+        勾选 2 至 4 家品牌即时横向对比（固定展示排名为合作展示顺序，非第三方客观性能排名）
+      </p>
+    </div>
+    <span
+      id="cmp-select-status"
+      class="rounded-full bg-[var(--color-accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-accent-500)]"
+    >
+      已选 {defaultIds.size} / 4 家（需 2～4 家）
+    </span>
+  </div>
+
+  <!-- 品牌选择按钮组 -->
+  <div class="mb-5 flex flex-wrap gap-2" id="cmp-brand-picker">
+    {
+      allServices.map((s) => {
+        const checked = defaultIds.has(s.id);
+        return (
+          <label
+            class:list={[
+              'cmp-pick-label inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors',
+              checked
+                ? 'border-[var(--color-accent-500)] bg-[var(--color-accent-soft)] text-[var(--color-accent-500)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:border-[var(--color-accent-500)]',
+            ]}
+          >
+            <input
+              type="checkbox"
+              class="cmp-pick-input sr-only"
+              value={s.id}
+              checked={checked}
+            />
+            <span class="font-mono text-[11px] font-bold">#{s.rank}</span>
+            <span>{s.name}</span>
+          </label>
+        );
+      })
+    }
+  </div>
+
+  <p id="cmp-error-msg" class="mb-3 hidden rounded-lg bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-600 dark:text-amber-400"></p>
+
+  <!-- 实时渲染比较表 -->
+  <div class="overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
+    <table class="w-full min-w-[680px] text-left text-xs sm:text-sm" id="cmp-interactive-table">
+      <thead class="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-muted)]">
+        <tr>
+          <th class="px-4 py-3">对比字段</th>
+          {
+            allServices
+              .filter((s) => defaultIds.has(s.id))
+              .map((s) => (
+                <th class="px-4 py-3 font-bold text-[var(--text-primary)]" data-cmp-col={s.id}>
+                  <a href={s.profileUrl} class="hover:text-[var(--color-accent-500)] hover:underline">
+                    {s.name}
+                  </a>
+                </th>
+              ))
+          }
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
+        <tr>
+          <td class="px-4 py-2.5 font-semibold text-[var(--text-primary)]">固定展示排名</td>
+          {
+            allServices
+              .filter((s) => defaultIds.has(s.id))
+              .map((s) => (
+                <td class="px-4 py-2.5 font-mono" data-cmp-col={s.id}>
+                  第 {s.rank} 位（非客观跑分）
+                </td>
+              ))
+          }
+        </tr>
+        <tr>
+          <td class="px-4 py-2.5 font-semibold text-[var(--text-primary)]">起步价格</td>
+          {
+            allServices
+              .filter((s) => defaultIds.has(s.id))
+              .map((s) => (
+                <td class="px-4 py-2.5 font-bold text-[var(--color-accent-500)]" data-cmp-col={s.id}>
+                  {s.startingPrice}
+                </td>
+              ))
+          }
+        </tr>
+        <tr>
+          <td class="px-4 py-2.5 font-semibold text-[var(--text-primary)]">线路资料</td>
+          {
+            allServices
+              .filter((s) => defaultIds.has(s.id))
+              .map((s) => (
+                <td class="px-4 py-2.5" data-cmp-col={s.id}>
+                  {s.lineType}
+                </td>
+              ))
+          }
+        </tr>
+        <tr>
+          <td class="px-4 py-2.5 font-semibold text-[var(--text-primary)]">协议</td>
+          {
+            allServices
+              .filter((s) => defaultIds.has(s.id))
+              .map((s) => (
+                <td class="px-4 py-2.5 font-mono" data-cmp-col={s.id}>
+                  {s.protocol}
+                </td>
+              ))
+          }
+        </tr>
+        <tr>
+          <td class="px-4 py-2.5 font-semibold text-[var(--text-primary)]">优惠码</td>
+          {
+            allServices
+              .filter((s) => defaultIds.has(s.id))
+              .map((s) => (
+                <td class="px-4 py-2.5 font-mono" data-cmp-col={s.id}>
+                  {s.couponCode}
+                </td>
+              ))
+          }
+        </tr>
+        <tr>
+          <td class="px-4 py-2.5 font-semibold text-[var(--text-primary)]">资料核验状态</td>
+          {
+            allServices
+              .filter((s) => defaultIds.has(s.id))
+              .map((s) => (
+                <td class="px-4 py-2.5 text-xs" data-cmp-col={s.id}>
+                  {s.dataStatus}
+                </td>
+              ))
+          }
+        </tr>
+        <tr>
+          <td class="px-4 py-2.5 font-semibold text-[var(--text-primary)]">测评文章</td>
+          {
+            allServices
+              .filter((s) => defaultIds.has(s.id))
+              .map((s) => (
+                <td class="px-4 py-2.5" data-cmp-col={s.id}>
+                  <a href={s.reviewUrl} class="font-semibold text-[var(--color-accent-500)] hover:underline">
+                    查看{s.name}测评 →
+                  </a>
+                </td>
+              ))
+          }
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script
+    type="application/json"
+    id="cmp-services-data"
+    set:html={JSON.stringify(
+      allServices.map((s) => ({
+        id: s.id,
+        name: s.name,
+        rank: s.rank,
+        startingPrice: s.startingPrice,
+        lineType: s.lineType,
+        protocol: s.protocol,
+        couponCode: s.couponCode,
+        dataStatus: s.dataStatus,
+        profileUrl: s.profileUrl,
+        reviewUrl: s.reviewUrl,
+      }))
+    )}
+  />
+</section>
+
+<script>
+  const dataEl = document.getElementById('cmp-services-data');
+  const tableEl = document.getElementById('cmp-interactive-table');
+  const statusEl = document.getElementById('cmp-select-status');
+  const errorEl = document.getElementById('cmp-error-msg');
+  const inputs = document.querySelectorAll<HTMLInputElement>('.cmp-pick-input');
+
+  type CmpService = {
+    id: string;
+    name: string;
+    rank: number;
+    startingPrice: string;
+    lineType: string;
+    protocol: string;
+    couponCode: string;
+    dataStatus: string;
+    profileUrl: string;
+    reviewUrl: string;
+  };
+
+  const allData: CmpService[] = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
+
+  function syncCompareTable(changedInput?: HTMLInputElement) {
+    const selectedIds = [...inputs].filter((i) => i.checked).map((i) => i.value);
+
+    if (selectedIds.length > 4 && changedInput) {
+      changedInput.checked = false;
+      if (errorEl) {
+        errorEl.textContent = '最多同时选择 4 家机场进行比较，请先取消一家后再勾选新品牌。';
+        errorEl.classList.remove('hidden');
+      }
+      return;
+    }
+
+    if (selectedIds.length < 2 && changedInput) {
+      changedInput.checked = true;
+      if (errorEl) {
+        errorEl.textContent = '至少需要保留 2 家机场进行比较。';
+        errorEl.classList.remove('hidden');
+      }
+      return;
+    }
+
+    errorEl?.classList.add('hidden');
+
+    inputs.forEach((inp) => {
+      const label = inp.closest('label');
+      if (!label) return;
+      const active = inp.checked;
+      label.classList.toggle('border-[var(--color-accent-500)]', active);
+      label.classList.toggle('bg-[var(--color-accent-soft)]', active);
+      label.classList.toggle('text-[var(--color-accent-500)]', active);
+      label.classList.toggle('border-[var(--border-subtle)]', !active);
+      label.classList.toggle('bg-[var(--bg-page)]', !active);
+      label.classList.toggle('text-[var(--text-secondary)]', !active);
+    });
+
+    const chosen = allData.filter((s) => selectedIds.includes(s.id));
+    if (statusEl) {
+      statusEl.textContent = `已选 ${chosen.length} / 4 家（需 2～4 家）`;
+    }
+
+    if (!tableEl) return;
+    const headRow = tableEl.querySelector('thead tr');
+    const bodyRows = tableEl.querySelectorAll('tbody tr');
+    if (!headRow || bodyRows.length < 7) return;
+
+    headRow.innerHTML =
+      '<th class="px-4 py-3">对比字段</th>' +
+      chosen
+        .map(
+          (s) =>
+            `<th class="px-4 py-3 font-bold text-[var(--text-primary)]"><a href="${s.profileUrl}" class="hover:text-[var(--color-accent-500)] hover:underline">${s.name}</a></th>`
+        )
+        .join('');
+
+    const rowBuilders: Array<{ label: string; cell: (s: CmpService) => string }> = [
+      { label: '固定展示排名', cell: (s) => `<td class="px-4 py-2.5 font-mono">第 ${s.rank} 位（非客观跑分）</td>` },
+      { label: '起步价格', cell: (s) => `<td class="px-4 py-2.5 font-bold text-[var(--color-accent-500)]">${s.startingPrice}</td>` },
+      { label: '线路资料', cell: (s) => `<td class="px-4 py-2.5">${s.lineType}</td>` },
+      { label: '协议', cell: (s) => `<td class="px-4 py-2.5 font-mono">${s.protocol}</td>` },
+      { label: '优惠码', cell: (s) => `<td class="px-4 py-2.5 font-mono">${s.couponCode}</td>` },
+      { label: '资料核验状态', cell: (s) => `<td class="px-4 py-2.5 text-xs">${s.dataStatus}</td>` },
+      {
+        label: '测评文章',
+        cell: (s) =>
+          `<td class="px-4 py-2.5"><a href="${s.reviewUrl}" class="font-semibold text-[var(--color-accent-500)] hover:underline">查看${s.name}测评 →</a></td>`,
+      },
+    ];
+
+    bodyRows.forEach((tr, idx) => {
+      const builder = rowBuilders[idx];
+      if (!builder) return;
+      tr.innerHTML =
+        `<td class="px-4 py-2.5 font-semibold text-[var(--text-primary)]">${builder.label}</td>` +
+        chosen.map(builder.cell).join('');
+    });
+  }
+
+  inputs.forEach((inp) => {
+    inp.addEventListener('change', () => syncCompareTable(inp));
+  });
+</script>

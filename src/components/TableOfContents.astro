@@ -1,0 +1,37 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+{
+  tocHeadings.length > 0 && (
+    <aside
+      aria-label="文章目录"
+      class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 lg:sticky lg:top-24"
+    >
+      <div class="mb-3 flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+        <Icon name="list" size={16} class="text-[var(--color-accent-500)]" />
+        <span>本文目录</span>
+      </div>
+      <ul class="space-y-1.5 text-sm" id="toc-list">
+        {tocHeadings.map((heading) => (
+          <li class={heading.depth === 3 ? 'pl-4' : ''}>
+            <a
+              href={`#${heading.slug}`}
+              class="block rounded px-2 py-1 text-[var(--text-secondary)] transition-colors hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-accent-500)]"
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )
+}

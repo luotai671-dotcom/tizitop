@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "airport-recommendation",
+    "name": "机场推荐",
+    "description": "按稳定度、性价比、流媒体解锁与晚高峰表现筛选优质网络节点服务。",
+    "href": "/airport-recommendation/",
+    "icon": "plane"
+  },
+  {
+    "slug": "rankings",
+    "name": "机场排行榜",
+    "description": "多维度实测榜单：综合实力、性价比、IPLC/IEPL专线与低延迟专项排名。",
+    "href": "/rankings/",
+    "icon": "trophy"
+  },
+  {
+    "slug": "reviews",
+    "name": "品牌评测",
+    "description": "独立实测品牌背景、协议栈、节点分布、晚高峰测速与售后响应。",
+    "href": "/reviews/",
+    "icon": "shield-check"
+  },
+  {
+    "slug": "lines",
+    "name": "线路分析",
+    "description": "解析 BGP 中转、IEPL/IPLC 专线、CN2 GIA 与公网隧道的底层差异。",
+    "href": "/lines/",
+    "icon": "network"
+  },
+  {
+    "slug": "tutorials",
+    "name": "使用教程",
+    "description": "覆盖 Clash Verge、Mihomo、Shadowrocket、Sing-box 等开源客户端配置。",
+    "href": "/tutorials/",
+    "icon": "book-open"
+  },
+  {
+    "slug": "guides",
+    "name": "选购指南",
+    "description": "从零理解机场术语、套餐计费方式、流媒体解锁与防踩坑建议。",
+    "href": "/guides/",
+    "icon": "map"
+  }
+]

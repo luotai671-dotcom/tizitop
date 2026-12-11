@@ -1,0 +1,106 @@
+---
+title: "Linux DNS 与 TUN 网络配置教程（systemd-resolved、路由与防泄漏）"
+description: "深入讲解 Linux 下代理客户端 TUN 虚拟网卡、systemd-resolved DNS 冲突排查、NetworkManager 协同、私网直连路由及防 DNS 泄漏方法。"
+primaryKeyword: "Linux TUN与DNS"
+secondaryKeywords: ["Linux DNS防泄漏", "systemd-resolved冲突", "Linux TUN模式"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["Linux", "DNS", "TUN模式", "systemd-resolved"]
+difficulty: "专业"
+estimatedMinutes: 12
+coverImage: "/images/tutorials/dns-resolution-flow.svg"
+coverAlt: "Linux TUN 虚拟网卡与 systemd-resolved DNS 分流防泄漏示意图"
+faqs:
+  - question: "在 Ubuntu 上开启 Clash Verge Rev 或 sing-box 的 TUN 模式后，为什么原本的 DNS 解析突然失效？"
+    answer: "Ubuntu 等现代发行版默认由 systemd-resolved 监听本地 127.0.0.53:53。如果客户端与 systemd-resolved 同时尝试接管 53 端口 DNS 或产生回环转发，就会导致解析死循环。需要合理配置客户端 DNS 监听与路由规则，避免死循环。"
+  - question: "Linux 开启 TUN 模式需要 root 权限运行整个图形软件吗？"
+    answer: "不需要以 root 身份打开整个桌面图形界面。正规方案是仅给后台核心二进制授予 CAP_NET_ADMIN 与 CAP_NET_BIND_SERVICE 网络能力（或通过 systemd 服务托管后台核心），前端图形界面依然以普通用户权限运行，安全边界更清晰。"
+  - question: "如何判断 Linux 在 TUN 模式下是否存在 DNS 泄漏？"
+    answer: "可以在终端使用 dig 或通过浏览器访问专业的 DNS 检测站点对照观察；同时在代理核心开启 debug 日志时查看海外域名的查询请求是否交由远端加密 DoH/DoT 或节点隧道完成解析，而非直接从物理网卡明文发出。"
+---
+
+## 机制介绍与 Linux 网络栈特点
+
+在 Linux 桌面与服务器环境中，配置全局代理的终极形态是启用 **TUN 虚拟网卡模式**——无需在几十个 CLI 工具、编程语言包管理器或图形软件里逐一填写 `http_proxy`，所有出站 TCP 与 UDP 流量都会在内核网络层被统一引导至虚拟网卡处理。
+
+然而，Linux 发行版在网络与域名解析管理上的多样性也带来了特有的配置挑战：Ubuntu/Fedora 广泛使用 `NetworkManager` 与 `systemd-resolved`（监听 `127.0.0.53:53`），部分 Debian 或服务器环境仍使用传统 `/etc/resolv.conf` 静态管理，而容器引擎（Docker / Podman）又会创建独立的 `docker0` 网桥。如果不理解这些组件之间的协作关系，开启 TUN 后极易出现“网页转圈”“局域网 SSH 断连”或“DNS 解析环路”问题。
+
+## 官方内核能力与权限安全边界
+
+<img src="/images/tutorials/source-verify-flow.svg" alt="Linux TUN 虚拟网卡内核权限与开源组件安全核验" loading="lazy" />
+
+- **内核依赖**：Linux 内核自 `2.6` 起原生内置 `/dev/net/tun` 字符设备驱动，无需像 Windows 那样额外下载第三方虚拟网卡驱动。运行前可执行 `ls -l /dev/net/tun` 确认设备节点存在。
+- **最小权限原则**：无论是使用 `sing-box` 还是 `mihomo`，在 Linux 上开启 TUN 模式的核心权限仅需要 **`CAP_NET_ADMIN`**（允许创建网络接口和修改路由表）。通过 systemd 服务文件的 `AmbientCapabilities=CAP_NET_ADMIN CAP_NET_BIND_SERVICE` 即可安全授权，无需直接用高危的 root 用户日常启动桌面应用。
+
+## Linux TUN 虚拟网卡工作原理与发行版差异
+
+开启 TUN 后，代理核心会在系统中创建一个名为 `tun0` 或 `Meta` 的虚拟网络接口，并向 Linux 内核路由表（或策略路由表 `ip rule`）写入覆盖规则，将默认流量引导至该接口。
+
+<img src="/images/tutorials/linux-systemd-cli.svg" alt="Linux 内核 TUN 接口与策略路由转发架构图" loading="lazy" />
+
+不同发行版在启用 TUN 前需要注意环境差异：
+
+1. **Ubuntu / Pop!_OS / Fedora 桌面版**：由 `NetworkManager` 统一接管网卡与 DNS 状态。当代理核心创建 TUN 接口时，`NetworkManager` 会感知新接口变化；在 Clash/sing-box 配置中应开启 `auto-route`（自动路由）并合理设置 `mtu`（常见设为 `1500` 或 `9000`，以官方推荐为准），确保与物理 Wi-Fi/有线网卡和平共处。
+2. **Debian / 无头云服务器**：在云服务器通过 SSH 远程配置 TUN 模式时**务必格外谨慎**！如果不小心开启了全局代理或未把服务器自身公网 IP / SSH 端口（`22`）加入绕过规则，启用 TUN 的瞬间路由表被接管，可能导致你的当前 SSH 终端会话立刻失联。建议配置 `route_exclude_address` 明确放行管理网段与本地回环。
+3. **Arch Linux**：由于部分 Arch 用户会选用 `systemd-networkd` 替代 `NetworkManager`，需要确认所选用的网络管理后端未强制覆盖自定义策略路由规则。
+
+## systemd-resolved 与 `/etc/resolv.conf` DNS 冲突解决
+
+Linux 下开启 TUN 模式最常遇见的故障，几乎都与 **DNS 解析环路** 有关。
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="Linux systemd-resolved 与代理核心 DNS 分流防环路示意图" loading="lazy" />
+
+默认情况下，Ubuntu 等系统的 `/etc/resolv.conf` 是一个软链接，指向 `/run/systemd/resolve/stub-resolv.conf`（内容为 `nameserver 127.0.0.53`）。当本地应用发起域名查询时，请求先发往 `127.0.0.53:53`；如果此时你的代理核心启用了 DNS 劫持（拦截所有发往 `53` 端口的流量）并且代理配置里的“直连 DNS”又写成了 `system`（系统默认），就会形成“应用 -> 127.0.0.53 -> 代理核心 -> 系统 DNS -> 127.0.0.53”的死循环。
+
+**规范解决思路有两条：**
+
+1. **在代理配置中显式指定明确的上游 IP DNS**：不要把客户端配置里的直连 DNS 留空或设为 `system`，而是明确填写国内可信 IP（如 `223.5.5.5`）以及海外加密 DoH（如 `https://dns.google/dns-query` 或 `1.1.1.1`），并且确保代理核心通过 `outbounds` 直连发往 `223.5.5.5` 时不再被 TUN 自己重新拦截。
+2. **开启 `hijack-dns` 配合 Fake-IP 或真实 IP 分流**：在 Mihomo（`dns.listen: 0.0.0.0:1053` + `tun.dns-hijack: ['any:53']`）或 sing-box（`hijack-dns` 规则）中，由代理核心直接响应 TUN 接口上的 `53` 端口查询，从而绕开本地 `127.0.0.53` 带来的二次转发延迟。
+
+## 规则匹配、Docker 网桥与局域网保护
+
+在同时运行 Docker 容器、Podman 或连接公司局域网的开发机上，启用 TUN 模式必须做好网段绕过保护，否则极易出现容器内部无法访问宿主机端口或内网设备失联的问题：
+
+<img src="/images/tutorials/rule-routing-flow.svg" alt="Linux TUN 模式下私有网段与 Docker 网桥直连绕过规则图" loading="lazy" />
+
+- **排除所有私有与容器网段**：确保配置文件中的 `route_exclude_address` 或路由规则顶部包含 `127.0.0.0/8`、`10.0.0.0/8`、`172.16.0.0/12`（Docker 默认 `docker0` 及自定义桥接网络均位于此段内）以及 `192.168.0.0/16`。这样本机访问容器服务、虚拟机或局域网 NAS 时才会零损耗直连，不经过代理核心转发。
+- **保护内网域名与防火墙协同**：若工作环境使用 `.internal`、`.corp` 或 `.local` 域名，务必将其加入 `fake-ip-filter` 或对应 DNS 直连规则中，防止返回 `198.18.x.x` 虚拟 IP 导致内网服务认证异常。此外，在启用了 `ufw`（Ubuntu）或 `firewalld`（Fedora/RHEL）的主机上，如果发现开启 TUN 后容器或局域网流量被防火墙拦截，需核对防火墙是否放行了虚拟网卡接口（如 `tun0`）的转发规则。
+
+## 常见故障排查与诊断命令
+
+当 Linux 开启 TUN 后出现无法上网、网速骤降或部分服务异常时，可以使用系统原生网络命令进行精准的四步诊断：
+
+<img src="/images/tutorials/troubleshooting-4step.svg" alt="Linux TUN 与 DNS 故障四步命令诊断流程图" loading="lazy" />
+
+1. **查看虚拟网卡与路由表状态**：运行 `ip addr show` 确认 `tun0` / `Meta` 接口存在且处于 `UP` 状态；运行 `ip route show table all` 与 `ip rule list` 检查默认路由或策略路由表是否正常生效，确认没有其他遗留的 WireGuard、OpenVPN 或企业客户端接口争夺路由优先级。
+2. **定位 DNS 解析环路与泄漏**：运行 `resolvectl status`（适用于 `systemd-resolved` 环境）查看当前各物理网卡和虚拟网卡分别绑定了哪一个 DNS 地址；再用 `dig @223.5.5.5 www.baidu.com` 测试纯 IP 直连 DNS 是否通畅，并用 `curl -I https://www.google.com` 验证经过 TUN 隧道的应用层连通性。如果发现海外域名解析结果返回了明显错误的本地保留 IP，说明发生了 DNS 泄漏或本地污染，需重新核查配置中的 `hijack-dns` 规则是否真正生效。
+3. **追踪核心日志与系统资源限制**：使用 `sudo journalctl -u sing-box -f --no-pager`（或查看 Clash Verge Rev 的日志窗口），重点关注是否出现 `too many open files`（高并发编译或下载时可能触发 Linux 默认 `1024` 文件描述符上限，可在 systemd 服务单元中配置 `LimitNOFILE=infinity` 解决）、`operation not permitted`（缺少 `CAP_NET_ADMIN` 权限）或 `DNS lookup timeout` 报错，逐项修复即可。
+4. **安全回退与环境复原**：在无头服务器上调试 TUN 配置前，养成先设置一条定时回滚命令或保留物理带外控制面板的习惯；若确认因规则错误导致异常，立即执行 `sudo systemctl stop sing-box` 停止服务，Linux 内核会自动回收该进程创建的虚拟网卡及其关联策略路由，系统网络将即刻恢复至初始状态。
+
+## 日常运维与多网卡切换建议
+
+在笔记本电脑运行的 Linux 桌面系统中，从公司有线以太网拔掉网线切换成无线 Wi-Fi 或手机 USB 网络共享时，底层默认路由出口会发生改变。正常情况下，开启 `auto-route` 的现代 Mihomo 或 sing-box 核心会自动感知主网卡变化；如果偶发切换网络后出现数秒解析卡顿，可以通过 `sudo systemctl restart sing-box`（或图形端点击重启核心）快速刷新底层连接句柄。同时建议定期检查系统时间同步服务状态与 `rule-set` 缓存更新日志，确保分流规则和加密证书校验始终保持在健康状态，避免因时钟偏移或规则过期导致连接异常，从而保障日常研发环境、容器拉取与后台服务在全天候运行中的高稳定性与可维护性，让跨平台工程开发与文档调研更加高效顺畅，同时在团队多机协作环境中保持可预期、易诊断的底层网络行为与传输安全规范，避免因为环境差异造成构建中断。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他教程：**
+- [Linux sing-box 安装配置教程](/guides/linux-sing-box-guide/)
+- [Linux 命令行代理使用教程](/guides/linux-cli-proxy-guide/)
+- [Linux 客户端与命令行教程中心](/tutorials/linux/)
+
+**跨平台与进阶参考：**
+- [Windows 系统代理与 TUN 模式配置教程](/guides/windows-system-proxy-tun-guide/)
+- [进阶配置：TUN 虚拟网卡与覆写规则](/tutorials/advanced/)
+
+**相关 AI 工具教程：**
+- [Cursor AI 编辑器联网排错指南](/tutorials/ai-tools/cursor/)
+- [GitHub Copilot IDE 联网配置指南](/tutorials/ai-tools/github-copilot/)
+
+**网络基础知识：**
+- [Clash 系列与 Mihomo 内核专题教程](/tutorials/clash/)
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+
+**相关机场品牌档案：**
+- [云图机场资料档案（20元起步 · IPLC专线 · VLESS）](/brands/yuntu/)

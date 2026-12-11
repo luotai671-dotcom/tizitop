@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-label="规则模式 (Rule) 自上而下分流匹配顺序示意图">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect width="880" height="340" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" font-size="19" font-weight="800" fill="#0f172a">规则模式 (Rule) 自上而下分流匹配顺序示意图</text>
+  <text x="32" y="62" font-size="13" fill="#64748b">规则按从上到下首次命中生效，合理前置覆写规则可避免误直连或绕远</text>
+  
+  <line x1="202" y1="192" x2="230" y2="192" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+
+  <line x1="417" y1="192" x2="445" y2="192" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+
+  <line x1="632" y1="192" x2="660" y2="192" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+  
+  <g>
+    <rect x="32" y="100" width="170" height="185" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+    <text x="117" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">应用发起请求</text>
+    <text x="117" y="158" text-anchor="middle" font-size="12.5" fill="#475569">目标域名或 IP</text>
+    <text x="117" y="178" text-anchor="middle" font-size="12.5" fill="#475569">进入客户端核心</text>
+    <text x="117" y="198" text-anchor="middle" font-size="12.5" fill="#475569">开始按序匹配</text>
+  </g>
+
+  <g>
+    <rect x="232" y="100" width="185" height="185" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="324.5" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">1. 自定义前置规则</text>
+    <text x="324.5" y="158" text-anchor="middle" font-size="12.5" fill="#475569">prepend-rules / 覆写</text>
+    <text x="324.5" y="178" text-anchor="middle" font-size="12.5" fill="#475569">指定特定 AI 工具</text>
+    <text x="324.5" y="198" text-anchor="middle" font-size="12.5" fill="#475569">或内网开发域名</text>
+    <text x="324.5" y="218" text-anchor="middle" font-size="12.5" fill="#475569">优先级最高</text>
+  </g>
+
+  <g>
+    <rect x="447" y="100" width="185" height="185" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="2"/>
+    <text x="539.5" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">2. GeoSite / GeoIP</text>
+    <text x="539.5" y="158" text-anchor="middle" font-size="12.5" fill="#475569">中国大陆常见域名</text>
+    <text x="539.5" y="178" text-anchor="middle" font-size="12.5" fill="#475569">与局域网私网段</text>
+    <text x="539.5" y="198" text-anchor="middle" font-size="12.5" fill="#475569">匹配 DIRECT 直连</text>
+    <text x="539.5" y="218" text-anchor="middle" font-size="12.5" fill="#475569">保持低延迟访问</text>
+  </g>
+
+  <g>
+    <rect x="662" y="100" width="186" height="185" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+    <text x="755" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">3. 兜底策略 (MATCH)</text>
+    <text x="755" y="158" text-anchor="middle" font-size="12.5" fill="#475569">未命中直连规则的</text>
+    <text x="755" y="178" text-anchor="middle" font-size="12.5" fill="#475569">海外域名与服务</text>
+    <text x="755" y="198" text-anchor="middle" font-size="12.5" fill="#475569">转入所选海外节点</text>
+    <text x="755" y="218" text-anchor="middle" font-size="12.5" fill="#475569">或自动测速策略组</text>
+  </g>
+</svg>

@@ -1,0 +1,118 @@
+---
+title: "GitHub Copilot 使用与网络配置教程（VS Code、JetBrains 与代理设置）"
+description: "详述 GitHub Copilot 核心功能、github.com 官方入口、Free/Pro 授权、VS Code 与 JetBrains IDE 独立代理设置、证书排错及代码隐私。"
+primaryKeyword: "GitHub Copilot教程"
+secondaryKeywords: ["Copilot网络配置", "VS Code代理设置", "JetBrains Copilot配置"]
+pubDate: 2026-12-10
+category: "选购指南"
+tags: ["AI工具", "GitHub Copilot", "VS Code", "JetBrains"]
+difficulty: "入门"
+estimatedMinutes: 10
+coverImage: "/images/tutorials/system-proxy-vs-tun.svg"
+coverAlt: "GitHub Copilot IDE 插件代理配置与 TUN 模式协同示意图"
+faqs:
+  - question: "为什么开了系统代理之后，VS Code 里的 Copilot 正常，但 IntelliJ IDEA / PyCharm 里的 Copilot 还是连不上？"
+    answer: "JetBrains 全家桶拥有自己独立的 JVM 网络代理设置面板。如果自动检测未生效，需要打开 JetBrains 设置中的 Appearance & Behavior -> System Settings -> HTTP Proxy，手动选择 Manual proxy configuration 并填入本地代理端口（如 127.0.0.1:7897），或者直接在代理客户端开启 TUN 模式。"
+  - question: "GitHub Copilot 现在有免费版可以使用吗？"
+    answer: "是的，GitHub 已推出 GitHub Copilot Free 计划，个人开发者绑定标准 GitHub 账号即可免费体验每月一定配额的行内代码补全与 Copilot Chat 对话；高频重度开发用户可按需订阅 Pro 计划。"
+  - question: "在企业内网或开启代理后提示 Self-signed certificate in certificate chain 怎么办？"
+    answer: "这通常是因为公司内网部署了企业 HTTPS 安全审计网关证书，或者本地存在拦截 TLS 流量的工具导致 Node.js / IDE 证书校验失败。在企业环境应按 IT 规范导入内部根证书，个人环境则需排查是否误开了多余的抓包解密功能。"
+---
+
+## 工具介绍
+
+GitHub Copilot 是由 GitHub 与微软联合推出的行业标杆级 AI 编程助手。与独立重制整套编辑器的方案不同，GitHub Copilot 以官方原生扩展插件的形式无缝嵌入到开发者日常最熟悉的 **VS Code**、**JetBrains 全家桶（IntelliJ IDEA、PyCharm、WebStorm、GoLand）**、**Visual Studio**、**Xcode** 乃至 **Neovim** 中，同时还深度打通了 GitHub.com 网页端与 GitHub 移动端工作流。
+
+凭借极低延迟的“幽灵文字（Ghost Text）”行内补全、多模型切换的 Copilot Chat 以及 PR（Pull Request）自动摘要评审能力，它已成为众多工程团队日常开发的标准配置。
+
+## 核心功能
+
+- **实时行内代码补全与多行编辑**：在编写函数注释或函数签名时即时预测整段实现逻辑，支持多候选方案切换。
+- **Copilot Chat 与 Edits 多文件重构**：支持直接在编辑器侧边栏解释复杂遗留代码、生成单元测试、排查编译报错，并通过 Copilot Edits 协同修改多个关联文件。
+- **GitHub 生态原生整合**：支持在 GitHub.com 网页端直接让 Copilot 总结仓库 Issue 讨论长楼、审查 Pull Request 代码变更与潜在安全隐患。
+
+## 官方入口与平台覆盖
+
+- **官方产品入口**：`https://github.com/features/copilot`。
+- **支持平台**：覆盖 Windows、macOS、Linux 桌面端主流 IDE 插件；同时在 **iOS 与 Android** 的官方 **GitHub App** 中，支持拥有对应权限的账号直接在手机端查看代码仓库并与 Copilot 讨论技术问题。
+
+<img src="/images/tutorials/ai-network-routing.svg" alt="GitHub Copilot 多端 IDE 与 GitHub 网页统一联网架构图" loading="lazy" />
+
+## 注册及登录流程
+
+1. 拥有一个标准 GitHub 账号（`github.com`）。
+2. 在 GitHub 官网个人设置 `Settings -> Copilot` 中启用 **Copilot Free** 免费体验额度，或按需开通 Pro / 教育认证（GitHub Education 学生包可免费申请验证）/ 企业版授权。
+3. 在本地 IDE 扩展市场搜索安装官方 **GitHub Copilot** 与 **GitHub Copilot Chat** 插件，点击编辑器左下角或侧边栏登录按钮，通过浏览器完成 GitHub OAuth 授权即可启用。
+
+## Windows 使用方法
+
+Windows 开发者在使用 VS Code 或 JetBrains IDE 时，建议遵循以下网络配置方式：
+
+1. 在 [Clash Verge Rev](/guides/clash-verge-rev-windows-guide/) 或 [v2rayN](/guides/v2rayn-windows-guide/) 中开启「系统代理」（推荐直接开启 **TUN 模式**，可以一并解决内置终端 `git push` 与依赖包拉取问题）。
+2. **VS Code 专项检查**：按下 `Ctrl + ,` 搜索 `http.proxy`，若仅用系统代理且自动识别异常，可手动在 `Http: Proxy` 填入 `http://127.0.0.1:7897`（注意端口与客户端一致）；如遇严格证书或企业代理问题，核对 `Http: Proxy Strict SSL` 状态。
+3. **JetBrains 专项检查**：进入 `Settings -> Appearance & Behavior -> System Settings -> HTTP Proxy`，勾选 `Manual proxy configuration`（HTTP），Host 填 `127.0.0.1`，Port 填客户端混合端口，点击 `Check connection` 测试 `https://api.githubcopilot.com` 连通性。
+
+## iOS 与 Android 使用方法
+
+与纯桌面代码编辑器不同，GitHub 官方在 iOS（App Store 搜索 `GitHub`）和 Android（Google Play 搜索 `GitHub`）均提供了高质量移动客户端。在外出通勤或脱离电脑时，开发者可以直接在手机 GitHub App 中配合 [Shadowrocket 小火箭](/guides/ios-shadowrocket-guide/) 或 [v2rayNG](/guides/android-v2rayng-guide/) 规则模式浏览代码库，并调用内置 Copilot 助手审阅 PR 或讨论代码逻辑。
+
+## 浏览器使用技巧
+
+在 Chrome 或 Edge 浏览器登录 `github.com` 时，点击右上角个人栏旁边的 Copilot 图标即可呼出网页端对话面板。在阅读陌生开源项目仓库时，直接让 Copilot 总结目录结构与核心入口文件，能大幅缩短上手大型开源代码库的时间。同时建议在代理规则中确保 `github.com`、`githubusercontent.com` 与 `githubcopilot.com` 统一走稳定节点。
+
+<img src="/images/tutorials/rule-routing-flow.svg" alt="GitHub 与 Copilot 相关域名规则模式统一匹配流程图" loading="lazy" />
+
+## 常用功能实操建议
+
+在实际编码中，除了等待行内灰色补全，推荐主动利用两个高频快捷方式：第一，选中一段存在 Bug 或性能隐患的逻辑代码，使用快捷键唤起 **Inline Chat（行内对话，如 `Ctrl + I`）**，用一句简短指令要求“提取为独立辅助函数并补充边界空值校验”，比切到侧边栏来回复制粘贴高效得多；第二，在提交代码前利用 Source Control 面板的星标按钮让 Copilot 自动生成语义清晰的 Git Commit Message。
+
+## 网络连接诊断与合规边界
+
+GitHub Copilot 插件在初始化与补全时会高频连接 `api.github.com` 与 `api.githubcopilot.com`，对网络抖动较为敏感。本站仅提供合规的 IDE 代理参数设置与系统链路排查方法，所有账号授权与地区合规均以 GitHub 官方条款为准。
+
+<img src="/images/tutorials/ai-diagnostics-matrix.svg" alt="GitHub Copilot 插件联网超时与证书报错排查矩阵图" loading="lazy" />
+
+针对不同操作系统与 IDE 组合，排查网络连通性时有两项非常实用的定位技巧：第一，在 VS Code 中打开命令面板（`Ctrl + Shift + P` / `Cmd + Shift + P`），运行 `GitHub Copilot: Collect Diagnostics` 或在底部「输出（Output）」面板切换至 `GitHub Copilot` / `GitHub Copilot Chat` 频道，直接查看插件底层打印的 HTTP 状态码、代理地址识别结果与超时耗时；第二，在客户端「连接」面板核对 GitHub 全系域名是否走同一稳定节点，并确保开启了加密 DNS 分流，避免 DNS 解析抖动导致行内灰色补全时灵时不灵。
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="GitHub Copilot IDE 联网加密 DNS 分流与防泄漏示意图" loading="lazy" />
+
+## 多模型切换与工程规范集成
+
+随着 GitHub Copilot Chat 支持在对话面板按需切换不同底层推理模型（例如日常快速补全使用默认轻量模型，复杂跨文件重构或架构审查切换为高推理模型），开发者可以根据任务难度灵活平衡响应速度与代码质量。同时，通过在项目仓库 `.github/copilot-instructions.md` 中写入统一的框架约定与测试规范，团队成员在各自 IDE 中调用 Copilot Chat 时都能自动遵循同一套工程标准。
+
+此外，在多人协作的开源或商业仓库中，建议开发者养成“AI 建议必须经人工逻辑审查与单元测试验证后再合并”的工程习惯。尽管 Copilot 能够大幅加快样板代码和测试用例的编写效率，但业务边界条件、并发锁安全性与依赖版本兼容性仍需工程师亲自把关；配合代理客户端的稳定低抖动链路，能让整个编码与评审流程始终保持流畅高效。同时建议在团队内部定期更新依赖安全扫描规则，并开启账号两步验证与设备授权审计，确保开发资产安全无虞，并在更换主力开发电脑或重装系统后通过同步配置快速恢复熟悉的编码辅助环境，持续保持高水准交付效率，同时让代码评审流程、安全基线检查与多人协作规范更加透明可控、长期可持续，为研发团队带来稳健收益。
+
+## 常见报错及处理
+
+1. **插件图标一直显示旋转或报 `GitHub Copilot could not connect to server`**：优先检查 IDE 自身代理配置或开启代理客户端的 **TUN 模式**；如果使用 Clash 系客户端，打开「连接」面板搜索 `githubcopilot`，观察请求是否被误分配到了超时节点。
+2. **报错 `self-signed certificate in certificate chain`**：排查本机是否同时运行了带有 HTTPS 解密抓包功能的安全软件或调试工具（如抓包软件未关闭）；若在公司内网合规代理下使用，需联系公司 IT 部门确认根证书信任配置，个人环境切勿随意安装非官方证书。
+3. **补全建议突然全部失效或提示到达限额**：点击编辑器右下角 Copilot 状态图标查看具体状态提示；若为 Free 计划月度配额用尽，属于官方正常额度限制。
+
+## 隐私与账号安全
+
+- **关闭公共代码匹配与遥测收集**：个人用户登录 `github.com/settings/copilot`，可根据需要关闭「Allow GitHub to use my code snippets for product improvements」（不允许使用个人代码片段用于产品改进），并开启「Suggestions matching public code -> Block」，避免生成与开源受限许可证高度雷同的片段。
+- **保护 GitHub 账号双因素认证**：GitHub 账号关联个人全部代码资产，务必开启 Passkey 或验证器 App 两步验证（2FA）。
+
+---
+
+### 相关延伸阅读
+
+**客户端配置教程：**
+- [Windows 系统代理与 TUN 模式配置教程](/guides/windows-system-proxy-tun-guide/)
+- [macOS Clash Verge Rev 安装教程](/guides/macos-clash-verge-rev-guide/)
+- [Linux 命令行代理使用教程](/guides/linux-cli-proxy-guide/)
+
+**系统故障排查：**
+- [Windows 代理连接失败排查教程](/guides/windows-proxy-troubleshooting-guide/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [Cursor AI 编辑器使用与网络配置教程](/guides/ai-cursor-guide/)
+- [Windsurf AI 编辑器使用与网络配置教程](/guides/ai-windsurf-guide/)
+
+**网络基础知识：**
+- [进阶配置：TUN 虚拟网卡与覆写规则](/tutorials/advanced/)
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+
+**相关机场品牌档案：**
+- [神行加速机场资料档案（15元起步 · IEPL · VLESS）](/brands/shenxing/)

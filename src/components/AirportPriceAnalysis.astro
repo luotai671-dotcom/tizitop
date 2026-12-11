@@ -1,0 +1,86 @@
+---
+import Icon from './Icon.astro';
+import type { AirportService } from '../lib/services';
+import type { BrandProfileExtra } from '../data/profiles/types';
+
+interface Props {
+  service: AirportService;
+  extra: BrandProfileExtra;
+}
+
+const { service, extra } = Astro.props;
+const hasCoupon = service.couponCode !== '未提供';
+---
+
+<div class="space-y-8">
+  <section id="sec-02" class="scroll-mt-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+    <h2 class="mb-4 flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3 text-xl font-bold text-[var(--text-primary)]">
+      <span class="font-mono text-sm text-[var(--color-accent-500)]">02</span>
+      <span>套餐价格与长期成本分析</span>
+    </h2>
+
+    <div class="space-y-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+      {extra.priceAnalysisParagraphs.map((p) => <p>{p}</p>)}
+    </div>
+
+    <div class="mt-4 rounded-lg border-l-3 border-[var(--color-accent-500)] bg-[var(--bg-surface-muted)] p-4 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+      <strong class="block text-[var(--text-primary)]">月付 / 季付 / 年付核算示例（仅以已知起步价做模型演示）：</strong>
+      <p class="mt-1">{extra.billingMathExample}</p>
+    </div>
+
+    <div class="mt-4 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#0B1F3A]">
+      <img
+        src="/images/diagrams/package-cost-formula.svg"
+        alt={`${service.name} 机场套餐真实有效成本与流量倍率计算示意图`}
+        width="800"
+        height="280"
+        loading="lazy"
+        class="h-auto w-full"
+      />
+    </div>
+
+    <div class="mt-5 overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
+      <table class="w-full text-left text-xs sm:text-sm">
+        <thead class="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-muted)]">
+          <tr>
+            <th class="px-4 py-3">价格核验维度</th>
+            <th class="px-4 py-3">{service.name} 当前状态</th>
+            <th class="px-4 py-3">核验与决策说明</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
+          <tr>
+            <td class="px-4 py-3 font-semibold text-[var(--text-primary)]">入门起步价</td>
+            <td class="px-4 py-3 font-bold text-[var(--color-accent-500)]">{service.startingPrice}</td>
+            <td class="px-4 py-3">仅代表基础入门档位，不等同于全部套餐定价</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-semibold text-[var(--text-primary)]">优惠码规则</td>
+            <td class="px-4 py-3 font-mono">{service.couponCode}</td>
+            <td class="px-4 py-3">{hasCoupon ? '结算页核对是否为首单折扣或循环折扣' : '无优惠码，以官网实时标价为准'}</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-semibold text-[var(--text-primary)]">季付 / 年付 / 进阶档</td>
+            <td class="px-4 py-3">待核验（资料未提供）</td>
+            <td class="px-4 py-3">不自行补充未公开价格，建议先月付验证再评估</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-05" class="scroll-mt-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+    <h2 class="mb-4 flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3 text-xl font-bold text-[var(--text-primary)]">
+      <span class="font-mono text-sm text-[var(--color-accent-500)]">05</span>
+      <span>流量与倍率分析</span>
+    </h2>
+
+    <div class="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+      <div class="mb-1.5 flex items-center gap-1.5 font-bold text-[var(--text-primary)]">
+        <Icon name="info" size={16} class="text-amber-500" />
+        <span>流量配额与倍率规则：待核验（资料未提供）</span>
+      </div>
+      <p>{extra.trafficMultiplierNote}</p>
+    </div>
+  </section>
+</div>

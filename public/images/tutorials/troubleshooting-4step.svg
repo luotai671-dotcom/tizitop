@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-label="代理连接异常四步系统化排查流程图">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect width="880" height="340" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" font-size="19" font-weight="800" fill="#0f172a">代理连接异常四步系统化排查流程图</text>
+  <text x="32" y="62" font-size="13" fill="#64748b">按「本地环境 -> 代理端口 -> 节点握手 -> DNS/规则」顺序逐层定位，避免盲目重装</text>
+  
+  <line x1="217" y1="192" x2="243" y2="192" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+
+  <line x1="430" y1="192" x2="456" y2="192" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+
+  <line x1="643" y1="192" x2="669" y2="192" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+  
+  <g>
+    <rect x="32" y="100" width="185" height="185" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+    <text x="124.5" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">第一步：本地与时间</text>
+    <text x="124.5" y="158" text-anchor="middle" font-size="12.5" fill="#475569">退出代理测国内直连</text>
+    <text x="124.5" y="178" text-anchor="middle" font-size="12.5" fill="#475569">校准系统时间误差<60s</text>
+    <text x="124.5" y="198" text-anchor="middle" font-size="12.5" fill="#475569">关闭多余 VPN/加速器</text>
+  </g>
+
+  <g>
+    <rect x="245" y="100" width="185" height="185" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="337.5" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">第二步：端口与残留</text>
+    <text x="337.5" y="158" text-anchor="middle" font-size="12.5" fill="#475569">核查系统代理是否开启</text>
+    <text x="337.5" y="178" text-anchor="middle" font-size="12.5" fill="#475569">关闭软件后若断网则</text>
+    <text x="337.5" y="198" text-anchor="middle" font-size="12.5" fill="#475569">手动清除系统残留代理</text>
+    <text x="337.5" y="218" text-anchor="middle" font-size="12.5" fill="#475569">检查本地端口是否冲突</text>
+  </g>
+
+  <g>
+    <rect x="458" y="100" width="185" height="185" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+    <text x="550.5" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">第三步：订阅与节点</text>
+    <text x="550.5" y="158" text-anchor="middle" font-size="12.5" fill="#475569">确认套餐流量未耗尽</text>
+    <text x="550.5" y="178" text-anchor="middle" font-size="12.5" fill="#475569">更新订阅拉取最新节点</text>
+    <text x="550.5" y="198" text-anchor="middle" font-size="12.5" fill="#475569">切换 Wi-Fi/手机热点</text>
+    <text x="550.5" y="218" text-anchor="middle" font-size="12.5" fill="#475569">排除本地防火墙拦截</text>
+  </g>
+
+  <g>
+    <rect x="671" y="100" width="177" height="185" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="2"/>
+    <text x="759.5" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">第四步：规则与 DNS</text>
+    <text x="759.5" y="158" text-anchor="middle" font-size="12.5" fill="#475569">无痕窗口排除缓存</text>
+    <text x="759.5" y="178" text-anchor="middle" font-size="12.5" fill="#475569">临时切全局模式对照</text>
+    <text x="759.5" y="198" text-anchor="middle" font-size="12.5" fill="#475569">终端软件需开 TUN 模式</text>
+    <text x="759.5" y="218" text-anchor="middle" font-size="12.5" fill="#475569">核对 DNS 防泄漏设置</text>
+  </g>
+</svg>

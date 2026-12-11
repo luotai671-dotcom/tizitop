@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-label="系统代理模式与 TUN 虚拟网卡模式工作原理对比">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect width="880" height="340" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" font-size="19" font-weight="800" fill="#0f172a">系统代理模式与 TUN 虚拟网卡模式工作原理对比</text>
+  <text x="32" y="62" font-size="13" fill="#64748b">浏览器推荐轻量系统代理，终端 CLI、AI IDE 与游戏客户端需开启 TUN 接管</text>
+  
+  
+  <g>
+    <rect x="32" y="95" width="390" height="205" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+    <text x="227" y="127" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">模式 A：系统代理 (System Proxy)</text>
+    <text x="227" y="153" text-anchor="middle" font-size="12.5" fill="#475569">原理：修改系统 HTTP/SOCKS5 代理端口 (如 127.0.0.1:7890)</text>
+    <text x="227" y="173" text-anchor="middle" font-size="12.5" fill="#475569">优点：内存与 CPU 占用极低，不影响局域网设备互访</text>
+    <text x="227" y="193" text-anchor="middle" font-size="12.5" fill="#475569">局限：部分终端工具、WSL2、游戏、IDE 进程不读取系统代理</text>
+    <text x="227" y="213" text-anchor="middle" font-size="12.5" fill="#475569">适用：日常 Chrome/Edge/Safari 网页浏览与办公软件</text>
+  </g>
+
+  <g>
+    <rect x="458" y="95" width="390" height="205" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="2"/>
+    <text x="653" y="127" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">模式 B：TUN 虚拟网卡 (增强模式)</text>
+    <text x="653" y="153" text-anchor="middle" font-size="12.5" fill="#475569">原理：在系统内核层创建虚拟网卡拦截三层 IP 数据包</text>
+    <text x="653" y="173" text-anchor="middle" font-size="12.5" fill="#475569">优点：接管终端 CLI、Docker、Cursor/Windsurf 等全流量</text>
+    <text x="653" y="193" text-anchor="middle" font-size="12.5" fill="#475569">注意：需管理员权限或 Service Mode，注意排除私有网段</text>
+    <text x="653" y="213" text-anchor="middle" font-size="12.5" fill="#475569">适用：研发工作流、命令行拉取依赖及不支持代理的应用</text>
+  </g>
+</svg>

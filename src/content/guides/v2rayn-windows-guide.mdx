@@ -1,0 +1,141 @@
+---
+title: "v2rayN 下载安装与订阅配置教程（Windows 多内核指南）"
+description: "全面讲解 Windows 老牌开源多内核客户端 v2rayN 的版本选择、SelfContained 运行库区分、Xray 与 sing-box 内核调度及路由分流配置。"
+primaryKeyword: "v2rayN教程"
+secondaryKeywords: ["v2rayN下载", "v2rayN订阅配置", "Windows VLESS客户端"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["Windows", "v2rayN", "VLESS", "Xray"]
+difficulty: "入门"
+estimatedMinutes: 10
+coverImage: "/images/tutorials/source-verify-flow.svg"
+coverAlt: "v2rayN 官方发布版本核验流程图"
+faqs:
+  - question: "v2rayN 下载页面有很多 zip 包，应该选哪一个？"
+    answer: "Windows 新装机用户推荐直接下载带有 SelfContained 字样的完整包（例如 v2rayN-windows-64-SelfContained.zip），它内置了 .NET 运行时与核心组件，解压即可启动；不带 SelfContained 的版本需要本机单独安装 .NET Desktop Runtime。"
+  - question: "v2rayN 可以用 Clash 格式的订阅链接吗？"
+    answer: "建议优先在机场面板复制通用订阅（V2Ray / Base64 格式）或 sing-box 格式。虽然新版 v2rayN 支持借助内置内核解析多种格式，但使用通用订阅依然是最稳妥、兼容报错率最低的方式。"
+  - question: "为什么 v2rayN 测速显示 -1，但手机上同一节点正常？"
+    answer: "Windows 端出现全节点 -1 超时，最常见的原因是电脑本地时间与标准互联网时间偏差过大（超过 90 秒会导致 TLS/VLESS 校验直接失败），其次是系统安全软件拦截了核心进程 xray.exe 的出站联网。"
+---
+
+## 软件介绍
+
+v2rayN 是 Windows 平台上历史悠久且持续保持高频更新的开源多内核网络代理工具。与专注 Clash YAML 生态的客户端不同，v2rayN 本质上是一个高度灵活的**多核心图形调度器**——它允许用户在同一套轻量化的界面中，按协议需求自由调度 `Xray-core`、`sing-box` 甚至 `Mihomo` 内核来承载底层连接。
+
+对于使用 **VLESS + Reality / XTLS-Vision** 等现代传输协议、或者习惯以单节点列表方式进行真连接延迟测试与精细路由控制的 Windows 用户而言，v2rayN 具有极佳的协议兼容度与极低的背景资源开销。它以绿色免安装压缩包形态为主，非常适合放在 U 盘或工作目录中随时启用。
+
+## 官方项目及下载来源核验
+
+由于 v2rayN 在中文互联网搜索量极高，搜索引擎结果首页长期充斥着大量高仿站和捆绑恶意远控木马的假安装包，因此下载来源核验是不可省略的核心步骤。
+
+<img src="/images/tutorials/source-verify-flow.svg" alt="v2rayN 官方 GitHub Releases 版本挑选与校验流程示意图" loading="lazy" />
+
+- **官方唯一开源仓库**：GitHub 上的 `2dust/v2rayN`。
+- **商店与授权说明**：v2rayN **完全免费开源（GPL-3.0）且未上架 Microsoft Store**。任何以收费会员、内部定制加速包为卖点的站点均非官方出品。
+- **发行包挑选建议**：在 Releases 资产列表中，桌面端常规用户请优先选择 `v2rayN-windows-64-SelfContained.zip`（包含独立运行环境，免去额外配置 .NET 8 的麻烦）。若仅下载 `v2rayN-windows-64.zip`，则需自行从微软官网安装 `.NET 8.0 Desktop Runtime`。
+
+## 安装前准备
+
+1. **规划独立解压目录**：由于 v2rayN 属于绿色免安装软件，运行过程中会在同级目录下生成配置数据库、日志及临时核心文件，切勿直接在压缩软件预览窗口内双击运行，也不要解压到桌面或 `C:\Program Files`。建议提前建立 `D:\Network\v2rayN` 目录存放。
+2. **确认系统时间同步**：打开 Windows 设置的「时间和语言 -> 日期和时间」，开启「自动设置时间」并点击立即同步。
+3. **处理安全软件误报**：部分国产安全卫士会将网络核心组件 `xray.exe` 或 `sing-box.exe` 标记为可疑进程，建议在核实文件 SHA256 与官方发布一致后，将存放目录加入系统排除项，以免核心文件被后台静默删除导致无法联网。
+
+## 详细安装步骤
+
+1. 将下载好的 `v2rayN-windows-64-SelfContained.zip` 完整解压至 `D:\Network\v2rayN`。
+2. 打开文件夹，确认目录内包含 `v2rayN.exe` 以及 `bin` 文件夹（内部存放着 `xray`、`sing-box`、`mihomo` 等核心引擎）。
+3. 右键点击 `v2rayN.exe`，选择「创建快捷方式」发送至桌面方便日常启动；若后续需要使用 TUN 虚拟网卡模式，可在属性兼容性中按需设置权限，首次运行直接常规双击启动即可。
+
+## 首次启动配置
+
+双击运行后，程序通常会自动最小化至 Windows 桌面右下角的系统托盘区域（浅蓝色 `V` 字图标）。左键双击托盘图标打开主界面：
+
+1. 在主界面左下角确认语言已切换为简体中文（可在「设置 -> 语言」中切换并重启程序）。
+2. 检查底部状态栏的三项核心参数：**本地监听端口**（默认 SOCKS 为 `10808`，HTTP 为 `10809`，或统一的混合端口）、**系统代理状态**与**路由模式**。
+3. 进入「设置 -> 参数设置 -> Core 基础设置」，可以确认不同协议（如 VLESS、VMess、Trojan、Hysteria2）默认分配的核心引擎。通常保持默认映射即可：VLESS 走 Xray-core，Hysteria2 / TUIC 自动调用 sing-box。
+
+## 订阅导入
+
+v2rayN 支持通过订阅分组管理多家服务商节点，同时也支持单条节点 URI 剪贴板快速导入。
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="v2rayN 通用订阅链接添加与更新操作流程图" loading="lazy" />
+
+1. 登录机场服务商面板，复制 **通用订阅链接（V2Ray / Xray / Base64 格式）**。注意不要误复制成 Clash YAML 专属链接，除非已确认使用支持多格式的解析内核。
+2. 回到 v2rayN 主界面，点击顶部菜单栏「订阅分组 -> 订阅分组设置」。
+3. 在弹出的窗口中点击「添加」，在「备注」栏填写容易识别的名称（如机场品牌名），在「可选地址（Url）」栏粘贴刚才复制的订阅链接，确认「启用更新」处于勾选状态后点击「确定」。
+4. 关闭订阅设置窗口，回到主界面点击「订阅分组 -> 更新全部订阅（不通过代理）」。如果当前本地网络无法直连拉取订阅，可先尝试连接一个可用备用节点后再点击「更新全部订阅（通过代理）」。
+
+## 节点选择
+
+节点列表拉取完成后，界面中间会列出所有服务器节点及其协议类型、地址和端口信息：
+
+1. 全选节点（快捷键 `Ctrl + A`），右键点击「测试服务器真连接延迟（Ctrl + R）」。与单纯的 TCP Ping 不同，**真连接延迟测试**会实际建立一次加密通道并发起轻量 HTTP 请求（通常测试访问测试页），更能反映节点当前是否真正可用。
+2. 测速结束后，筛选掉结果为 `-1`（超时）或超慢的节点，单击选中一个延迟较低的常用地区节点，按下键盘 **`Enter` 键**（或右键「设为活动服务器」）。被激活的节点左侧会出现明显的高亮标识。
+
+## 系统代理设置
+
+选好活动节点后，流量还不会自动经过代理，需要在底部状态栏设置系统代理：
+
+- 在主界面最底部的状态栏中找到「系统代理」下拉框，将其从「清除系统代理」切换为 **「自动配置系统代理」**。此时托盘图标颜色会由蓝色变为红色（具体配色随主题版本略有差异），表示系统代理已正式生效。
+- 紧邻其右侧的「路由」下拉框建议选择 **「绕过大陆（Bypass mainland）」** 或 **「全局（Global）」** 中的「绕过大陆」规则，以保证访问国内网银、视频和政务网站时直接走本地宽带，不浪费代理节点流量。
+
+## TUN 模式说明
+
+当遇到 Windows Terminal、Git、Python pip、Cursor、Windsurf 或游戏启动器不遵循系统 HTTP 代理设置时，可以使用 v2rayN 内置的 **Enable Tun（TUN 虚拟网卡）** 功能。
+
+<img src="/images/tutorials/system-proxy-vs-tun.svg" alt="v2rayN 自动配置系统代理与 Enable Tun 虚拟网卡模式对比示意图" loading="lazy" />
+
+1. 开启 Tun 模式需要管理员权限。建议先彻底退出 v2rayN，然后右键点击 `v2rayN.exe` 选择「以管理员身份运行」。
+2. 在主界面底部直接勾选 **「Enable Tun」** 开关（或通过主菜单启用），底层会自动拉起具备虚拟网卡转发能力的 sing-box 核心来接管系统三层网络流量。
+3. 开启 Tun 后，底部「系统代理」可以保持清除状态以免重复转发，也可以保持自动配置；若发现开启 Tun 后局域网共享打印机无法访问，可在「设置 -> Tun 模式设置」中检查是否已勾选绕过私有地址段。
+
+## DNS 配置说明
+
+v2rayN 的 DNS 解析配置集中在「设置 -> 路由设置」及「核心基础设置 -> DNS 设置」中。
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="v2rayN 路由规则与远端加密 DNS 防泄漏解析示意图" loading="lazy" />
+
+- 默认情况下，开启「绕过大陆」路由后，国内域名会交由直连 DNS（如 223.5.5.5）解析，境外域名则通过代理隧道交由远端 DNS（如 `1.1.1.1` / `8.8.8.8` DoH）解析，从而有效防止本地 DNS 污染。
+- 如果在排查中发现特定域名解析缓慢或返回错误 IP，可在 DNS 设置界面核查是否开启了「使用远程 DNS」，避免在非规则直连场景下将境外域名留在本地解析。
+
+## 常见问题
+
+部分用户在使用 v2rayN 时会发现：明明底部提示一切正常，但开启之后打开 Chrome 却提示 `ERR_PROXY_CONNECTION_FAILED`。这种情况往往是由于浏览器内部安装了第三方代理管理扩展（如 SwitchyOmega），其监听端口被写死为 `7890`，而 v2rayN 的默认 HTTP 监听端口是 `10809`。解决方式很简单：停用浏览器扩展插件，交由 v2rayN 统一管理「自动配置系统代理」；或者在扩展中新建情景模式指向 `127.0.0.1:10809`。
+
+此外，如果在更新订阅时频繁出现 `The operation has timed out`，需排查机场是否开启了订阅链接防抓取策略，或在「参数设置 -> 核心基础设置」中切换检查本地 User-Agent 兼容状态。
+
+## 完整排错流程
+
+当 v2rayN 出现连接异常时，按以下四步顺序排查最为高效：
+
+<img src="/images/tutorials/troubleshooting-4step.svg" alt="v2rayN Windows 代理连接故障四步排查流程图" loading="lazy" />
+
+1. **查看信息输出窗口**：展开主界面底部的日志/信息框，观察是否有红字报错（如端口被占用、核心文件被杀毒软件拦截缺失 `xray.exe` 或 `sing-box.exe`）。
+2. **核对系统时间与活动节点**：确认本地电脑时间无偏差，并确认列表中有节点被按下 `Enter` 激活为活动服务器。
+3. **清除残留系统代理做对照**：先切换「清除系统代理」测试本地宽带访问国内是否正常；若直连异常，检查 Windows 代理设置是否残留旧端口。
+4. **验证分流与应用权限**：若浏览器可上外网而终端/IDE 不通，以管理员身份重启 v2rayN 并勾选 `Enable Tun`；若某个特定网站在「绕过大陆」下打不开，可临时将路由切换为「全局」测试是否为规则遗漏。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [Clash Verge Rev 完整安装与配置教程](/guides/clash-verge-rev-windows-guide/)
+- [Mihomo Party 使用教程](/guides/mihomo-party-windows-guide/)
+- [Windows 系统代理与 TUN 模式配置教程](/guides/windows-system-proxy-tun-guide/)
+
+**Windows 系统故障排查：**
+- [Windows 代理连接失败排查教程](/guides/windows-proxy-troubleshooting-guide/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [Claude 使用与网络配置教程](/tutorials/ai-tools/claude/)
+- [GitHub Copilot IDE 联网配置指南](/tutorials/ai-tools/github-copilot/)
+
+**网络基础知识：**
+- [VLESS 协议与边缘节点线路核验文章](/articles/bianyuanjiedian-vless-line-verify/)
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+
+**相关机场品牌档案：**
+- [大佬云机场资料档案（8元起步 · IEPL · VLESS）](/brands/dalaoyun/)

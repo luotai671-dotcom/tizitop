@@ -1,0 +1,268 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import FAQ from '../../components/FAQ.astro';
+import Icon from '../../components/Icon.astro';
+import { getAllUnifiedPosts, getAdjacentAndRelated } from '../../lib/content';
+import { estimateReadingMinutes, SITE_CONFIG, buildCanonicalUrl } from '../../lib/site';
+import { getAllServices, getServiceById, type AirportService } from '../../lib/services';
+
+export async function getStaticPaths() {
+  const mdxReviews = await getCollection('reviews', ({ data }) => !data.draft);
+  const services = getAllServices();
+
+  const mdxPaths = mdxReviews.map((entry) => ({
+    params: { slug: entry.id },
+    props: { kind: 'mdx' as const, entry },
+  }));
+
+  const mdxIds = new Set(mdxReviews.map((e) => e.id));
+  const servicePaths = services
+    .filter((s) => !mdxIds.has(s.id))
+    .map((service) => ({
+      params: { slug: service.id },
+      props: { kind: 'service' as const, service },
+    }));
+
+  return [...mdxPaths, ...servicePaths];
+}
+
+const props = Astro.props as
+  | { kind: 'mdx'; entry: Awaited<ReturnType<typeof getCollection<'reviews'>>>[number] }
+  | { kind: 'service'; service: AirportService };
+
+let mdxRendered: Awaited<ReturnType<typeof render>> | null = null;
+let mdxMeta: ReturnType<typeof getAdjacentAndRelated> | null = null;
+let readingMinutes = 3;
+
+if (props.kind === 'mdx') {
+  mdxRendered = await render(props.entry);
+  const currentHref = `/reviews/${props.entry.id}/`;
+  const allPosts = await getAllUnifiedPosts();
+  mdxMeta = getAdjacentAndRelated(allPosts, currentHref, props.entry.data.category, props.entry.data.tags);
+  readingMinutes = estimateReadingMinutes(props.entry.body ?? props.entry.data.description);
+}
+
+const linkedService = props.kind === 'mdx' ? getServiceById(props.entry.id) : props.service;
+
+const serviceJsonLd =
+  props.kind === 'service'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: `${props.service.name} 深度测评与参数核验档案`,
+        description: props.service.description,
+        datePublished: props.service.lastVerified,
+        dateModified: props.service.lastVerified,
+        author: {
+          '@type': 'Organization',
+          name: `${SITE_CONFIG.brandName}编辑部`,
+          url: SITE_CONFIG.siteUrl,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: `${SITE_CONFIG.brandName} (${SITE_CONFIG.englishName})`,
+          url: SITE_CONFIG.siteUrl,
+        },
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': buildCanonicalUrl(props.service.reviewUrl),
+        },
+        inLanguage: 'zh-CN',
+      }
+    : null;
+---
+
+{
+  props.kind === 'mdx' && mdxRendered && mdxMeta ? (
+    <ArticleLayout
+      title={props.entry.data.title}
+      description={props.entry.data.description}
+      category={props.entry.data.category}
+      pubDate={props.entry.data.pubDate}
+      updatedDate={props.entry.data.updatedDate}
+      author={props.entry.data.author}
+      tags={props.entry.data.tags}
+      primaryKeyword={props.entry.data.primaryKeyword}
+      coverImage={props.entry.data.coverImage}
+      coverAlt={props.entry.data.coverAlt}
+      canonicalPath={props.entry.data.canonicalPath}
+      readingMinutes={readingMinutes}
+      headings={mdxRendered.headings}
+      faqs={props.entry.data.faqs}
+      prevPost={mdxMeta.prevPost}
+      nextPost={mdxMeta.nextPost}
+      relatedPosts={mdxMeta.relatedPosts}
+      breadcrumbs={[
+        { name: '首页', href: '/' },
+        { name: '品牌评测', href: '/reviews/' },
+        { name: props.entry.data.brandName, href: `/reviews/${props.entry.id}/` },
+      ]}
+    >
+      <div class="mb-8 grid gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:grid-cols-4">
+        <div>
+          <div class="text-xs text-[var(--text-muted)]">固定展示位</div>
+          <div class="mt-1 text-lg font-extrabold text-[var(--color-accent-500)]">
+            {linkedService ? `#${linkedService.rank}` : '方法论样板'}
+          </div>
+        </div>
+        <div>
+          <div class="text-xs text-[var(--text-muted)]">参考起步价</div>
+          <div class="mt-1 text-base font-bold text-[var(--text-primary)]">{props.entry.data.priceRange}</div>
+        </div>
+        <div>
+          <div class="text-xs text-[var(--text-muted)]">线路类型</div>
+          <div class="mt-1 text-sm font-medium text-[var(--text-secondary)]">
+            {props.entry.data.lineTypes.join(' · ')}
+          </div>
+        </div>
+        <div class="flex items-center sm:justify-end">
+          {linkedService ? (
+            <a
+              href={linkedService.officialUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-accent-500)] px-4 py-2 text-xs font-bold text-white hover:bg-[var(--color-accent-600)]"
+            >
+              <span>访问官网</span>
+              <Icon name="external-link" size={13} />
+            </a>
+          ) : (
+            <span class="text-xs text-[var(--text-muted)]">非商业样板</span>
+          )}
+        </div>
+      </div>
+
+      <mdxRendered.Content />
+    </ArticleLayout>
+  ) : (
+    props.kind === 'service' && (
+      <BaseLayout
+        title={`${props.service.name}深度测评：线路${props.service.lineType} / 起步价${props.service.startingPrice} - 梯子TOP`}
+        description={`${props.service.name}（固定展示第${props.service.rank}位）深度测评档案：核对线路架构（${props.service.lineType}）、协议（${props.service.protocol}）、起步价（${props.service.startingPrice}）及合作披露说明。`}
+        canonicalPath={props.service.reviewUrl}
+        ogType="article"
+        jsonLd={serviceJsonLd ?? undefined}
+      >
+        <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+          <Breadcrumb
+            items={[
+              { name: '首页', href: '/' },
+              { name: '品牌评测', href: '/reviews/' },
+              { name: `${props.service.name}深度测评`, href: props.service.reviewUrl },
+            ]}
+          />
+
+          <article class="space-y-8 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-10">
+            <header class="border-b border-[var(--border-subtle)] pb-6">
+              <div class="mb-3 flex flex-wrap items-center gap-2 text-xs">
+                <span class="rounded-full bg-[var(--color-accent-soft)] px-3 py-1 font-mono font-bold text-[var(--color-accent-500)]">
+                  固定展示第 {props.service.rank} 位
+                </span>
+                {props.service.isFeatured && (
+                  <span class="rounded-full bg-[#1D6FF2] px-3 py-1 font-semibold text-white">
+                    唯一主推合作展示品牌
+                  </span>
+                )}
+                <span class="rounded bg-[var(--bg-surface-muted)] px-2.5 py-1 text-[var(--text-muted)]">
+                  最近核对：{props.service.lastVerified}
+                </span>
+              </div>
+
+              <h1 class="text-2xl font-extrabold text-[var(--text-primary)] sm:text-3xl">
+                {props.service.name} 深度测评与参数核验档案
+              </h1>
+              <p class="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+                {props.service.description}
+              </p>
+
+              <div class="mt-5 flex flex-wrap gap-3">
+                <a
+                  href={props.service.officialUrl}
+                  target="_blank"
+                  rel="nofollow sponsored noopener noreferrer"
+                  class="inline-flex items-center gap-2 rounded-lg bg-[var(--color-accent-500)] px-5 py-2.5 text-sm font-bold text-white hover:bg-[var(--color-accent-600)]"
+                >
+                  <span>访问{props.service.name}官网</span>
+                  <Icon name="external-link" size={15} />
+                </a>
+                <a
+                  href={props.service.profileUrl}
+                  class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--color-accent-500)]"
+                >
+                  <span>查看品牌档案</span>
+                </a>
+              </div>
+            </header>
+
+            <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+                <div class="text-xs text-[var(--text-muted)]">起步价</div>
+                <div class="mt-1 text-lg font-extrabold text-[var(--color-accent-500)]">
+                  {props.service.startingPrice}
+                </div>
+              </div>
+              <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+                <div class="text-xs text-[var(--text-muted)]">线路类型</div>
+                <div class="mt-1 text-base font-bold text-[var(--text-primary)]">{props.service.lineType}</div>
+              </div>
+              <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+                <div class="text-xs text-[var(--text-muted)]">支持协议</div>
+                <div class="mt-1 font-mono text-base font-bold text-[var(--text-primary)]">
+                  {props.service.protocol}
+                </div>
+              </div>
+              <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+                <div class="text-xs text-[var(--text-muted)]">优惠码</div>
+                <div class="mt-1 font-mono text-base font-bold text-[var(--text-primary)]">
+                  {props.service.couponCode}
+                </div>
+              </div>
+            </section>
+
+            <section class="prose-tizi">
+              <h2>一、基础参数与核验状态说明</h2>
+              <p>
+                本测评页直接读取自梯子TOP统一数据中心（<code>services.json</code>），当前记录显示{' '}
+                <strong>{props.service.name}</strong> 采用 <strong>{props.service.lineType}</strong>{' '}
+                线路架构与 <strong>{props.service.protocol}</strong> 协议，月付参考起步价为{' '}
+                <strong>{props.service.startingPrice}</strong>。
+              </p>
+              <p>
+                当前档案状态为：<strong>{props.service.dataStatus}</strong>。对于尚未完成多时段独立测速采样或官方未公开的节点数量、单节点带宽上限等指标，梯子TOP坚持如实标注为待核验或资料未提供，不编造任何虚构跑分成绩。
+              </p>
+
+              <h2>二、适用客户端与选购建议</h2>
+              <ul>
+                <li>
+                  建议配合支持 <strong>{props.service.protocol}</strong> 的开源客户端使用（如 Clash Verge Rev、v2rayN 或 iOS 端 Shadowrocket）。
+                </li>
+                <li>首次试用建议优先选择月付档位，核对本地宽带运营商在晚高峰时段的实际连通稳定性。</li>
+                <li>
+                  商业合作披露：本页面包含的合作跳转链接均标注{' '}
+                  <code>rel="nofollow sponsored noopener noreferrer"</code>，固定展示顺序不代表第三方客观跑分结论。
+                </li>
+              </ul>
+            </section>
+
+            <FAQ
+              title={`${props.service.name} 测评常见问题`}
+              items={[
+                {
+                  question: `${props.service.name} 有哪些已知优惠码？`,
+                  answer: `当前数据中心登记的优惠码为：${props.service.couponCode}。使用前请以官网结算页实际生效提示为准。`,
+                },
+                {
+                  question: `${props.service.name} 适合哪些客户端？`,
+                  answer: `登记协议为 ${props.service.protocol}，主流桌面端 Clash Verge Rev、v2rayN 以及移动端 Shadowrocket 均可参考配置，具体订阅格式以官网后台提供为准。`,
+                },
+              ]}
+            />
+          </article>
+        </div>
+      </BaseLayout>
+    )
+  )
+}

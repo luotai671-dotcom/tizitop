@@ -1,0 +1,116 @@
+---
+title: "Midjourney 使用与网络配置教程（网页版创作、Discord 与 CDN 加载）"
+description: "详述 Midjourney 核心功能、midjourney.com 网页版官方入口、账号登录、全平台使用方法、参数实操、图片 CDN 排错及作品隐私说明。"
+primaryKeyword: "Midjourney教程"
+secondaryKeywords: ["Midjourney网页版", "Midjourney网络配置", "Discord Midjourney"]
+pubDate: 2026-12-10
+category: "选购指南"
+tags: ["AI工具", "Midjourney", "AI绘画", "视觉创作"]
+difficulty: "入门"
+estimatedMinutes: 10
+coverImage: "/images/tutorials/ai-network-routing.svg"
+coverAlt: "Midjourney 网页版与 CDN 图片资源统一代理分流示意图"
+faqs:
+  - question: "现在使用 Midjourney 还必须先注册 Discord 并加机器人频道吗？"
+    answer: "不需要了。Midjourney 已面向广大用户全面开放官方独立网页版（midjourney.com），支持直接使用 Google 账号登录，并在网页上以直观的滑块、拖拽参考图界面完成创作，不再强制依赖 Discord。"
+  - question: "为什么 Midjourney 网页能打开，但生成出来的图片一直模糊或加载失败？"
+    answer: "这通常是因为页面主域名走了代理，但托管高清图像的海外 CDN 静态域名（如 cdn.midjourney.com 或相关存储域名）被规则遗漏或走直连超时所致。核对规则模式并选择带宽充裕、稳定的海外节点即可解决。"
+  - question: "Midjourney 有免费无限体验吗？生成作品默认是否公开？"
+    answer: "Midjourney 目前主要面向付费订阅用户开放图像生成额度（具体试用活动以官网实时公告为准）。标准基础套餐生成的作品默认会在社区画廊公开展示；如需私有隐身生成（Stealth Mode），需核对官方对应高阶套餐说明。"
+---
+
+## 工具介绍
+
+Midjourney 是全球视觉设计与数字艺术领域最具影响力的 AI 图像生成平台之一。凭借卓越的光影质感、构图审美与对风格一致性（Style Reference）的精准控制，它在广告创意、游戏概念原画、电商视觉设计以及自媒体配图场景中备受青睐。
+
+在早期的使用模式中，用户不得不在 Discord 聊天室里用 `/imagine` 命令盲打参数；而如今官方已经将完整、直观的图形化工作台全面搬上了独立网页端 `midjourney.com`，使得图片参考、局部重绘（Inpainting）与参数微调变得更加高效。
+
+## 核心功能
+
+- **网页版可视化创作工作台**：无需记忆复杂命令后缀，直接通过界面滑块调节画幅比例（`--ar`）、风格化强度（`--s`）与混乱度，实时预览四格出图结果。
+- **风格参考（`--sref`）与角色一致性（`--cref`）**：上传或引用指定图片作为风格锚点或人物特征锚点，在连续制作系列插画或绘本时保持统一视觉风格。
+- **局部重绘与智能扩图（Vary Region / Zoom Out）**：对生成成图的局部瑕疵进行圈选涂抹重绘，或向四周扩展画面构图。
+
+## 官方入口与平台覆盖
+
+- **官方独立网页入口**：`https://www.midjourney.com/`。
+- **双渠道兼容**：除官方网页端外，习惯老工作流的用户依然可以通过 **Discord** 桌面端、iOS / Android App 或网页端与官方 Midjourney Bot 交互（支持在个人私有服务器内操作）。
+
+<img src="/images/tutorials/ai-network-routing.svg" alt="Midjourney 官方网页版与 Discord 渠道代理分流架构图" loading="lazy" />
+
+## 注册及登录流程
+
+1. 访问 `https://www.midjourney.com/`，点击页面登录按钮。
+2. 网页端直接支持通过 **Google 账号** 或已有 **Discord 账号** 授权登录（历史在 Discord 创作的图库会自动同步关联）。
+3. 进入账户订阅页面（Manage Subscription）了解官方 Basic、Standard、Pro 等不同档位在快速 GPU 小时数（Fast Hours）、放松模式（Relax Mode）及隐身模式上的配额差异，并按官方支持的国际支付方式开通订阅。
+
+## Windows 使用方法
+
+在 Windows 电脑上，最推荐直接通过 Chrome 或 Edge 浏览器使用 `midjourney.com` 网页版，大屏幕更方便对比高清成图细节并拖拽上传参考图片。由于浏览社区画廊（Explore）与加载无损大图会消耗较稳定的下行带宽，同时上传本地参考图依赖稳定上行，建议在 [Clash Verge Rev](/guides/clash-verge-rev-windows-guide/) 或 [v2rayN](/guides/v2rayn-windows-guide/) 中开启「系统代理」，选择带宽充裕的低丢包节点。如果仍习惯使用 Discord Windows 桌面客户端语音或传图，开启 TUN 模式可确保语音通道与图片上传同样顺畅。
+
+## iOS 使用方法
+
+Midjourney 目前尚未推出独立的官方 iOS 创作 App，在 iPhone 与 iPad 上有两种合规用法：一是通过 Safari 浏览器直接访问 `midjourney.com` 移动适配网页，随时查看已生成的作品与下达轻量级生成任务；二是在非大陆区 Apple App Store 下载官方 **Discord** 客户端，配合 [Shadowrocket 小火箭](/guides/ios-shadowrocket-guide/) 或 [Stash iOS](/guides/ios-stash-guide/) 的规则模式在频道中操作。
+
+## Android 使用方法
+
+Android 用户同样可以通过手机 Chrome 浏览器直接访问官方网页版，或者从 Google Play 下载 **Discord** 官方客户端。在 [v2rayNG](/guides/android-v2rayng-guide/) 或 [NekoBox](/guides/android-nekobox-guide/) 中开启规则分流，注意在加载大量图片时观察流量消耗，优先在 Wi-Fi 环境下批量下载高清原图。
+
+## 浏览器使用技巧
+
+在桌面浏览器使用网页版时，建议开启硬件加速以保证社区瀑布流和编辑器画布的流畅缩放；同时可善用文件夹（Folders）功能按项目分类整理生成记录，避免上千张历史草图混杂在一起难以检索。
+
+<img src="/images/tutorials/rule-routing-flow.svg" alt="Midjourney 主域名与图像 CDN 静态域名在代理规则中的匹配流程" loading="lazy" />
+
+## 常用功能实操建议
+
+用好 Midjourney 网页版的两项核心技巧：第一，善用 **Image Prompts + Style Reference** 组合拖拽——把两张不同参考图拖入输入框后，点击图片缩略图上的小图标，可以分别指定“这张只取构图（Image Prompt）”“那张只取色彩画风（Style Reference）”，控制精度远超纯文字描述；第二，充分利用 **Remix 模式** 与 **Vary (Region)** 局部修改，在保留满意背景的前提下只调整人物服饰或手持道具，节省大量快速生成额度。
+
+## 网络连接诊断与合规边界
+
+Midjourney 对出口所在国家地区的限制相对温和，但对大体积图片上传/下载链路的稳定性及账号防滥用机制要求较高。本站仅提供合规的代理分流排查与网络优化思路，请遵守社区内容安全规范与商业授权协议。
+
+<img src="/images/tutorials/ai-diagnostics-matrix.svg" alt="Midjourney 图片加载失败与 Discord 断开排查矩阵图" loading="lazy" />
+
+针对创作者最常遇到的“网页能进但图片缩略图裂开”或“高清原图下载极慢”问题，可以在代理客户端「连接」窗口进行精准核对：由于 Midjourney 网页本体与高清图床 CDN 分属不同域名前缀，若规则配置不完整导致图床流量走直连就会直接超时；同时建议启用加密 DNS 解析并选定带宽充裕的专线节点。若日常仍保留 Discord 桌面端辅助协同，确保客户端已开启 TUN 模式以覆盖 Discord 的媒体传输通道。
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="Midjourney 网页主站与图床 CDN 域名 DNS 分流解析图" loading="lazy" />
+
+## 网页版文件夹整理与商用授权核对
+
+随着创作数量积累，建议从一开始就在 Midjourney 网页版利用 Folders 与筛选标签（如按画风、项目名称或比例分类）归档满意作品，方便后续随时提取同一张参考图编号复用构图；同时在将生成图像用于商业广告印刷或公开出版物前，务必登录账号账单页核对自身订阅档位及官方商业使用条款（例如部分营收规模以上的企业团队需遵循对应高阶商业授权规定）。此外，日常在网页端批量导出无损原图时，建议避开晚高峰拥堵时段并确保客户端启用了稳定的高带宽专线节点，同时及时在本地硬盘做好工程图库归档，避免因网络波动中断批量下载任务，确保从灵感生成到后期排版修图的全流程衔接顺畅高效，稳妥保存每一次高质量视觉产出。
+
+## 常见报错及处理
+
+1. **网页界面可打开，但所有图片缩略图一直显示加载转圈或裂图**：检查代理客户端「连接」日志，确认 `cdn.midjourney.com` 及相关图片存储域名均已顺利走代理节点而非走直连超时，必要时更换一个带宽表现更稳的节点。
+2. **上传参考图片卡在进度条不动**：说明当前线路上行丢包率较高，先将参考图片适当压缩体积（例如控制分辨率在 2048px 以内）再上传，并避开晚高峰拥堵节点。
+3. **Discord 客户端一直显示 `RTC Connecting` 或消息发送延迟**：若使用桌面端 Discord，确保代理客户端开启了 **TUN 模式** 且节点支持 UDP 转发，单靠系统 HTTP 代理无法覆盖 Discord 部分底层通信。
+
+## 隐私与账号安全
+
+- **明确作品可见性规则**：标准低阶套餐生成的图像默认在 Midjourney 社区网页公开，任何订阅用户都可看到提示词与图片；如果涉及未上市商业项目设计或客户隐私需求，务必核对官方 **Pro / Mega 套餐中的 Stealth Mode（隐身模式）** 权限后再行创作。
+- **保护关联账号**：无论使用 Google 还是 Discord 授权登录，都应开启两步验证（2FA），不要在不可信网页输入账号授权。
+
+---
+
+### 相关延伸阅读
+
+**客户端配置教程：**
+- [Clash Verge Rev 完整安装与配置教程（Windows）](/guides/clash-verge-rev-windows-guide/)
+- [Shadowrocket 小火箭完整使用教程（iOS）](/guides/ios-shadowrocket-guide/)
+- [v2rayNG 完整配置教程（Android）](/guides/android-v2rayng-guide/)
+
+**系统故障排查：**
+- [Windows 代理连接失败排查教程](/guides/windows-proxy-troubleshooting-guide/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [Runway 视频生成使用与网络配置教程](/guides/ai-runway-guide/)
+- [ChatGPT 使用与网络配置教程](/guides/ai-chatgpt-guide/)
+
+**网络基础知识：**
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+- [Clash 系列与 Mihomo 内核专题教程](/tutorials/clash/)
+
+**相关机场品牌档案：**
+- [闪跃机场资料档案（24元起步 · IEPL · VLESS）](/brands/shanyue/)

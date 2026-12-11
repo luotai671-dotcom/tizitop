@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-label="macOS 芯片架构选型与系统网络扩展授权流程">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect width="880" height="340" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" font-size="19" font-weight="800" fill="#0f172a">macOS 芯片架构选型与系统网络扩展授权流程</text>
+  <text x="32" y="62" font-size="13" fill="#64748b">区分 Apple Silicon (M 系列) 与 Intel 处理器，正确处理隐私安全性与网络扩展授权</text>
+  
+  <line x1="217" y1="192" x2="243" y2="192" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+
+  <line x1="430" y1="192" x2="456" y2="192" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+
+  <line x1="643" y1="192" x2="669" y2="192" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+  
+  <g>
+    <rect x="32" y="100" width="185" height="185" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+    <text x="124.5" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">1. 核对芯片架构</text>
+    <text x="124.5" y="158" text-anchor="middle" font-size="12.5" fill="#475569">关于本机确认处理器</text>
+    <text x="124.5" y="178" text-anchor="middle" font-size="12.5" fill="#475569">M1/M2/M3/M4 -> arm64</text>
+    <text x="124.5" y="198" text-anchor="middle" font-size="12.5" fill="#475569">Intel Mac -> x86_64</text>
+    <text x="124.5" y="218" text-anchor="middle" font-size="12.5" fill="#475569">Mac App Store 自动匹配</text>
+  </g>
+
+  <g>
+    <rect x="245" y="100" width="185" height="185" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="337.5" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">2. 安装与安全放行</text>
+    <text x="337.5" y="158" text-anchor="middle" font-size="12.5" fill="#475569">dmg 拖入应用程序目录</text>
+    <text x="337.5" y="178" text-anchor="middle" font-size="12.5" fill="#475569">若提示未公证来源</text>
+    <text x="337.5" y="198" text-anchor="middle" font-size="12.5" fill="#475569">在隐私与安全性核验</text>
+    <text x="337.5" y="218" text-anchor="middle" font-size="12.5" fill="#475569">确认官方来源后放行</text>
+  </g>
+
+  <g>
+    <rect x="458" y="100" width="185" height="185" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+    <text x="550.5" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">3. 系统代理与辅助服务</text>
+    <text x="550.5" y="158" text-anchor="middle" font-size="12.5" fill="#475569">授权系统代理控制权限</text>
+    <text x="550.5" y="178" text-anchor="middle" font-size="12.5" fill="#475569">如需终端/Docker 联网</text>
+    <text x="550.5" y="198" text-anchor="middle" font-size="12.5" fill="#475569">安装辅助服务开启 TUN</text>
+    <text x="550.5" y="218" text-anchor="middle" font-size="12.5" fill="#475569">或配置 zsh 环境变量</text>
+  </g>
+
+  <g>
+    <rect x="671" y="100" width="177" height="185" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="2"/>
+    <text x="759.5" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">4. 完整卸载清理</text>
+    <text x="759.5" y="158" text-anchor="middle" font-size="12.5" fill="#475569">先关闭系统代理与 TUN</text>
+    <text x="759.5" y="178" text-anchor="middle" font-size="12.5" fill="#475569">卸载辅助 Helper 服务</text>
+    <text x="759.5" y="198" text-anchor="middle" font-size="12.5" fill="#475569">再移出应用程序废纸篓</text>
+    <text x="759.5" y="218" text-anchor="middle" font-size="12.5" fill="#475569">防止退出后系统断网</text>
+  </g>
+</svg>

@@ -1,0 +1,69 @@
+---
+import type { AirportService } from '../lib/services';
+
+interface Props {
+  service: AirportService;
+}
+
+const { service } = Astro.props;
+
+const checklistItems = [
+  { id: 'chk-1', label: `套餐限制：核实 ${service.startingPrice} 入门档位包含的月流量配额与节点权限范围` },
+  { id: 'chk-2', label: '流量倍率：检查后台节点名称后缀，确认常用地区节点是否为 1x 标准扣费' },
+  { id: 'chk-3', label: '退款规则：购买前查阅官网服务条款，确认是否支持退款及触发风控的条件' },
+  {
+    id: 'chk-4',
+    label:
+      service.couponCode !== '未提供'
+        ? `续费价格：结算页输入 ${service.couponCode} 后，核对次月续费是否恢复原价`
+        : '续费价格：核对月付、季付、年付各周期的常规续费价格与流量重置日',
+  },
+  { id: 'chk-5', label: '设备数量：确认同时在线 IP 数或设备数上限是否满足电脑+手机多端使用' },
+  { id: 'chk-6', label: '售后渠道：登录面板确认工单系统、维护公告栏或客服联系方式是否畅通' },
+];
+---
+
+<section id="sec-10" class="scroll-mt-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+    <h2 class="flex items-center gap-2 text-xl font-bold text-[var(--text-primary)]">
+      <span class="font-mono text-sm text-[var(--color-accent-500)]">10</span>
+      <span>购买前检查清单</span>
+    </h2>
+    <span id="checklist-progress" class="rounded-full bg-[var(--color-accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-accent-500)]">
+      已核对 0 / {checklistItems.length} 项
+    </span>
+  </div>
+
+  <p class="mb-4 text-xs text-[var(--text-muted)] sm:text-sm">
+    下单前可逐项勾选以下核查条目（本地交互状态，辅助您完成购前自检）：
+  </p>
+
+  <ul class="space-y-2.5">
+    {
+      checklistItems.map((item) => (
+        <li>
+          <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5 text-xs leading-relaxed text-[var(--text-secondary)] transition-colors hover:border-[var(--color-accent-500)] sm:text-sm">
+            <input
+              type="checkbox"
+              class="profile-chk-item mt-0.5 h-4 w-4 shrink-0 accent-[#1D6FF2]"
+              data-total={checklistItems.length}
+            />
+            <span>{item.label}</span>
+          </label>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  const chks = document.querySelectorAll<HTMLInputElement>('.profile-chk-item');
+  const progress = document.getElementById('checklist-progress');
+  function updateChecklist() {
+    if (!progress) return;
+    const total = chks.length;
+    const checked = [...chks].filter((c) => c.checked).length;
+    progress.textContent = `已核对 ${checked} / ${total} 项`;
+  }
+  chks.forEach((c) => c.addEventListener('change', updateChecklist));
+</script>

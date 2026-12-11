@@ -1,0 +1,109 @@
+---
+title: "Surge iOS 配置教程（专业网络调试、托管配置与策略组指南）"
+description: "详解 Surge 5 for iOS 的外区商店与官网授权模式、托管配置导入、策略组与规则代理、DNS、按需连接、MITM 调试边界及省电排错。"
+primaryKeyword: "Surge iOS教程"
+secondaryKeywords: ["Surge 5配置", "iOS网络调试工具", "Surge托管配置"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["iOS", "Surge", "网络调试", "策略组"]
+difficulty: "专业"
+estimatedMinutes: 12
+coverImage: "/images/tutorials/ios-store-vpn-flow.svg"
+coverAlt: "Surge iOS 官方获取与授权及 VPN 权限流程图"
+faqs:
+  - question: "Surge iOS 在 App Store 下载是免费的吗？"
+    answer: "App Store 中的 Surge 5 客户端本体可免费下载体验基础网络检测功能，但核心的代理转发、策略组及高级重写调试功能属于商业付费授权（可通过 App 内购或官网购买永久/订阅授权），不存在官方免费破解版。"
+  - question: "普通日常浏览有必要购买 Surge 吗？"
+    answer: "如果日常需求只是导入机场订阅浏览网页、使用 AI 工具和观看流媒体，Shadowrocket 或 Stash 已经完全够用；Surge 更适合移动开发工程师、测试人员以及需要精细化网络抓包、脚本重写和复杂按需规则的专业用户。"
+  - question: "我的机场面板只有 Clash 订阅，没有 Surge 托管配置怎么办？"
+    answer: "请先联系服务商确认是否提供 Surge 托管格式输出；若确需自行转换，请务必使用本地部署的可信转换工具，绝对不要将包含个人鉴权 Token 的订阅链接上传到来源不明的公共在线转换网站。"
+---
+
+## 软件介绍
+
+Surge（目前主流版本为 Surge 5）是苹果生态中定位最专业、工程化程度最高的网络调试与代理工具。与纯粹面向普通消费者的客户端不同，Surge 不仅具备高可靠性的代理核心与智能策略组调度，还完整集成了请求时间线剖析（Timeline）、HTTPS MITM 解密抓包、HTTP Rewrite 重写以及 JavaScript 脚本引擎。
+
+对于移动端开发者、QA 测试工程师或对网络延迟与路由透明度有极致要求的资深用户来说，Surge 能够清晰还原每一个网络请求从 DNS 解析、TCP 握手、TLS 协商到实际数据返回的全过程，是排查疑难网络问题和构建精细化分流体系的利器。
+
+## App 获取方式及官方来源核验
+
+<img src="/images/tutorials/ios-store-vpn-flow.svg" alt="Surge iOS 外区 App Store 下载与商业授权边界示意图" loading="lazy" />
+
+- **下载渠道**：Surge 5 仅上架于**非中国大陆区 Apple App Store**（开发者为 `Yachen Liu` / 官方主体），搜索下载本体免费，激活完整代理及高阶功能需购买官方内购授权或官网 License。
+- **安全提醒**：网络上流传的所谓“Surge 破解版”或企业证书共享安装均存在极大安全隐患，一旦恶意脚本拦截 HTTPS 流量（MITM），将直接危及手机网银和账号密码安全，务必认准官方正版渠道。
+
+## 网络权限与系统整合
+
+首次打开 Surge 并启动代理开关时，iOS 会请求创建系统 NetworkExtension VPN 配置，点击「允许」并输入锁屏密码完成授权。如果你需要使用 Surge 的本地 HTTP 抓包功能，还需额外遵循官方引导在「设置 -> 通用 -> 关于本机 -> 证书信任设置」中手动信任个人设备生成的根证书；日常仅做代理分流的用户**无需**开启 MITM 解密，保持默认即可确保最高安全边界。
+
+## 订阅链接（托管配置）导入与节点管理
+
+Surge 使用自身严格的 `.conf` 托管配置语法（包含 `[General]`、`[Proxy]`、`[Proxy Group]`、`[Rule]` 等区块），不支持直接裸贴 V2Ray Base64 链接：
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="Surge iOS 托管配置导入与外部节点列表更新流程图" loading="lazy" />
+
+1. **导入托管配置（Managed Profile）**：在服务商面板获取 Surge 专用托管配置 URL，打开 Surge 首页点击当前配置栏 -> 选择「从 URL 下载配置」，粘贴后即可完整同步节点与策略组，并支持后续一键更新。
+2. **外部节点列表引用（Policy Path）**：许多资深用户习惯自己维护一套精简可靠的 `[Rule]` 与 `[General]` 本地主配置，仅在 `[Proxy Group]` 中通过 `policy-path` 参数引用机场提供的节点列表 URL，既能同步最新节点，又能牢牢掌控个人分流规则与 DNS 策略。
+3. **节点测速与智能切换**：Surge 的策略组支持 `url-test`（自动测速）、`fallback`（按顺序故障转移）以及极具特色的 `smart` 策略组（综合历史延迟与近期丢包/成功率动态选路）。
+
+## 全局代理与规则代理
+
+在 Surge 首页的「出站模式（Outbound Mode）」中，提供「规则判定（Rule-based）」「全局代理（Global Proxy）」与「直接连接（Direct）」三种模式：
+
+<img src="/images/tutorials/rule-routing-flow.svg" alt="Surge iOS 规则判定引擎从上到下匹配示意图" loading="lazy" />
+
+日常使用应始终保持 **「规则判定」**。在规则引擎中，如果某条域名规则匹配失败或需要临时诊断，可以通过首页「最近请求（Recent Requests）」实时查看是哪一条规则或 `FINAL` 兜底规则命中了该请求，从而精准微调，而不需要粗暴切换为全局代理。
+
+## DNS 设置与配置备份
+
+Surge 在 DNS 工程设计上极为细致，支持同时并发向多个本地与加密 DoH/DoQ 服务器发起请求并择优采用结果，同时可在 `[General]` 中配置 `dns-server`、`doh-server`、`encrypted-dns-follow-outbound-mode` 与 `always-real-ip` 参数，确保内网域名或特定需要真实 IP 的应用不被 Fake-IP 干扰。例如国内常见域名直接交由 `223.5.5.5` 等本地 DNS 快速响应，而海外解析请求则通过加密通道发送，既保障了国内 CDN 就近接入速度，又杜绝了本地 DNS 污染。
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="Surge iOS 并发 DNS 与加密 DoH 解析流程示意图" loading="lazy" />
+
+关于 **配置备份**：Surge 原生支持 iCloud Drive 同步配置文件。在「配置」列表页面启用 iCloud 同步后，你在 iPhone 上修改的 `.conf` 主配置、本地规则文件及脚本模块都会自动安全备份至你的个人 Apple iCloud 云盘，也能与 Surge Mac 端（需对应授权）协同复用同一份主配置结构。同时，建议在重大修改规则前，顺手在「文件」应用或通过隔空投送备份一份干净的基础配置文件，以便随时回滚。
+
+## 按需连接与电池、网络使用注意事项
+
+Surge 的稳定性在长期后台运行中表现优异，合理配置 **SSID 按需规则（Wi-Fi 辅助/挂起）** 与增强参数，可以进一步优化移动体验：
+
+1. **配置 SSID 策略（Wi-Fi Access / Suspend）**：在家庭或公司受信任的路由器网关环境下，若已部署旁路由代理，可通过 Surge 的 `ssid-setting` 在连入该 Wi-Fi 时自动将 Surge 设为 `suspend`（挂起），离开 Wi-Fi 切换到 5G 后自动恢复接管，极度省电且不与局域网环境冲突。
+2. **避免过多冗余规则集**：引入动辄数万条的第三方远程规则列表会增加内存开销，精简合并标准 `RULE-SET` 有助于保持系统低功耗运行，避免在 iOS 内存紧张时被系统回收 NetworkExtension 进程。
+3. **关闭长期调试抓包**：完成开发抓包调试后务必及时关闭「HTTP 捕获（Capture）」与 MITM 开关，否则全天候记录完整请求体不仅占用手机存储空间，也会明显加快电池消耗。
+4. **善用增强模式与网络切换**：Surge 在网络从 Wi-Fi 切换至 5G 时会自动平滑重建活跃连接，若在极弱网恢复后偶发卡顿，在首页点击一次「刷新」或重连即可恢复。
+
+## 连接失败处理流程
+
+<img src="/images/tutorials/troubleshooting-4step.svg" alt="Surge iOS 网络请求异常四步定位流程图" loading="lazy" />
+
+当 Surge 开启后发现特定 App 或网页无法连接时，按以下步骤快速定位：
+
+1. **查看最近请求（Recent Requests）**：这是 Surge 最强大的排错武器。直接点开失败的请求记录，查看时间线中究竟卡在 `DNS`、`TCP Connect`、`TLS Handshake` 还是 `Proxy Error`，一眼就能区分是本地解析异常还是节点超时。
+2. **核对系统出站模式与 VPN 状态**：确认出站模式为「规则判定」，且 iOS 状态栏显示 VPN 图标，未与其他企业 VPN 冲突。
+3. **排查节点与托管配置更新**：如果托管配置包含 `policy-path`，确认机场节点列表 URL 仍有效且流量未耗尽，手动执行一次「更新外部资源」。若外部规则集或节点列表因网络超时拉取失败，可先临时切到可用节点再更新。
+4. **验证 DNS 与真实 IP 列表**：若某国内网银或企业内部 App 异常，尝试将对应域名加入 `always-real-ip` 或 `skip-proxy` 列表后重试，并核对手机系统时间是否设为自动网络同步。
+
+此外，由于 Surge 在开启高性能并发测试与脚本引擎时对配置文件语法非常敏感，如果你在手动编辑 `.conf` 后发现无法正常启动，可通过首页配置菜单的「文本编辑」或语法检查提示定位具体错误行号。对于长期依赖多设备协同的用户，建议在稳妥运行的节点配置下定期导出备份一版干净配置，避免误改规则导致外出时无法迅速恢复网络，同时也切勿随便导入来历不明的带有 MITM 证书拦截脚本的第三方配置，以确保个人账号、登录凭证与移动支付数据处于最高安全边界内，从而在享受专业网络调试能力的同时不引入任何额外安全隐患。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [Shadowrocket 小火箭完整使用教程](/guides/ios-shadowrocket-guide/)
+- [Stash iOS 配置教程](/guides/ios-stash-guide/)
+- [Quantumult X 配置教程](/guides/ios-quantumult-x-guide/)
+
+**全平台与故障排查：**
+- [iOS 客户端教程汇总中心](/tutorials/ios/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [Claude 使用与网络配置教程](/tutorials/ai-tools/claude/)
+- [GitHub Copilot IDE 联网配置指南](/tutorials/ai-tools/github-copilot/)
+
+**网络基础知识：**
+- [进阶配置：TUN 虚拟网卡与覆写规则](/tutorials/advanced/)
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+
+**相关机场品牌档案：**
+- [暮光加速机场资料档案（20元起步 · IPLC专线 · VLESS）](/brands/muguang/)

@@ -1,0 +1,54 @@
+---
+import type { AirportService } from '../lib/services';
+import type { BrandProfileExtra } from '../data/profiles/types';
+
+interface Props {
+  service: AirportService;
+  extra: BrandProfileExtra;
+}
+
+const { service, extra } = Astro.props;
+---
+
+<section id="sec-04" class="scroll-mt-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+  <h2 class="mb-4 flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3 text-xl font-bold text-[var(--text-primary)]">
+    <span class="font-mono text-sm text-[var(--color-accent-500)]">04</span>
+    <span>协议技术分析（{service.protocol}）</span>
+  </h2>
+
+  <div class="space-y-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+    {extra.protocolAnalysisParagraphs.map((p) => <p>{p}</p>)}
+  </div>
+
+  <div class="mt-5 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#0B1F3A]">
+    <img
+      src="/images/diagrams/vless-protocol-flow.svg"
+      alt={`${service.name} ${service.protocol} 轻量代理协议工作原理与TLS传输示意图`}
+      width="800"
+      height="300"
+      loading="lazy"
+      class="h-auto w-full"
+    />
+  </div>
+
+  <div class="mt-5 grid gap-4 sm:grid-cols-3">
+    <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+      <h3 class="mb-1.5 text-sm font-bold text-[var(--text-primary)]">协议传输特征</h3>
+      <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+        VLESS 去除冗余内置加解密，依靠外层 TLS/Reality 保障通信安全，降低移动端与软路由 CPU 开销。
+      </p>
+    </div>
+    <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+      <h3 class="mb-1.5 text-sm font-bold text-[var(--text-primary)]">内核版本要求</h3>
+      <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+        需使用基于 Xray-core、Mihomo 或 Sing-box 的现代客户端，避免使用已停止维护的旧版内核。
+      </p>
+    </div>
+    <div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+      <h3 class="mb-1.5 text-sm font-bold text-[var(--text-primary)]">安全与时钟同步</h3>
+      <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+        外层 TLS/Reality 对设备本地时钟误差敏感，使用前务必开启操作系统自动对时并妥善保管订阅链接。
+      </p>
+    </div>
+  </div>
+</section>

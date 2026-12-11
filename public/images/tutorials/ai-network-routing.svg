@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-label="AI 工具稳定联网架构与固定地区策略组示意图">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect width="880" height="340" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" font-size="19" font-weight="800" fill="#0f172a">AI 工具稳定联网架构与固定地区策略组示意图</text>
+  <text x="32" y="62" font-size="13" fill="#64748b">海外 AI 服务绑定单一官方支持地区，国产模型保持直连，桌面 IDE 建议启用 TUN</text>
+  
+  <line x1="247" y1="165" x2="283" y2="138" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+
+  <line x1="247" y1="215" x2="283" y2="242" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+
+  <line x1="555" y1="138" x2="591" y2="165" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+
+  <line x1="555" y1="242" x2="591" y2="215" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+  
+  <g>
+    <rect x="32" y="100" width="215" height="185" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+    <text x="139.5" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">客户端入口层</text>
+    <text x="139.5" y="158" text-anchor="middle" font-size="12.5" fill="#475569">浏览器 (Chrome/Safari)</text>
+    <text x="139.5" y="178" text-anchor="middle" font-size="12.5" fill="#475569">AI 桌面端 & 移动端 App</text>
+    <text x="139.5" y="198" text-anchor="middle" font-size="12.5" fill="#475569">AI IDE (Cursor / Windsurf)</text>
+    <text x="139.5" y="218" text-anchor="middle" font-size="12.5" fill="#475569">IDE 进程需系统代理或 TUN</text>
+  </g>
+
+  <g>
+    <rect x="285" y="95" width="270" height="86" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+    <text x="420" y="127" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">海外 AI 专用策略组</text>
+    <text x="420" y="153" text-anchor="middle" font-size="12.5" fill="#475569">固定单一官方支持地区节点</text>
+    <text x="420" y="173" text-anchor="middle" font-size="12.5" fill="#475569">关闭自动测速跨区跳动</text>
+  </g>
+
+  <g>
+    <rect x="285" y="199" width="270" height="86" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="2"/>
+    <text x="420" y="231" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">国产模型 (DeepSeek)</text>
+    <text x="420" y="257" text-anchor="middle" font-size="12.5" fill="#475569">规则命中 DIRECT 直连</text>
+    <text x="420" y="277" text-anchor="middle" font-size="12.5" fill="#475569">国内网络直接高速访问</text>
+  </g>
+
+  <g>
+    <rect x="593" y="100" width="255" height="185" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="720.5" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">官方入口与合规边界</text>
+    <text x="720.5" y="158" text-anchor="middle" font-size="12.5" fill="#475569">访问官方域名与官方商店 App</text>
+    <text x="720.5" y="178" text-anchor="middle" font-size="12.5" fill="#475569">遵守各平台地区与使用条款</text>
+    <text x="720.5" y="198" text-anchor="middle" font-size="12.5" fill="#475569">不提供绕过风控与限制操作</text>
+    <text x="720.5" y="218" text-anchor="middle" font-size="12.5" fill="#475569">开启 MFA 保护账号隐私</text>
+  </g>
+</svg>

@@ -1,0 +1,121 @@
+---
+title: "Linux sing-box 安装配置教程（Debian/Ubuntu、Arch 与 systemd 守护）"
+description: "详述 Linux 平台 sing-box 按发行版（Ubuntu/Debian、Fedora/RHEL、Arch）安装方法、JSON 配置校验、systemd 守护进程及日志排查。"
+primaryKeyword: "Linux sing-box"
+secondaryKeywords: ["Ubuntu sing-box安装", "Linux代理守护进程", "sing-box systemd"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["Linux", "sing-box", "systemd", "Ubuntu"]
+difficulty: "进阶"
+estimatedMinutes: 12
+coverImage: "/images/tutorials/linux-systemd-cli.svg"
+coverAlt: "Linux sing-box systemd 守护进程与配置校验架构图"
+faqs:
+  - question: "Ubuntu、Debian、Fedora 和 Arch Linux 安装 sing-box 有什么区别？"
+    answer: "Debian/Ubuntu 可使用官方提供的 .deb 包或配置官方 APT 软件源；Fedora/RHEL 系对应 .rpm 包或 DNF 仓库；Arch Linux 用户则可直接通过官方 extra 仓库使用 pacman -S sing-box 一键安装。三者在安装完成后均可统一通过 systemd 托管运行。"
+  - question: "为什么配置好 config.json 后直接启动服务总是失败？"
+    answer: "Linux 服务启动失败最常见的原因有两个：一是 JSON 文件存在语法错误或使用了新版已弃用字段；二是配置文件路径或目录权限不足。上线前务必先执行 sing-box check -c /etc/sing-box/config.json 进行静态检查。"
+  - question: "Linux 桌面版不想用命令行手写 JSON，有图形端推荐吗？"
+    answer: "有的。Ubuntu、Fedora 等带桌面环境的用户可以直接安装 Clash Verge Rev 或 Mihomo Party 提供的 Linux .deb / .rpm / .AppImage 图形客户端，像 Windows 一样一键导入 Clash 订阅使用。"
+---
+
+## 软件介绍
+
+在 Linux 桌面工作站、开发测试机以及无头（Headless）服务器环境下，**sing-box** 凭借单二进制零外部依赖、极低的内存占用（常驻通常仅数十 MB）以及结构清晰的统一 JSON 配置架构，成为命令行与系统级后台代理的主力核心。
+
+与仅适合桌面点击的 GUI 工具不同，在 Linux 上以 **systemd 系统服务**形式运行 sing-box，不仅可以实现开机自动拉起、异常崩溃自动重启，还能通过 `journalctl` 实时输出每一条连接的命中规则和报错原因，非常适合作为研发环境、CI 构建机或家庭局域网 Linux 网关的基础设施。
+
+## 官方项目及下载来源核验
+
+<img src="/images/tutorials/source-verify-flow.svg" alt="Linux sing-box 官方仓库、包管理器与二进制校验流程" loading="lazy" />
+
+- **官方开源地址**：GitHub 仓库 `SagerNet/sing-box`。
+- **系统架构识别**：部署前先在终端运行 `uname -m` 确认处理器架构。主流 x86 电脑和服务器输出 `x86_64`（对应包名中的 `amd64`）；树莓派或 ARM 云主机输出 `aarch64`（对应 `arm64`）。
+- **包来源原则**：优先使用各发行版官方维护的仓库源、sing-box 官方文档给出的 APT/RPM 源，或者直接从 GitHub Releases 下载官方二进制与 `.deb`/`.rpm` 安装包，切勿执行来历不明的一键黑盒脚本。
+
+## 不同 Linux 发行版安装步骤
+
+根据你所使用的发行版体系，选择对应的规范安装方式：
+
+1. **Debian / Ubuntu 系列**：从 GitHub Releases 下载对应架构的 `sing-box_x.x.x_linux_amd64.deb` 安装包，在终端使用 `sudo apt install ./sing-box_*.deb` 完成安装。使用 `apt install` 安装本地 deb 包的好处是系统会自动处理依赖关系并生成标准的 `/etc/sing-box/` 配置目录与 `sing-box.service` 服务单元。
+2. **Fedora / RHEL / Rocky 系列**：对应下载 `.rpm` 安装包，执行 `sudo dnf install ./sing-box_*.rpm` 完成部署。
+3. **Arch Linux / Manjaro 系列**：Arch 社区生态较为前沿，通常可直接通过官方仓库执行 `sudo pacman -S sing-box` 安装，包管理器会自动集成最新的二进制与 systemd 服务文件。
+4. **通用静态二进制部署（Alpine 或任意发行版）**：解压官方 `.tar.gz` 压缩包，将 `sing-box` 可执行文件复制到 `/usr/local/bin/sing-box`，并执行 `sudo chmod +x /usr/local/bin/sing-box` 赋予可执行权限。
+
+## 配置文件准备与合法性校验
+
+sing-box 在 Linux 上默认读取 `/etc/sing-box/config.json`（具体路径可在服务文件中核对）。
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="Linux sing-box JSON 配置文件同步与静态校验流程图" loading="lazy" />
+
+1. 如果你的机场服务商直接提供了 sing-box 格式订阅链接，可以在保护终端历史隐私的前提下使用 `curl -fsSL -o /etc/sing-box/config.json "<你的订阅URL>"` 将配置保存下来（务必给 URL 加上双引号，防止链接中的 `&` 或 `?` 被 Shell 误解析为后台运行符）。
+2. **执行启动前静态校验**：每次修改或拉取新配置后，必须运行一次 `sudo sing-box check -c /etc/sing-box/config.json`。该命令会严格检查 JSON 语法、字段版本兼容性以及入站/出站引用是否闭环；没有任何报错输出（返回状态码 0）再启动服务。
+
+## systemd 守护进程配置与权限说明
+
+<img src="/images/tutorials/linux-systemd-cli.svg" alt="Linux sing-box systemd 守护进程与命令行协同架构图" loading="lazy" />
+
+通过 `.deb`/`.rpm`/`pacman` 安装时，系统通常已自动注册 `sing-box.service`。如果选择开启 TUN 虚拟网卡模式，底层内核需要网络管理能力 **`CAP_NET_ADMIN`**，官方默认服务配置已包含相应 Capability 授权或以合适权限运行。常用 systemd 管理命令含义如下：
+
+- **立即启动并设为开机自启**：`sudo systemctl enable --now sing-box`（其中 `--now` 表示同时立刻启动服务而不必再单独执行 `start`）。
+- **修改配置后平滑重启**：`sudo systemctl restart sing-box`。
+- **查看当前运行状态**：`sudo systemctl status sing-box`，确认输出中包含绿色 `active (running)` 字样。
+- **实时追踪运行日志**：`sudo journalctl -u sing-box -f --no-pager`（`-f` 代表实时滚动输出最新日志，排查连接超时、DNS 解析异常或规则命中状态极有用）。
+
+## 混合端口代理与 TUN 透明接管选择
+
+在 Linux 环境中，可以根据自己机器的使用定位选择入站（Inbound）模式：
+
+- **仅开发命令行 / 局部代理**：在 `config.json` 中只启用 `mixed` 混合入站端口（如 `127.0.0.1:7890`），需要走代理的命令通过环境变量显式指定，完全不干涉系统原有网络接口与 Docker 网桥。
+- **全系统透明接管（TUN）**：配置 `tun` 入站并配合正确的路由规则与 DNS 分流，让系统内所有工具无需单独配置环境变量即可自动联网。开启 TUN 时务必确保规则内包含局域网私有网段直连，避免 SSH 远程连接或内网服务受阻。
+
+<img src="/images/tutorials/system-proxy-vs-tun.svg" alt="Linux 混合端口代理与 TUN 虚拟网卡接管范围对比图" loading="lazy" />
+
+## DNS 与 rule-set 缓存注意事项
+
+Linux 无头服务器在首次启动包含远程 `.srs` 规则集的 `config.json` 时，需要向外部拉取一次规则集文件。如果运行服务的工作目录（如 `/var/lib/sing-box`）缺乏写入权限，会导致 `cache.db` 或规则集缓存写入失败。建议核对 `/etc/systemd/system/sing-box.service` 中的 `StateDirectory=sing-box` 与运行用户权限，确保工作目录可写；同时保持系统时间通过 `systemd-timesyncd` 或 `chrony` 精确同步，防止服务器时钟漂移引起 TLS 握手失败。
+
+在配置 DNS 时，Linux 下务必避开 `127.0.0.53`（Ubuntu `systemd-resolved` 默认本地存根）造成的回环解析死循环，建议直接在 `config.json` 的 `dns.servers` 中显式填写国内直连 IP DNS（如 `223.5.5.5`）与海外加密 DoH 服务器，让 sing-box 独立接管解析并分流。
+
+## 桌面环境图形端与无头服务器选型建议
+
+在实际生产与个人工作流中，很多刚接触 Linux 的用户常纠结到底应该用 `sing-box` 命令行守护进程还是安装图形客户端。其实判断标准非常明确：如果你使用的是带 GNOME、KDE 或 XFCE 桌面的 Ubuntu / Fedora 工作站，日常频繁需要用鼠标切换不同国家节点测试网速，那么直接安装 Clash Verge Rev 或 Mihomo Party 的 `.deb`/`.AppImage` 图形端效率最高；而如果你是在无桌面环境的服务器、CI/CD 构建机、WSL2 后台或者极简窗口管理器（如 i3wm / Hyprland）下长期稳定运行，那么以 `systemd` 托管原生 `sing-box` 二进制则是资源占用最低、最不易受桌面会话注销影响的专业选择。
+
+## 常见故障排查流程与安全加固
+
+<img src="/images/tutorials/troubleshooting-4step.svg" alt="Linux sing-box 守护进程与连通性四步排查流程" loading="lazy" />
+
+当 Linux 端运行 sing-box 出现异常时，按以下四步命令顺序排查最为高效：
+
+1. **服务启动即退出**：运行 `sudo journalctl -u sing-box -n 50 --no-pager` 查看最后 50 行报错日志，绝大多数原因为 JSON 字段格式错误、文件权限不足，或者 `7890` 端口已被本机其他进程占用（可用 `sudo ss -tlnp | grep 7890` 快速定位占用进程 PID）。
+2. **服务运行中但节点全超时**：运行 `timedatectl status` 核对系统时钟与时区同步状态（重点确认 `System clock synchronized: yes`），并更新配置文件获取最新节点入口；如果是云服务器，确认云厂商安全组或本机 `ufw` / `firewalld` 未拦截出站流量。
+3. **验证应用层连通性**：切记不要用 `ping` 测试 HTTP/SOCKS5 代理端口，请改用 `curl -I -x http://127.0.0.1:7890 https://www.google.com` 验证代理隧道是否返回 `HTTP/2 200` 状态响应。
+4. **安全加固与 Web UI 边界**：如果为了方便切换节点在配置中启用了 Clash API 控制端口（如 `127.0.0.1:9090`），务必将其监听地址严格绑定在 `127.0.0.1` 本地回环并设置强密码 `secret`，切勿暴露在 `0.0.0.0` 公网接口上，以免外部扫描器恶意控制你的服务器出站策略。
+
+## 完整卸载与清理步骤
+
+如果不再需要在该 Linux 主机上保留 sing-box 服务，请按顺序干净清理：先执行 `sudo systemctl disable --now sing-box` 停止守护进程并取消开机自启；随后根据原安装方式执行 `sudo apt remove sing-box`、`sudo dnf remove sing-box` 或 `sudo pacman -R sing-box`（二进制部署则直接删除 `/usr/local/bin/sing-box` 与服务单元文件并执行 `sudo systemctl daemon-reload`）；最后确认 `/etc/sing-box/` 中的敏感订阅配置已妥善备份或清除即可。对于生产测试主机，建议同时检查 `iptables` 或 `nftables` 中确认无多余残留规则，并重新验证默认网关直连无误，确保服务器网络环境恢复整洁可控，不留任何可能干扰后续网络服务的隐性路由策略或临时虚拟网络接口。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他教程：**
+- [Linux 命令行代理使用教程](/guides/linux-cli-proxy-guide/)
+- [Linux DNS 与 TUN 网络配置教程](/guides/linux-dns-tun-guide/)
+- [Linux 客户端与命令行教程中心](/tutorials/linux/)
+
+**跨平台与通用排错：**
+- [sing-box macOS 配置教程](/guides/macos-sing-box-guide/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [Cursor AI 编辑器联网排错指南](/tutorials/ai-tools/cursor/)
+- [GitHub Copilot IDE 联网配置指南](/tutorials/ai-tools/github-copilot/)
+
+**网络基础知识：**
+- [进阶配置：TUN 虚拟网卡与覆写规则](/tutorials/advanced/)
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+
+**相关机场品牌档案：**
+- [闪电鼠机场资料档案（8元起步 · IEPL+内网专线 · VLESS）](/brands/shandianshu/)

@@ -1,0 +1,126 @@
+{
+  "primaryKeywords": [
+    {
+      "keyword": "梯子推荐",
+      "targetPage": "/",
+      "searchIntent": "综合了解2027年主流梯子与网络代理工具选型方向"
+    },
+    {
+      "keyword": "机场推荐",
+      "targetPage": "/airport-recommendation/",
+      "searchIntent": "按场景、稳定性与预算筛选合适的机场服务"
+    }
+  ],
+  "secondaryKeywords": [
+    {
+      "keyword": "机场排行榜",
+      "targetPage": "/rankings/",
+      "searchIntent": "对比多个机场品牌的综合评估维度与排序参考",
+      "longTailKeywords": ["2027机场排行榜", "最新机场排名参考", "综合实力机场榜单"]
+    },
+    {
+      "keyword": "新手机场推荐",
+      "targetPage": "/guides/beginner-selection-guide/",
+      "searchIntent": "新手首次购买机场的入门标准与客户端搭配",
+      "longTailKeywords": ["新手用什么机场好", "小白机场推荐月付", "第一次买梯子注意事项"]
+    },
+    {
+      "keyword": "稳定机场推荐",
+      "targetPage": "/airport-recommendation/",
+      "searchIntent": "寻找晚高峰可用率高、掉线率低的长期主力机场",
+      "longTailKeywords": ["长期稳定机场推荐", "不跑路老牌机场参考", "晚高峰稳定梯子"]
+    },
+    {
+      "keyword": "便宜机场推荐",
+      "targetPage": "/pricing/",
+      "searchIntent": "寻找低预算入门套餐与小额月付方案",
+      "longTailKeywords": ["10元以下机场推荐", "低价入门机场套餐", "学生党便宜梯子"]
+    },
+    {
+      "keyword": "高性价比机场",
+      "targetPage": "/pricing/",
+      "searchIntent": "平衡价格、流量配额与中转线路质量的方案",
+      "longTailKeywords": ["高性价比中转机场", "20元左右好用机场", "性价比机场对比"]
+    },
+    {
+      "keyword": "专线机场推荐",
+      "targetPage": "/lines/",
+      "searchIntent": "了解IEPL与IPLC跨境专线机场架构与适用人群",
+      "longTailKeywords": ["IEPL专线机场推荐", "IPLC专线梯子区别", "低延迟游戏办公专线"]
+    },
+    {
+      "keyword": "机场品牌评测",
+      "targetPage": "/reviews/",
+      "searchIntent": "查看单个机场品牌的背景资料、协议与套餐实录",
+      "longTailKeywords": ["机场品牌深度评测", "机场真实评价核验", "机场面板与协议评测"]
+    },
+    {
+      "keyword": "机场价格对比",
+      "targetPage": "/pricing/",
+      "searchIntent": "对比月付、季付、年付及按量计费与节点倍率",
+      "longTailKeywords": ["机场月付和年付哪个划算", "机场流量倍率怎么算", "按量计费机场对比"]
+    },
+    {
+      "keyword": "机场线路分析",
+      "targetPage": "/articles/iepl-vs-bgp-overview/",
+      "searchIntent": "理解BGP中转、CN2 GIA、IEPL与直连的技术差异",
+      "longTailKeywords": ["IEPL和BGP中转区别", "机场晚高峰为什么卡", "三网优化线路原理"]
+    },
+    {
+      "keyword": "机场使用教程",
+      "targetPage": "/tutorials/",
+      "searchIntent": "学习Clash、Shadowrocket与v2rayN客户端配置方法",
+      "longTailKeywords": ["Clash Verge配置教程", "小火箭Shadowrocket订阅导入", "v2rayN分流规则设置"]
+    }
+  ],
+  "topicCards": [
+    {
+      "keyword": "机场推荐",
+      "href": "/airport-recommendation/",
+      "summary": "依据公开资料、线路架构与协议兼容性整理的机场选型入口。",
+      "tag": "精选频道"
+    },
+    {
+      "keyword": "机场排行榜",
+      "href": "/rankings/",
+      "summary": "按评估维度汇总的机场对比榜单，未核验项如实标注待核验。",
+      "tag": "榜单对比"
+    },
+    {
+      "keyword": "IEPL / IPLC 专线分析",
+      "href": "/lines/",
+      "summary": "解析跨境专线与 BGP 中转在路由、延迟与成本上的真实差异。",
+      "tag": "线路技术"
+    },
+    {
+      "keyword": "套餐价格与流量倍率",
+      "href": "/pricing/",
+      "summary": "拆解月付、年付、按量计费与高倍率节点的实际单价计算方式。",
+      "tag": "价格分析"
+    },
+    {
+      "keyword": "品牌独立评测",
+      "href": "/reviews/",
+      "summary": "记录品牌协议栈、入口类型、套餐规则与资料更新时间。",
+      "tag": "品牌评测"
+    },
+    {
+      "keyword": "新手选购指南",
+      "href": "/guides/",
+      "summary": "帮助初次接触代理工具的用户避开常见宣传陷阱与套餐误区。",
+      "tag": "新手必读"
+    },
+    {
+      "keyword": "客户端使用教程",
+      "href": "/tutorials/",
+      "summary": "覆盖 Clash Verge、Shadowrocket 与 v2rayN 的基础配置思路。",
+      "tag": "教程文档"
+    },
+    {
+      "keyword": "关于评测原则",
+      "href": "/about/",
+      "summary": "了解梯子TOP的资料核验标准、商业合作披露与内容更新机制。",
+      "tag": "站点声明"
+    }
+  ]
+}

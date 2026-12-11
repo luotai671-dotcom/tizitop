@@ -1,0 +1,139 @@
+---
+import Icon from './Icon.astro';
+import { getAllServices } from '../lib/services';
+
+const services = getAllServices();
+---
+
+<section class="space-y-5" aria-label="23家机场交互式对比工具">
+  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div>
+      <h2 class="text-2xl font-bold text-[var(--text-primary)]">23家合作机场交互式参数对比</h2>
+      <p class="mt-1 text-xs text-[var(--text-muted)] sm:text-sm">
+        按固定展示顺序（#1 至 #23）读取自统一数据中心，支持按线路类型与优惠码筛选
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2" role="group" aria-label="机场对比筛选条件">
+      <button
+        type="button"
+        data-cmp-filter="all"
+        aria-pressed="true"
+        class="cmp-filter-btn rounded-lg border border-[var(--color-accent-500)] bg-[var(--color-accent-500)] px-3 py-1.5 text-xs font-semibold text-white"
+      >
+        全部 23 家
+      </button>
+      <button
+        type="button"
+        data-cmp-filter="iepl"
+        aria-pressed="false"
+        class="cmp-filter-btn rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--color-accent-500)]"
+      >
+        IEPL 线路
+      </button>
+      <button
+        type="button"
+        data-cmp-filter="iplc"
+        aria-pressed="false"
+        class="cmp-filter-btn rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--color-accent-500)]"
+      >
+        IPLC 专线
+      </button>
+      <button
+        type="button"
+        data-cmp-filter="coupon"
+        aria-pressed="false"
+        class="cmp-filter-btn rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--color-accent-500)]"
+      >
+        含优惠码
+      </button>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+    <table class="w-full min-w-[780px] text-left text-sm">
+      <thead class="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-xs text-[var(--text-muted)]">
+        <tr>
+          <th class="px-4 py-3">排名</th>
+          <th class="px-4 py-3">品牌</th>
+          <th class="px-4 py-3">起步价</th>
+          <th class="px-4 py-3">线路</th>
+          <th class="px-4 py-3">协议</th>
+          <th class="px-4 py-3">优惠码</th>
+          <th class="px-4 py-3">资料状态</th>
+          <th class="px-4 py-3">操作</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[var(--border-subtle)]">
+        {
+          services.map((s) => (
+            <tr
+              class="cmp-row hover:bg-[var(--bg-surface-muted)]/60"
+              data-line={s.lineType}
+              data-coupon={s.couponCode !== '未提供' ? 'yes' : 'no'}
+            >
+              <td class="px-4 py-3 font-mono font-bold text-[var(--color-accent-500)]">#{s.rank}</td>
+              <td class="px-4 py-3 font-bold text-[var(--text-primary)]">
+                <a href={s.profileUrl} class="hover:text-[var(--color-accent-500)] hover:underline">
+                  {s.name}
+                </a>
+              </td>
+              <td class="px-4 py-3 font-semibold text-[var(--text-primary)]">{s.startingPrice}</td>
+              <td class="px-4 py-3 text-[var(--text-secondary)]">{s.lineType}</td>
+              <td class="px-4 py-3 font-mono text-xs text-[var(--text-secondary)]">{s.protocol}</td>
+              <td class="px-4 py-3 font-mono text-xs text-[var(--text-secondary)]">{s.couponCode}</td>
+              <td class="px-4 py-3 text-xs text-[var(--text-muted)]">{s.dataStatus}</td>
+              <td class="px-4 py-3 text-xs">
+                <div class="flex items-center gap-2">
+                  <a href={s.reviewUrl} class="font-semibold text-[var(--color-accent-500)] hover:underline">
+                    测评
+                  </a>
+                  <a
+                    href={s.officialUrl}
+                    target="_blank"
+                    rel="nofollow sponsored noopener noreferrer"
+                    class="inline-flex items-center gap-1 rounded bg-[var(--color-accent-500)] px-2.5 py-1 font-semibold text-white hover:bg-[var(--color-accent-600)]"
+                  >
+                    <span>官网</span>
+                    <Icon name="external-link" size={11} />
+                  </a>
+                </div>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+  const cmpBtns = document.querySelectorAll<HTMLButtonElement>('.cmp-filter-btn');
+  const cmpRows = document.querySelectorAll<HTMLTableRowElement>('.cmp-row');
+
+  cmpBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.cmpFilter ?? 'all';
+      cmpBtns.forEach((b) => {
+        const active = b === btn;
+        b.setAttribute('aria-pressed', String(active));
+        b.classList.toggle('bg-[var(--color-accent-500)]', active);
+        b.classList.toggle('border-[var(--color-accent-500)]', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-[var(--bg-surface)]', !active);
+        b.classList.toggle('border-[var(--border-subtle)]', !active);
+        b.classList.toggle('text-[var(--text-secondary)]', !active);
+      });
+
+      cmpRows.forEach((row) => {
+        const line = (row.dataset.line || '').toLowerCase();
+        const hasCoupon = row.dataset.coupon === 'yes';
+        let visible = true;
+        if (mode === 'iepl') visible = line.includes('iepl');
+        else if (mode === 'iplc') visible = line.includes('iplc');
+        else if (mode === 'coupon') visible = hasCoupon;
+        row.classList.toggle('hidden', !visible);
+      });
+    });
+  });
+</script>

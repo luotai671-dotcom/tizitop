@@ -1,0 +1,47 @@
+{
+  "brand": {
+    "name": "梯子TOP",
+    "englishName": "Ladder TOP",
+    "domain": "https://2027tizitop.blog",
+    "tagline": "机场推荐 · 品牌评测 · 线路分析 · 网络知识门户"
+  },
+  "primaryNav": [
+    { "label": "首页", "href": "/", "icon": "compass" },
+    { "label": "机场推荐", "href": "/airport-recommendation/", "icon": "plane" },
+    { "label": "排行榜", "href": "/rankings/", "icon": "trophy" },
+    { "label": "品牌评测", "href": "/reviews/", "icon": "shield-check" },
+    { "label": "套餐定价", "href": "/pricing/", "icon": "credit-card" },
+    { "label": "线路分析", "href": "/lines/", "icon": "network" },
+    { "label": "使用教程", "href": "/tutorials/", "icon": "book-open" },
+    { "label": "选购指南", "href": "/guides/", "icon": "map" },
+    { "label": "关于", "href": "/about/", "icon": "info" }
+  ],
+  "footerColumns": [
+    {
+      "title": "核心频道",
+      "links": [
+        { "label": "机场推荐", "href": "/airport-recommendation/" },
+        { "label": "机场排行榜", "href": "/rankings/" },
+        { "label": "品牌深度评测", "href": "/reviews/" },
+        { "label": "套餐与定价", "href": "/pricing/" }
+      ]
+    },
+    {
+      "title": "技术与教程",
+      "links": [
+        { "label": "线路架构分析", "href": "/lines/" },
+        { "label": "客户端使用教程", "href": "/tutorials/" },
+        { "label": "新手选购指南", "href": "/guides/" },
+        { "label": "RSS 订阅", "href": "/rss.xml" }
+      ]
+    },
+    {
+      "title": "站点信息",
+      "links": [
+        { "label": "关于梯子TOP", "href": "/about/" },
+        { "label": "站点地图", "href": "/sitemap.xml" },
+        { "label": "Robots 协议", "href": "/robots.txt" }
+      ]
+    }
+  ]
+}

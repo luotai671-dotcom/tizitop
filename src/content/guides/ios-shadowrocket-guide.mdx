@@ -1,0 +1,116 @@
+---
+title: "Shadowrocket 小火箭完整使用教程（iOS 正版获取、订阅与规则配置）"
+description: "详述 iOS Shadowrocket（小火箭）外区 App Store 买断获取核验、订阅导入、节点连通性测试、全局与配置模式、DNS、按需连接、备份及省电排错。"
+primaryKeyword: "Shadowrocket小火箭教程"
+secondaryKeywords: ["小火箭使用教程", "iOS Shadowrocket配置", "小火箭订阅导入"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["iOS", "Shadowrocket", "小火箭", "规则分流"]
+difficulty: "入门"
+estimatedMinutes: 11
+coverImage: "/images/tutorials/ios-store-vpn-flow.svg"
+coverAlt: "iOS Shadowrocket 正版获取安全边界与 VPN 授权流程图"
+faqs:
+  - question: "Shadowrocket 小火箭有官方免费版或网页直接安装包吗？"
+    answer: "没有。Shadowrocket 是 Apple App Store 商业买断制付费软件（通常约 2.99 美元，以商店实时标价为准），仅上架于非中国大陆区 App Store，不存在任何官方免费版或合法免越狱网页直装渠道。"
+  - question: "为了下载小火箭，可以在手机设置里登录别人分享的 Apple ID 吗？"
+    answer: "绝对不要在手机「系统设置 -> Apple ID (iCloud)」登录陌生人共享账号，否则对方可通过查找我的 iPhone 远程锁死设备。切换商店区域下载仅应在 App Store 商店右上角头像内操作，且强烈建议使用个人注册的外区 Apple ID。"
+  - question: "小火箭里的「连通性测试」数字越低，看视频就一定越快吗？"
+    answer: "不一定。连通性测试主要反映本机到节点入口的握手响应时间，低延迟说明入口反应快，但真实视频加载速度还受中转专线带宽和晚高峰并发负载影响，建议结合实际打开网页体验对比选节点。"
+---
+
+## 软件介绍
+
+Shadowrocket（国内用户常称“小火箭”）是 iOS 与 iPadOS 平台上装机量最高、协议生态最全面的老牌网络代理工具。凭借小巧的安装体积、极低功耗的后台 NetworkExtension 守护以及持续高频的协议跟进能力，它能够原生支持 Shadowsocks、Trojan、VMess、VLESS（含 Reality 与 Vision）、Hysteria2、TUIC 与 WireGuard 等几乎所有主流协议。
+
+对于 iPhone 与 iPad 用户而言，Shadowrocket 的优势在于既能满足新手“复制订阅链接 -> 一键连通”的极简需求，又内置了完整的本地分流规则配置、DNS 自定义、按需连接规则及模块重写功能，是从入门到进阶都能长期稳定使用的一站式客户端。
+
+## App 获取方式及官方来源核验
+
+由于合规与区域上架政策差异，iOS 代理软件的获取安全性是新手最容易踩坑的环节，务必严格遵守以下核验规范：
+
+<img src="/images/tutorials/ios-store-vpn-flow.svg" alt="Shadowrocket 小火箭外区 App Store 获取边界与系统 VPN 授权流程" loading="lazy" />
+
+- **上架地区与收费情况**：Shadowrocket 仅上架于**非中国大陆区 Apple App Store**（如美区、港区、日区等），属于**一次性买断付费应用**（非订阅制），购买后同一 Apple ID 下更换新 iPhone 可在已购项目中免费重新下载，无需二次付费。
+- **开发者核验**：在 App Store 搜索 `Shadowrocket` 时，请务必核对开发者名称为 **Shadow Launch Technology Limited**，警惕山寨同名免费广告软件。
+- **账号安全底线**：切勿轻信“免费共享账号下载”的诱惑而在手机「设置」顶部登录陌生 iCloud，正确做法是使用自己注册的个人外区 Apple ID 在 App Store 内登录购买下载，下载完成后切回日常常用商店账号即可，已安装的软件可正常使用。
+
+## 首次启动与网络权限授权
+
+安装完成后打开 Shadowrocket，先不要急着点连接。首次开启顶部状态开关时，iOS 系统会弹出安全提示：“Shadowrocket 想添加 VPN 配置”，此时点击 **「允许」** 并通过面容 ID（Face ID）或锁屏密码确认授权。
+
+需注意：iOS 系统底层在同一时间**仅允许激活一个 VPN 配置文件**。如果你同时使用了公司内网 VPN 或其他广告拦截类 VPN 工具，开启小火箭时另一方会自动断开，属于苹果系统的正常机制。
+
+## 订阅链接导入与节点管理
+
+完成准备后，通过订阅链接将机场节点列表导入小火箭：
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="Shadowrocket 订阅链接粘贴与一键导入操作流程图" loading="lazy" />
+
+1. **手动复制导入**：在 Safari 登录机场面板，复制通用订阅（或 Shadowrocket 专用）链接。打开小火箭点击右上角 `+` 号，类型（Type）选择 **`Subscribe`**，在 URL 栏粘贴链接，备注（Remarks）可填品牌名称，点击右上角「完成」。
+2. **定时自动更新**：进入底部「设置 -> 订阅」，建议开启「打开时更新」与「自动后台更新」，这样每次服务商增减节点或调整入口时，小火箭都会自动同步最新列表。
+3. **节点测速与管理**：回到首页，点击节点列表下方的 **「连通性测试」**。系统会自动依次对节点发起延迟测试，显示具体毫秒数即代表握手正常，显示 `Timeout` 则不可用。点击某个低延迟节点使其左侧出现圆点选中，再打开首页最上方的连接开关即可联网。
+
+## 全局代理与规则代理
+
+在 Shadowrocket 首页中部的 **「全局路由（Global Routing）」** 选项中，提供「配置（Config）」「代理（Proxy）」「直连（Direct）」「场景（Scene）」四种模式：
+
+<img src="/images/tutorials/rule-routing-flow.svg" alt="Shadowrocket 配置模式与全局代理模式分流区别示意图" loading="lazy" />
+
+- **配置（推荐日常使用）**：严格依照本地激活的配置文件规则运行——国内主流应用、银行 App、本地服务自动走直连，海外网页、AI 工具与流媒体走代理节点，兼顾响应速度与省流省电。
+- **代理（即全局模式）**：除私有局域网外所有请求强行通过当前选中节点转发。日常不建议长期开启，仅在怀疑某个冷门海外站点被规则误判直连时临时切换测试。
+- **直连**：所有请求绕过代理节点直接走本地网络，相当于暂停代理但保留本地规则拦截。
+
+## DNS 设置与本地配置备份
+
+进入底部 **「配置（Config）」** 标签页，可以看到当前激活的配置文件（首次安装可使用默认 `default.conf`，也可按需导入正规开源社区维护的规则配置）。
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="Shadowrocket DNS 加密解析与本地配置规则工作流程" loading="lazy" />
+
+- **DNS 设置**：点击首页或「设置 -> DNS」，日常保持默认系统分流或配置加密 DoH（例如在配置中启用系统 DNS 处理国内域名、代理隧道转发海外解析），可减少切换 Wi-Fi 与 5G 时出现的网页首包卡顿。
+- **配置备份**：如果你花费时间整理了本地规则、模块或自建节点，建议进入「设置 -> iCloud」开启配置云端同步，或定期在配置列表左滑导出 `.conf` 文件保存至「文件（iCloud 云盘）」中，避免误删或换机时丢失规则。
+
+## 按需连接与电池、网络使用注意事项
+
+小火箭提供了非常实用的 **「按需连接（On Demand）」** 功能（位于「设置 -> 按需连接」）。你可以设置“仅在连接公司或家庭以外的未知 Wi-Fi 时自动开启”，或者“在特定家庭 Wi-Fi 下自动保持开启/断开”，实现无感切换。
+
+在移动设备续航与网络稳定性方面，建议注意三点：
+
+1. **避免高频后台自动测速**：不要把节点自动测速或后台订阅更新频率设得过短，频繁唤醒网络接口会明显增加 iPhone 待机耗电。
+2. **开启网络切换自适应**：若经常从室内 Wi-Fi 走出切换到 5G 蜂窝网络，可在「设置」中核对相关连接重置选项，防止基站切换后出现短时假连接（界面显示已连但网页转圈），必要时手动重拨一次顶部开关即可。
+3. **关闭手机低电量模式限制**：开启系统低电量模式时，iOS 会收紧后台 NetworkExtension 的资源调度，长视频或大型文件传输期间建议保持电量充足。
+
+## 连接失败处理流程
+
+当 Shadowrocket 开关已打开却无法访问海外网页时，切忌反复卸载重装（重新安装若未提前备份本地规则会导致配置丢失），按以下四步顺序定位最为高效：
+
+<img src="/images/tutorials/troubleshooting-4step.svg" alt="Shadowrocket iOS 连接异常四步排查流程图" loading="lazy" />
+
+1. **确认全局路由**：检查首页「全局路由」是否被误触成了「直连（Direct）」，将其改回「配置（Config）」。如果是某一个冷门海外站点在「配置」模式下打不开，可临时切换为「代理（Proxy）」验证一次，若切到「代理」后立即打开，说明该域名遗漏在了本地分流规则外，可在规则列表手工追加一条 `DOMAIN-SUFFIX` 规则。
+2. **重测连通性与切换网络**：点击「连通性测试」，确认当前选中的节点并非 `Timeout` 状态；尝试关闭 Wi-Fi 仅用 5G 蜂窝测试，排除当前 Wi-Fi 路由器或校园网防火墙对特定端口的拦截。同时检查「设置 -> 服务器 -> 测速方法」是否为标准的 `CONNECT` 或 `HTTP`，避免使用了被部分节点禁用的 ICMP 方式误判超时。
+3. **刷新订阅与核对套餐**：前往服务商官网检查流量是否用尽或套餐到期，手动左滑订阅执行一次更新。若直接刷新订阅报 `Connection timed out`，可先选中一个还能连通的备用节点并开启小火箭开关，再执行更新订阅操作，或者向服务商索取最新备用订阅域名。
+4. **重启系统 VPN 开关与校准时间**：如果 iOS 状态栏未出现 `VPN` 图标，关闭小火箭开关等待 3 秒后重新开启，或前往 iPhone「设置 -> 通用 -> VPN 与设备管理」确认当前激活的是 Shadowrocket 配置。同时进入「设置 -> 通用 -> 日期与时间」确认「自动设置」处于开启状态，防止本地系统时间偏差造成 VLESS/TLS 握手失败。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [Stash iOS 配置教程](/guides/ios-stash-guide/)
+- [Surge iOS 配置教程](/guides/ios-surge-guide/)
+- [Quantumult X 配置教程](/guides/ios-quantumult-x-guide/)
+
+**iOS 专题与通用排错：**
+- [Shadowrocket 小火箭专题教程](/tutorials/shadowrocket/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [ChatGPT 使用与网络配置教程](/tutorials/ai-tools/chatgpt/)
+- [Claude 使用与网络配置教程](/tutorials/ai-tools/claude/)
+
+**网络基础知识：**
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+- [VLESS 协议与边缘节点线路核验文章](/articles/bianyuanjiedian-vless-line-verify/)
+
+**相关机场品牌档案：**
+- [闪电鼠机场资料档案（8元起步 · IEPL+内网专线 · VLESS）](/brands/shandianshu/)

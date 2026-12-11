@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-label="Android 分应用代理与后台防断流配置示意图">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect width="880" height="340" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" font-size="19" font-weight="800" fill="#0f172a">Android 分应用代理与后台防断流配置示意图</text>
+  <text x="32" y="62" font-size="13" fill="#64748b">利用 Per-app Proxy 让国产应用直连，并配置电池无限制避免息屏断网</text>
+  
+  <line x1="222" y1="192" x2="248" y2="192" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+
+  <line x1="440" y1="192" x2="466" y2="192" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+
+  <line x1="658" y1="192" x2="684" y2="192" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)"/>
+  
+  
+  <g>
+    <rect x="32" y="100" width="190" height="185" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+    <text x="127" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">1. APK 架构与来源</text>
+    <text x="127" y="158" text-anchor="middle" font-size="12.5" fill="#475569">主流设备选 arm64-v8a</text>
+    <text x="127" y="178" text-anchor="middle" font-size="12.5" fill="#475569">仅从 GitHub Releases</text>
+    <text x="127" y="198" text-anchor="middle" font-size="12.5" fill="#475569">或官方 Google Play 获取</text>
+    <text x="127" y="218" text-anchor="middle" font-size="12.5" fill="#475569">切勿安装第三方仿冒包</text>
+  </g>
+
+  <g>
+    <rect x="250" y="100" width="190" height="185" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="2"/>
+    <text x="345" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">2. 分应用代理白名单</text>
+    <text x="345" y="158" text-anchor="middle" font-size="12.5" fill="#475569">绕过银行/支付/微信等</text>
+    <text x="345" y="178" text-anchor="middle" font-size="12.5" fill="#475569">本地高频国产 App</text>
+    <text x="345" y="198" text-anchor="middle" font-size="12.5" fill="#475569">仅让浏览器与海外工具</text>
+    <text x="345" y="218" text-anchor="middle" font-size="12.5" fill="#475569">通过 VpnService 隧道</text>
+  </g>
+
+  <g>
+    <rect x="468" y="100" width="190" height="185" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+    <text x="563" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">3. 电池与后台保活</text>
+    <text x="563" y="158" text-anchor="middle" font-size="12.5" fill="#475569">应用电池设为「无限制」</text>
+    <text x="563" y="178" text-anchor="middle" font-size="12.5" fill="#475569">开启允许后台高耗电</text>
+    <text x="563" y="198" text-anchor="middle" font-size="12.5" fill="#475569">在多任务栏锁定卡片</text>
+    <text x="563" y="218" text-anchor="middle" font-size="12.5" fill="#475569">保留常驻通知栏提示</text>
+  </g>
+
+  <g>
+    <rect x="686" y="100" width="162" height="185" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="767" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">4. IPv6 与 DNS 兼容</text>
+    <text x="767" y="158" text-anchor="middle" font-size="12.5" fill="#475569">部分移动网络 IPv6</text>
+    <text x="767" y="178" text-anchor="middle" font-size="12.5" fill="#475569">不支持代理转发时</text>
+    <text x="767" y="198" text-anchor="middle" font-size="12.5" fill="#475569">可先关闭客户端 IPv6</text>
+    <text x="767" y="218" text-anchor="middle" font-size="12.5" fill="#475569">优先验证 IPv4 连通</text>
+  </g>
+</svg>

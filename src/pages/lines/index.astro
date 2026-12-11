@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout
+  title="线路分析：IEPL专线、BGP中转与CN2架构解析 - 梯子TOP"
+  description="深入解析常见机场网络线路架构、传输协议与晚高峰拥塞成因。"
+>
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <Breadcrumb items={[{ name: '首页', href: '/' }, { name: '线路分析', href: '/lines/' }]} />
+
+    <header class="mb-8">
+      <h1 class="text-3xl font-extrabold text-[var(--text-primary)]">线路架构分析</h1>
+      <p class="mt-2 max-w-3xl text-base text-[var(--text-secondary)]">
+        从 BGP 多线入口到 IEPL/IPLC 跨境专线，系统梳理网络传输质量的核心影响因素。
+      </p>
+    </header>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      {
+        articles.map((article) => (
+          <ArticleCard
+            title={article.data.title}
+            description={article.data.description}
+            href={`/articles/${article.id}/`}
+            category={article.data.category}
+            pubDate={article.data.pubDate}
+            tags={article.data.tags}
+          />
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

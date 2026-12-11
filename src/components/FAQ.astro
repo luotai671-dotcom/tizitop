@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: FaqItem[];
+  title?: string;
+}
+
+const { items, title = '常见问题解答' } = Astro.props;
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+
+{
+  items.length > 0 && (
+    <section class="mt-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+      <h2 class="mb-4 flex items-center gap-2 text-xl font-bold">
+        <Icon name="help-circle" size={20} class="text-[var(--color-accent-500)]" />
+        <span>{title}</span>
+      </h2>
+      <div class="divide-y divide-[var(--border-subtle)]">
+        {items.map((item) => (
+          <details class="group py-3.5 first:pt-1 last:pb-1">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-[var(--text-primary)] hover:text-[var(--color-accent-500)]">
+              <span>{item.question}</span>
+              <Icon
+                name="chevron-down"
+                size={18}
+                class="shrink-0 text-[var(--text-muted)] transition-transform duration-200 group-open:rotate-180"
+              />
+            </summary>
+            <p class="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">{item.answer}</p>
+          </details>
+        ))}
+      </div>
+      <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+    </section>
+  )
+}

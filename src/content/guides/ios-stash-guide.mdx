@@ -1,0 +1,111 @@
+---
+title: "Stash iOS 配置教程（Clash YAML 兼容、iCloud 同步与分流）"
+description: "详解 iOS 版 Stash 的外区 App Store 付费获取、Clash 订阅导入、策略组测速、DNS 与 Override 覆写、按需连接及省电排错指南。"
+primaryKeyword: "Stash iOS教程"
+secondaryKeywords: ["Stash配置教程", "iOS Clash客户端", "Stash规则分流"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["iOS", "Stash", "Clash", "iCloud同步"]
+difficulty: "入门"
+estimatedMinutes: 10
+coverImage: "/images/tutorials/ios-store-vpn-flow.svg"
+coverAlt: "Stash iOS 正版商店获取与 VPN 网络权限授权流程"
+faqs:
+  - question: "Stash iOS 是免费软件吗？可以在国内 App Store 下载吗？"
+    answer: "Stash 是商业付费应用，目前仅在非中国大陆区 Apple App Store 发售，没有官方免费版或国内区上架版本。具体售价请以对应外区 App Store 实时页面显示为准。"
+  - question: "Stash 和 Shadowrocket 在 iPhone 上应该怎么选？"
+    answer: "如果你在 Windows 或 macOS 上已经使用 Clash Verge Rev / Mihomo Party，希望直接沿用同一套 Clash YAML 订阅与策略组逻辑并享受 iCloud 同步，Stash 更顺手；如果习惯极简通用订阅与模块，Shadowrocket 上手更快。"
+  - question: "为什么往 Stash 里粘贴机场的 V2Ray 链接会提示解析失败？"
+    answer: "Stash 专为 Clash YAML 配置格式打造，不支持直接导入纯 Base64/URI 节点链接。请在机场后台复制「Clash 订阅」专用链接后再进行下载导入。"
+---
+
+## 软件介绍
+
+Stash 是面向 Apple 生态打造的原生网络代理客户端，在 iOS 平台上以“全面兼容 Clash 配置文件生态”而著称。相比传统需要手动折腾分流模块的客户端，Stash 允许手机端直接下载与桌面端（Clash Verge Rev / Mihomo Party / Stash macOS）完全一致的 YAML 订阅配置，原汁原味地保留服务商预设的策略组（如 `url-test` 自动择优、`fallback` 故障切换、AI 专用组与流媒体分组）。
+
+对于注重界面美观度、实时请求抓包观测以及希望在 iPhone、iPad、Mac 之间无缝同步配置的用户来说，Stash 提供了非常现代化的操作体验与优秀的原生能耗控制。
+
+## App 获取方式及官方来源核验
+
+<img src="/images/tutorials/ios-store-vpn-flow.svg" alt="Stash iOS 外区 App Store 付费获取与系统安全边界" loading="lazy" />
+
+- **上架地区与付费模式**：Stash 仅在**非中国大陆区 App Store**（如美区、港区、日区等）上架，属于**商业付费软件**。请使用个人注册的外区 Apple ID 在 App Store 内登录购买下载。
+- **严防账号与盗版风险**：切勿为了省钱而在手机「系统设置 -> Apple ID」登录陌生人共享账号，也不要使用任何来历不明的第三方企业证书重签安装包，以免导致设备被锁或订阅链接泄露。
+
+## 网络权限与首次启动授权
+
+安装完毕打开 Stash 后，首次点击首页的大开关按钮启动代理时，iOS 会弹出“Stash 想要添加 VPN 配置”的授权请求。点击「允许」并验证面容 ID 或设备密码即可完成 NetworkExtension 系统接口授权。授权完成后，在系统控制中心或设置顶栏看到 `VPN` 标识，即代表网络扩展已就绪。
+
+## 订阅链接导入与节点管理
+
+Stash 的核心优势在于对 Clash YAML 订阅的原生支持：
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="Stash iOS Clash YAML 订阅链接导入与定时更新流程" loading="lazy" />
+
+1. 打开机场用户面板，找到并复制 **Clash / Mihomo 订阅链接**（切勿复制 V2Ray 通用格式）。
+2. 打开 Stash 首页，点击顶部的配置文件名称卡片，选择 **「从 URL 下载（Download from URL）」**。
+3. 粘贴订阅链接并确认下载，Stash 会即时解析 YAML 结构并验证格式合法性；若机场支持下发流量统计头信息，首页还会自动展示剩余流量与套餐到期日。
+4. 进入 **「策略（Policy）」** 面板即可查看所有策略组。点击策略组右侧的测速按钮，Stash 会并发测量当前组内节点的延迟并排序；若使用 `url-test` 自动选择组，系统会在后台按设定周期择优切换，但使用对话类 AI 工具时建议绑定固定地区策略组。
+
+## 全局代理与规则代理
+
+在 Stash 首页或策略面板中，可随时切换出站工作模式：
+
+<img src="/images/tutorials/rule-routing-flow.svg" alt="Stash iOS 规则模式与全局代理模式路由区别图" loading="lazy" />
+
+- **规则模式（Rule，日常必选）**：严格按 YAML 中的 `rules` 列表自上而下匹配，国内常用软件与银行 App 直连不耗费机场流量，海外域名走对应策略组。
+- **全局代理（Global）**：强制所有非局域网流量经过单一指定节点，仅建议在排查某网站是否漏出规则时临时切换验证。
+- **直连模式（Direct）**：保持代理架构开启但所有流量直连，方便临时验证本地宽带表现。
+
+## DNS 设置与 Override 覆写
+
+Stash 内置了清晰的 DNS 管理面板并支持加密 DoH / DoT 与 Fake-IP 解析模式。如果机场订阅中某个新域名尚未收录，或者你想为特定服务指定专属 DNS，**无需直接修改每次更新都会被覆盖的原配置文件**，而是利用 Stash 的 **「覆写（Override）」** 功能：
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="Stash iOS DNS 分流与 Override 覆写规则加载顺序" loading="lazy" />
+
+只需创建一个轻量覆写模块，在其中声明额外的 `rules`（例如前置一条指定某个 AI 工具或科研站点走特定策略组的规则）或 `dns` 参数并启用，每次订阅自动更新拉取新节点后，你的个性化规则依然会自动叠加生效。如果在使用公司内部办公 App 或访问家庭路由器管理页时发现无法连通，同样可以通过 Override 将内网私有网段与 `.local` 域名加入 `fake-ip-filter` 排除名单，使内网解析恢复真实 IP 地址。
+
+## 按需连接与配置备份
+
+- **按需连接（On Demand）**：进入 Stash 设置中的「按需连接」选项，可根据当前的网络环境实现自动化调度。例如你可以设定“当手机连接到家里或公司受信任的特定 Wi-Fi SSID 时自动挂起或断开（若路由器已统一配置网关），而切换到蜂窝网络或公共 Wi-Fi 时自动开启”，既减少手动开关次数，又能让出门在外的流量无缝进入保护状态。
+- **配置备份**：Stash 原生深度集成 **iCloud Drive 同步**。只要在苹果系统「设置 -> Apple ID -> iCloud」中允许 Stash 访问 iCloud 云盘，你的订阅配置文件、Override 覆写脚本与偏好设置就会自动加密备份至个人 iCloud 空间，在 iPad 或更换新 iPhone 后登录同一 Apple ID 即可即时恢复。此外，也建议偶尔在配置详情页手动导出备份一份 `.yaml` 文件存放在「文件」应用中作为本地双保险。
+
+## 电池及网络使用注意事项
+
+为了在 iPhone 日常外出使用时兼顾连通稳定性与电池续航，建议重点关注三点日常细节：
+
+1. **合理设置订阅更新与测速间隔**：将自动更新间隔保持在 `12` 或 `24` 小时即可，避免过于频繁地后台拉取配置与批量测速消耗电量；策略组中的 `url-test` 测速周期也不宜设得过短，默认 `300` 秒以上最为省电。
+2. **善用「请求（Requests）」面板定位问题**：如果发现某个国产 App 加载图片变慢或耗流异常，打开 Stash 的「请求」记录查看该 App 的请求域名究竟命中了 `DIRECT` 还是 `Proxy`，若误走代理可通过 Override 将其设为直连。
+3. **5G 与 Wi-Fi 切换**：在电梯、地下车库或高铁等弱网环境信号重连后，若个别长连接短暂卡住，下拉刷新或在首页快速重拨一次开关即可清理失效 TCP 会话。
+
+## 连接失败处理
+
+当 Stash 连接后无法上网时，按四步顺序检查：先确认首页处于「规则模式」而非「直连模式」；再打开「策略」面板对节点重新测速，确认选中节点未超时；接着登录服务商面板核对套餐剩余流量和有效期，并手动刷新一次 YAML 订阅（若当前网络阻断订阅域名，可先借用尚可连通的节点刷新）；最后检查手机「设置 -> 通用 -> VPN 与设备管理」中是否有其他 VPN 工具抢占了连接权限，并核对系统时间是否设为自动同步。
+
+如果上述四步均正常但个别 App 依然报错，可以打开 Stash 的「请求」页面搜索该 App 的核心域名，观察是否因为机场下发规则缺少该域名而误走了 `DIRECT` 直连，或是因为某条覆写规则写法有误导致解析失败；必要时可先停用所有自定义 Override 覆写模块，仅保留机场原始配置文件测试基础连通性。同时建议关闭非必要的第三方公共测试规则，保持配置简洁稳定，更能发挥 Stash 原生低功耗的优势，延长外出时的手机续航表现，并确保在多台苹果设备间切换时始终保持一致稳定的分流体验，这也是原生 Swift 客户端在长期日常使用中值得信赖的核心原因，尤其适合对电量与界面响应有较高要求的用户。
+
+<img src="/images/tutorials/troubleshooting-4step.svg" alt="Stash iOS 连接异常四步排查流程图" loading="lazy" />
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [Shadowrocket 小火箭完整使用教程](/guides/ios-shadowrocket-guide/)
+- [Surge iOS 配置教程](/guides/ios-surge-guide/)
+- [Quantumult X 配置教程](/guides/ios-quantumult-x-guide/)
+
+**同生态桌面端与排错：**
+- [Stash 客户端配置教程（macOS）](/guides/macos-stash-guide/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [Perplexity AI 搜索连接诊断指南](/tutorials/ai-tools/perplexity/)
+- [Grok 使用与网络配置教程](/tutorials/ai-tools/grok/)
+
+**网络基础知识：**
+- [Clash 系列与 Mihomo 内核专题教程](/tutorials/clash/)
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+
+**相关机场品牌档案：**
+- [大佬云机场资料档案（8元起步 · IEPL · VLESS）](/brands/dalaoyun/)

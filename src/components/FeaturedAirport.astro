@@ -1,0 +1,102 @@
+---
+import Icon from './Icon.astro';
+import { getFeaturedService } from '../lib/services';
+
+const featured = getFeaturedService();
+---
+
+<section
+  aria-label="主推品牌展示"
+  class="rounded-2xl border-2 border-[#1D6FF2] bg-gradient-to-br from-[#0B1F3A] via-[#0F2A4D] to-[#102A4C] p-6 text-white shadow-lg sm:p-8"
+>
+  <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+    <div class="space-y-3 lg:max-w-2xl">
+      <div class="flex flex-wrap items-center gap-2.5 text-xs">
+        <span class="inline-flex items-center gap-1 rounded-full bg-[#1D6FF2] px-3 py-1 font-bold text-white">
+          <Icon name="star" size={13} />
+          <span>排名第 {featured.rank} · 唯一主推合作展示品牌</span>
+        </span>
+        <span class="rounded-full border border-slate-500/50 bg-[#08172C] px-3 py-1 text-slate-300">
+          {featured.dataStatus}
+        </span>
+      </div>
+
+      <h3 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+        {featured.name}
+        <span class="ml-2 text-base font-semibold text-[#60A5FA]">{featured.startingPrice}</span>
+      </h3>
+
+      <p class="text-sm leading-relaxed text-slate-200 sm:text-base">{featured.description}</p>
+
+      <div class="flex flex-wrap gap-2 pt-1 text-xs">
+        <span class="rounded-md bg-[#163661] px-2.5 py-1 font-medium text-slate-100">
+          线路：{featured.lineType}
+        </span>
+        <span class="rounded-md bg-[#163661] px-2.5 py-1 font-medium text-slate-100">
+          协议：{featured.protocol}
+        </span>
+        <button
+          type="button"
+          data-copy-coupon={featured.couponCode}
+          class="copy-coupon-btn inline-flex items-center gap-1.5 rounded-md border border-[#468EFF]/60 bg-[#08172C] px-2.5 py-1 font-mono font-semibold text-[#93C5FD] transition-colors hover:bg-[#1D6FF2] hover:text-white"
+          title="点击复制优惠码"
+        >
+          <Icon name="tag" size={13} />
+          <span>优惠码：{featured.couponCode}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex shrink-0 flex-col gap-2.5 sm:flex-row lg:flex-col">
+      <a
+        href={featured.officialUrl}
+        target="_blank"
+        rel="nofollow sponsored noopener noreferrer"
+        class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1D6FF2] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#1458cc]"
+      >
+        <span>访问{featured.name}官网</span>
+        <Icon name="external-link" size={15} />
+      </a>
+      <div class="grid grid-cols-2 gap-2">
+        <a
+          href={featured.profileUrl}
+          class="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-500/60 bg-[#102A4C] px-3 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-[#468EFF]"
+        >
+          <span>品牌档案</span>
+        </a>
+        <a
+          href={featured.reviewUrl}
+          class="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-500/60 bg-[#102A4C] px-3 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-[#468EFF]"
+        >
+          <span>深度测评</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-4 border-t border-slate-700/70 pt-3 text-[11px] text-slate-400">
+    商业合作提示：本展示位含合作推广链接（<code>rel="nofollow sponsored"</code>），排名为站点固定展示顺序，非第三方客观测速排名；最近核对日期：{featured.lastVerified}。
+  </p>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy-coupon-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.dataset.copyCoupon;
+      if (!code || code === '未提供') return;
+      try {
+        await navigator.clipboard.writeText(code);
+        const span = btn.querySelector('span');
+        if (span) {
+          const orig = span.textContent;
+          span.textContent = `已复制：${code}`;
+          setTimeout(() => {
+            span.textContent = orig;
+          }, 1800);
+        }
+      } catch {
+        // Fallback if clipboard API unavailable under file://
+      }
+    });
+  });
+</script>

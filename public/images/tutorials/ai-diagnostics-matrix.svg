@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-label="AI 工具常见访问异常归因与合规排查矩阵">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect width="880" height="340" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" font-size="19" font-weight="800" fill="#0f172a">AI 工具常见访问异常归因与合规排查矩阵</text>
+  <text x="32" y="62" font-size="13" fill="#64748b">区分本地代理链路问题、出口地区支持限制与官方云端算力排队</text>
+  
+  
+  <g>
+    <rect x="32" y="100" width="255" height="185" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+    <text x="159.5" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">1. 编辑器/客户端超时</text>
+    <text x="159.5" y="158" text-anchor="middle" font-size="12.5" fill="#475569">症状：浏览器通但 IDE 报错</text>
+    <text x="159.5" y="178" text-anchor="middle" font-size="12.5" fill="#475569">原因：后台进程未走系统代理</text>
+    <text x="159.5" y="198" text-anchor="middle" font-size="12.5" fill="#475569">或 HTTP/2 长连接兼容性异常</text>
+    <text x="159.5" y="218" text-anchor="middle" font-size="12.5" fill="#475569">排查：开 TUN / 勾选 Disable HTTP/2</text>
+  </g>
+
+  <g>
+    <rect x="312" y="100" width="255" height="185" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+    <text x="439.5" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">2. 提示地区不可用 / 验证循环</text>
+    <text x="439.5" y="158" text-anchor="middle" font-size="12.5" fill="#475569">症状：Not available / Access denied</text>
+    <text x="439.5" y="178" text-anchor="middle" font-size="12.5" fill="#475569">原因：出口 IP 不在官方支持区</text>
+    <text x="439.5" y="198" text-anchor="middle" font-size="12.5" fill="#475569">或共享出口触发风控拦截</text>
+    <text x="439.5" y="218" text-anchor="middle" font-size="12.5" fill="#475569">排查：核对官方支持区并换安静节点</text>
+  </g>
+
+  <g>
+    <rect x="592" y="100" width="256" height="185" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="2"/>
+    <text x="720" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">3. 响应缓慢或服务器繁忙</text>
+    <text x="720" y="158" text-anchor="middle" font-size="12.5" fill="#475569">症状：渲染排队 / 服务器繁忙</text>
+    <text x="720" y="178" text-anchor="middle" font-size="12.5" fill="#475569">原因：官方云端 GPU 高峰期拥堵</text>
+    <text x="720" y="198" text-anchor="middle" font-size="12.5" fill="#475569">或媒体素材上传链路丢包</text>
+    <text x="720" y="218" text-anchor="middle" font-size="12.5" fill="#475569">排查：错峰重试或换低丢包上行节点</text>
+  </g>
+</svg>

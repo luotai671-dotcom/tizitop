@@ -1,0 +1,145 @@
+---
+title: "Clash Verge Rev 完整安装与配置教程（Windows 10/11）"
+description: "详解 Windows 平台 Clash Verge Rev 官方来源核验、安装准备、订阅导入、节点测速、系统代理与 Service Mode TUN 模式及 DNS 分流配置。"
+primaryKeyword: "Clash Verge Rev"
+secondaryKeywords: ["Clash Verge Rev安装", "Windows代理配置", "Mihomo客户端"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["Windows", "Clash Verge Rev", "Mihomo", "TUN模式"]
+difficulty: "入门"
+estimatedMinutes: 10
+coverImage: "/images/tutorials/source-verify-flow.svg"
+coverAlt: "Clash Verge Rev 官方下载来源核验流程图"
+faqs:
+  - question: "Clash Verge Rev 与早期停更的 Clash Verge 有什么区别？"
+    answer: "原版 Clash Verge 已由原作者归档停止维护；Clash Verge Rev 是在原项目基础上由社区持续迭代的活跃分支，内置更新的 Mihomo 内核，完整支持 VLESS Reality、Hysteria2 等现代协议与安全修复补丁。"
+  - question: "Clash Verge Rev 需要安装 Service Mode 服务才能上网吗？"
+    answer: "不一定。如果日常只使用浏览器和常规桌面软件，直接开启「系统代理」即可；只有当需要接管命令行终端、WSL2、游戏客户端或不读取系统代理的桌面软件时，才需要安装 Service Mode 以启用 TUN 虚拟网卡。"
+  - question: "为什么导入订阅时提示 Failed to fetch 或超时？"
+    answer: "常见原因有三类：一是复制了非 Clash YAML 格式的订阅链接；二是本地网络拦截了机场订阅域名；三是系统代理处于开启状态但当前无可用节点，导致客户端通过死节点去拉取新订阅。"
+---
+
+## 软件介绍
+
+Clash Verge Rev 是目前 Windows 桌面端生态中兼具轻量化与高扩展性的开源代理客户端。它前端基于 Tauri 框架与 WebView2 渲染，相比早期采用 Electron 的传统桌面工具内存占用更低、冷启动速度更快；底层核心则集成了活跃维护的 **Mihomo（原 Clash Meta）** 内核，能够原生解析 VLESS（含 Reality 与 Vision 流控）、VMess、Trojan、Shadowsocks、Hysteria2 与 TUIC 等现代协议。
+
+对于习惯统一使用 Clash YAML 订阅格式的用户而言，Clash Verge Rev 提供了「开箱即用」的图形界面与非破坏性的规则覆写机制。无论是日常网页浏览、海外 AI 工具访问，还是开发者需要的终端全流量接管，都可以在同一套界面中清晰完成切换，因此成为当前 Windows 新装机用户的首选图形客户端之一。
+
+## 官方项目及下载来源核验
+
+在部署任何网络代理软件前，核实安装包来源是保障系统安全的第一道防线。市面上存在大量仿冒官网与第三方下载站，常在打包程序中添加广告插件或窃取本地配置，因此必须严格遵循官方仓库核验流程。
+
+<img src="/images/tutorials/source-verify-flow.svg" alt="Clash Verge Rev 官方 GitHub 下载来源与 SHA256 校验核验流程图" loading="lazy" />
+
+- **开源托管仓库**：认准 GitHub 组织仓库 `clash-verge-rev/clash-verge-rev`。
+- **商店上架状态**：Clash Verge Rev **未上架 Microsoft Store**，也不存在任何官方付费版本或所谓“中文破解增强版”。
+- **版本核对要点**：进入 Releases 页面后，Windows 10/11 常规 64 位电脑选择 `x64-setup.exe` 安装包（或 `x64_portable.zip` 便携版）；使用骁龙芯片等 ARM64 设备的用户则选择 `arm64-setup.exe`。下载后可使用 PowerShell 的 `Get-FileHash` 命令比对发布页提供的 SHA256 校验值。
+
+## 安装前准备
+
+在双击运行安装程序前，建议完成三项基础环境确认，可以提前规避九成以上的首次安装报错：
+
+1. **确认 WebView2 运行时**：Windows 11 已原生内置 Microsoft Edge WebView2；若使用较早期版本的 Windows 10 精简版，请提前确保 Edge 浏览器或 WebView2 Runtime 处于可用状态，否则软件启动后界面可能呈现空白。
+2. **清理冲突软件**：卸载或彻底退出已停更的旧版 Clash for Windows 及其他同类代理软件，同时关闭浏览器中旧的 SwitchyOmega 代理扩展，防止本地监听端口被抢占或系统代理状态互相覆盖。
+3. **校准系统时间**：右键点击桌面右下角任务栏时间，进入「调整日期和时间」并执行一次「立即同步」。TLS 与 VLESS 协议对本地时钟精度敏感，时间偏差超过 90 秒将直接造成节点握手失败。
+
+## 详细安装步骤
+
+完成准备工作后，按照以下顺序完成安装与目录规划：
+
+1. 双击下载好的 `Clash.Verge_x.x.x_x64-setup.exe` 安装程序。若 Windows Defender SmartScreen 弹出“已保护你的电脑”提示，在确认安装包来自官方 Releases 且哈希一致的前提下，点击「更多信息 -> 仍要运行」。
+2. 在安装向导中选择安装路径。如果使用便携版（Portable）压缩包，切勿将其直接解压到 `C:\Program Files` 等受 UAC 权限保护的系统目录，建议存放在 `D:\Tools\ClashVergeRev` 等普通用户可读写路径中，避免后续无法自动保存配置和 GeoIP 数据库。
+3. 勾选创建桌面快捷方式并点击安装，等待数十秒即可完成。安装完毕后建议先取消「开机自动启动」的默认测试前勾选，待节点与分流全部验证正常后再开启自启。
+
+## 首次启动配置
+
+首次打开 Clash Verge Rev 后，界面默认采用极简分栏布局：左侧为「代理」「订阅」「连接」「规则」「日志」「设置」等核心功能导航，右侧为对应操作区。
+
+建议先点击左侧「设置（Settings）」，逐项检查以下几个基础参数：
+
+- **混合端口（Mixed Port）**：默认为 `7897`（早期版本或部分分支可能为 `7890`）。只要本机没有其他服务占用该端口，保持默认即可；如遇端口冲突提示，可将其修改为任意未占用的高位数端口（如 `7899`）。
+- **语言与主题**：可在界面设置中将语言切换为「简体中文」，并根据个人习惯选择浅色或深色外观主题。
+- **GeoX 数据库自动更新**：保持默认的 GeoIP 与 GeoSite 数据库更新机制，确保国内直连分流规则准确。
+
+## 订阅导入
+
+订阅导入是连接机场节点与本地客户端的关键步骤。导入前需明确区分订阅格式：Clash Verge Rev 原生读取 **Clash / Mihomo YAML** 配置文件，而非纯 V2Ray Base64 节点列表。
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="Clash Verge Rev 订阅格式识别与安全导入流程示意图" loading="lazy" />
+
+1. 登录已购买机场的用户面板，在首页或订阅管理区找到「复制 Clash 订阅」或「一键导入 Clash」。
+2. 若使用复制链接的方式，点击 Clash Verge Rev 左侧「订阅（Profiles）」，在顶部输入框中粘贴完整的订阅 URL，然后点击右侧「导入（Import）」。
+3. 导入成功后下方会出现一张配置文件卡片，显示配置名称、已用流量、总流量与到期时间。**务必用鼠标左键点击一次该卡片**，看到卡片左侧高亮边框且状态变为选中，才算真正激活该配置文件。
+4. 如提示超时，请先检查本地网络是否开启了旧代理，或尝试联系服务商获取备用订阅域名。
+
+## 节点选择
+
+激活配置文件后，点击左侧「代理（Proxies）」进入节点调度面板：
+
+1. 顶部通常展示「规则（Rule）」「全局（Global）」「直连（Direct）」三种出站模式。日常使用请**始终保持「规则（Rule）」模式**，让国内网站和局域网直连，海外请求走代理。
+2. 下方会看到由机场下发的策略组（例如 `节点选择`、`自动选择`、`AI专用`、`流媒体` 等）。展开主策略组后，可点击右上角测速图标（小闪电图标）对所有节点执行延迟测试。
+3. 需注意：测速显示的毫秒数（如 `68ms`）代表本地到节点入口的 TCP/HTTP 响应耗时，适合用来剔除 `Timeout` 失效节点，但并不等同于实际下载带宽。遇到晚高峰卡顿时，可手动在几个低延迟节点之间切换对比实际网页加载速度。
+
+## 系统代理设置
+
+对于 Chrome、Edge、Firefox 浏览器以及大多数日常办公软件，仅启用「系统代理（System Proxy）」即可满足联网需求：
+
+- 在左侧「设置」或首页快捷开关中打开「系统代理」。此时软件会自动修改 Windows 注册表中的代理设置，将 HTTP/HTTPS 请求指向 `127.0.0.1:7897`。
+- **关键注意事项**：如果准备关闭电脑、卸载软件或直接强行结束进程，请先在软件内手动关闭「系统代理」开关，或者使用菜单「退出」。若软件异常崩溃退出导致系统代理残留，打开 Windows「设置 -> 网络和 Internet -> 代理」，关闭「使用代理服务器」即可立即恢复常规直连上网。
+
+## TUN 模式说明
+
+当你需要使用命令行终端（PowerShell、Git、npm、pip）、WSL2 子系统、Docker 或者像 Cursor、Windsurf 这样自身部分进程不读取 Windows 系统代理的桌面工具时，就需要启用 **TUN 模式（虚拟网卡模式）**。
+
+<img src="/images/tutorials/system-proxy-vs-tun.svg" alt="Windows 系统代理模式与 TUN 虚拟网卡模式工作原理对比图" loading="lazy" />
+
+1. 进入左侧「设置」，找到「服务模式（Service Mode）」右侧的管理按钮，点击安装后台系统服务（会弹出 Windows UAC 管理员确认框，点击「是」授权安装）。
+2. 当 Service Mode 状态图标变为绿色可用后，即可在设置中直接开启「TUN 模式」开关。
+3. 启用 TUN 后，Clash Verge Rev 会在系统中创建一个名为 `Meta` 或类似名称的虚拟网卡，在网络三层拦截所有 IP 数据包。此时即使不开启「系统代理」，终端与桌面 IDE 也能顺利走规则分流。日常仅浏览网页时可关闭 TUN 以降低系统转发开销，开发或 CLI 场景按需开启即可。
+
+## DNS 配置说明
+
+正确的 DNS 设置是防止访问海外服务超时和避免 DNS 泄漏的核心。Clash Verge Rev 内置的 Mihomo 内核默认已采用分流 DNS 策略：国内域名交由阿里或腾讯等可信本地 DNS 解析以保证国内 CDN 调度速度；海外域名则通过加密 DoH/DoT 或 Fake-IP 机制处理，避免本地网络 DNS 污染导致连接错误地址。
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="代理环境 DNS 分流解析与 Fake-IP 内网保护流程图" loading="lazy" />
+
+如果在使用公司内网系统、NAS 或局域网本地开发域名（如 `*.local`、`*.lan`）时发现 TUN 模式下无法访问，可在配置的覆写（Merge）设置中将对应内网后缀加入 `fake-ip-filter` 过滤列表，让内网域名恢复真实内网 IP 解析。
+
+## 常见问题
+
+在实际使用中，新手最容易混淆的两个概念是「延迟测速数字」和「规则/全局模式切换」。首先，测速显示超时并不一定代表机场跑路，也可能是本地时间未同步、订阅未更新或测速 URL 被当前出口短暂屏蔽，应结合日志面板的具体报错信息判断。其次，除非排查特定冷门网站是否遗漏在直连规则里，否则不要长期停留在「全局（Global）」模式，否则国内网银、视频网站与工作系统都会被迫绕行海外节点，既慢又白白消耗套餐流量。
+
+## 完整排错流程
+
+当开启 Clash Verge Rev 后发现网页无法打开或节点全红时，建议严格按照四步定位法逐层排查：
+
+<img src="/images/tutorials/troubleshooting-4step.svg" alt="Windows Clash Verge Rev 四步网络故障定位流程图" loading="lazy" />
+
+1. **检查基础网络与时间**：先关闭系统代理与 TUN，确认本机直连国内网站正常；同时在 Windows 时间设置中点击「立即同步」。
+2. **排查端口与双开冲突**：在「日志（Logs）」页面观察是否有 `bind: address already in use` 报错，若存在则更改混合端口或关闭残留代理软件。
+3. **验证订阅与节点连通性**：登录服务商官网确认套餐未到期且仍有剩余流量，点击订阅卡片右侧的刷新按钮更新最新节点。
+4. **分场景对照测试**：浏览器开无痕模式测试以排除扩展缓存干扰；临时将模式切为「全局」测试目标站点，若全局可通而规则不通，说明需通过前置覆写规则补充对应域名分流。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [v2rayN 下载安装与订阅配置教程](/guides/v2rayn-windows-guide/)
+- [Mihomo Party 使用教程](/guides/mihomo-party-windows-guide/)
+- [Windows 系统代理与 TUN 模式配置教程](/guides/windows-system-proxy-tun-guide/)
+
+**Windows 系统故障排查：**
+- [Windows 代理连接失败排查教程](/guides/windows-proxy-troubleshooting-guide/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [ChatGPT 使用与网络配置教程](/tutorials/ai-tools/chatgpt/)
+- [Cursor AI 编辑器联网排错指南](/tutorials/ai-tools/cursor/)
+
+**网络基础知识：**
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+- [Clash 系列与 Mihomo 内核专题教程](/tutorials/clash/)
+
+**相关机场品牌档案：**
+- [闪电鼠机场资料档案（8元起步 · IEPL+内网专线 · VLESS）](/brands/shandianshu/)

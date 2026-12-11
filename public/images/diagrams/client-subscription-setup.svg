@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 280" fill="none">
+  <rect width="800" height="280" rx="16" fill="#0B1F3A"/>
+  <text x="36" y="44" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="18" font-weight="700">客户端订阅导入与安全分流配置流程图</text>
+  <text x="36" y="68" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12">适用于 Clash Verge Rev / v2rayN / Shadowrocket 等主流开源与正版客户端</text>
+
+  <rect x="36" y="102" width="160" height="96" rx="10" fill="#102A4C" stroke="#2B82FF" stroke-width="1.5"/>
+  <text x="116" y="132" text-anchor="middle" fill="#60A5FA" font-family="monospace" font-size="12">01 · 官方下载</text>
+  <text x="116" y="154" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">安装正版客户端</text>
+  <text x="116" y="176" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">GitHub / 外区商店</text>
+
+  <path d="M196 150H226" stroke="#468EFF" stroke-width="2"/>
+  <polygon points="226,145 234,150 226,155" fill="#468EFF"/>
+
+  <rect x="234" y="102" width="160" height="96" rx="10" fill="#102A4C" stroke="#2B82FF" stroke-width="1.5"/>
+  <text x="314" y="132" text-anchor="middle" fill="#60A5FA" font-family="monospace" font-size="12">02 · 粘贴链接</text>
+  <text x="314" y="154" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">导入并更新订阅</text>
+  <text x="314" y="176" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">勿泄订阅 Token</text>
+
+  <path d="M394 150H424" stroke="#468EFF" stroke-width="2"/>
+  <polygon points="424,145 432,150 424,155" fill="#468EFF"/>
+
+  <rect x="432" y="102" width="160" height="96" rx="10" fill="#0F3A2E" stroke="#22C55E" stroke-width="1.5"/>
+  <text x="512" y="132" text-anchor="middle" fill="#86EFAC" font-family="monospace" font-size="12">03 · 规则分流</text>
+  <text x="512" y="154" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">开启 Rule 模式</text>
+  <text x="512" y="176" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">国内直连 · 海外代理</text>
+
+  <path d="M592 150H622" stroke="#468EFF" stroke-width="2"/>
+  <polygon points="622,145 630,150 622,155" fill="#468EFF"/>
+
+  <rect x="630" y="102" width="134" height="96" rx="10" fill="#102A4C" stroke="#2B82FF" stroke-width="1.5"/>
+  <text x="697" y="132" text-anchor="middle" fill="#60A5FA" font-family="monospace" font-size="12">04 · 核验对时</text>
+  <text x="697" y="154" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">避开高倍率节点</text>
+  <text x="697" y="176" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">开启系统自动对时</text>
+
+  <text x="36" y="242" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">提示：区分协议支持与实际订阅下发格式，具体以品牌控制面板实际提供为准。</text>
+</svg>

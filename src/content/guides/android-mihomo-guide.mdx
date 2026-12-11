@@ -1,0 +1,111 @@
+---
+title: "Android Mihomo 客户端配置教程（Clash 生态、分应用与保活）"
+description: "详述 Android 平台 Mihomo（Clash Meta）生态客户端的仓库维护核验、Clash YAML 订阅导入、VpnService 权限、分应用代理、DNS、IPv6 及防断流。"
+primaryKeyword: "Android Mihomo客户端"
+secondaryKeywords: ["Android Clash教程", "Clash Meta Android", "FlClash教程"]
+pubDate: 2026-12-10
+category: "客户端教程"
+tags: ["Android", "Mihomo", "Clash", "分应用代理"]
+difficulty: "入门"
+estimatedMinutes: 10
+coverImage: "/images/tutorials/android-perapp-battery.svg"
+coverAlt: "Android Mihomo 客户端分应用代理与后台防断流配置示意图"
+faqs:
+  - question: "原版 Clash for Android 和 Clash Meta for Android 现在还能用吗？"
+    answer: "原版 Clash for Android 早已停止维护，原 Clash Meta for Android (CMFA) 主仓库也已归档不再更新。为了支持最新 VLESS Reality、Hysteria2 协议并获得安全修复，Android 用户目前应选择基于 Mihomo 内核且仍在活跃维护的开源分支（如 FlClash 等），下载前务必核实 GitHub 官方仓库状态。"
+  - question: "Android 上使用 Mihomo 客户端耗电会比 v2rayNG 高吗？"
+    answer: "因为 Clash/Mihomo 生态支持庞大的 YAML 规则匹配、策略组定时测速及部分跨平台 UI 框架渲染，待机与后台内存占用通常会略高于纯原生轻量的 v2rayNG；通过关闭非必要的高频自动测速和开启分应用绕过，可以将功耗控制在非常理想的水平。"
+  - question: "为什么导入 Clash 订阅后，策略组里所有节点都显示超时？"
+    answer: "请先校准手机系统时间，然后检查当前所用客户端内置的 Mihomo 内核版本是否过旧（过旧内核无法解析机场下发的新协议参数），并切换手机 5G 网络排除当前 Wi-Fi 防火墙屏蔽。"
+---
+
+## 软件介绍
+
+在桌面端（Windows / macOS）习惯了 Clash Verge Rev 或 Mihomo Party 的用户，换到 Android 手机时通常也希望直接沿用同一套 **Clash YAML 订阅配置** 与熟悉的策略组逻辑（例如自动测速组、AI 专用组与故障转移组）。Android 端的 Mihomo 生态客户端正是为此而生。
+
+通过加载标准的 Mihomo（Clash Meta）核心，这类客户端让手机也能原汁原味地运行复杂的规则分流，同时结合 Android 系统独有的「访问控制列表（分应用代理）」能力，实现比桌面端更精准的按 App 分流控制。
+
+## 官方项目及下载来源核验
+
+由于 Android 端 Clash 生态经历过核心仓库变更，**下载来源与维护状态核验**是本教程最关键的前提：
+
+<img src="/images/tutorials/source-verify-flow.svg" alt="Android Mihomo 客户端官方 GitHub 仓库维护状态核验流程图" loading="lazy" />
+
+- **仓库维护现状**：早期经典的 `ClashForAndroid` 与 `ClashMetaForAndroid` 官方仓库均已归档停更，网络上各种名为“Clash 中文版官网”的站点**全部属于高仿第三方站点**，存在极高的广告或木马风险，切勿直接从搜索引擎广告下载。
+- **合规安全来源**：选择目前在 GitHub 上保持开源活跃维护的 Mihomo 生态客户端（例如采用 Flutter 与 Mihomo 核心的 `chen08209/FlClash` 等活跃开源项目），坚持只从其 GitHub 官方 Releases 下载 `arm64-v8a.apk`，完全免费无广告。
+
+## 安装、VPN 接口权限与初次启动
+
+安装官方 APK 后首次点击首页启动开关时，Android 系统会弹窗提示请求建立 VPN 连接。这是软件通过系统原生 **`VpnService`** 创建虚拟网卡转发流量的合法授权，点击「确定」即可。与所有 Android VPN 应用相同，同一时间只能运行一个代理服务，若手机原本开启了公司内网 VPN，请先断开后再启用 Mihomo 客户端。
+
+## 订阅导入、出站模式与节点调度
+
+<img src="/images/tutorials/subscription-import-flow.svg" alt="Android Mihomo 客户端 Clash YAML 订阅导入与激活流程" loading="lazy" />
+
+1. 登录机场面板，复制 **Clash / Mihomo 订阅链接**。
+2. 进入客户端的 **「配置（Profiles）」** 页面，点击新增配置并选择「从 URL 导入（Import from URL）」，粘贴订阅链接，设置好名称与自动更新周期（建议 24 小时）后保存。
+3. **点击选中刚导入的配置卡片**使其处于激活状态。
+4. 切至 **「代理（Proxies）」** 页面，确认运行模式处于 **「规则（Rule）」** 模式（切勿长期使用全局模式）。展开常用策略组，点击测速按钮筛选低延迟节点；使用 ChatGPT、Claude 等服务时，建议选中对应稳定地区的手动节点。
+
+## 分应用代理（访问控制列表）
+
+<img src="/images/tutorials/android-perapp-battery.svg" alt="Android Mihomo 访问控制列表与电池优化白名单配置示意图" loading="lazy" />
+
+在 Mihomo 客户端的「设置 -> 网络 / VPN 设置」中，找到 **「访问控制列表（Access Control）」**（即分应用代理）：
+
+1. 将模式设为 **「仅绕过已选择应用（Blacklist / Bypass）」**。
+2. 在应用列表中勾选微信、支付宝、本地银行 App、导航、国内视频及外卖软件。配置完成后，这些国内应用将完全绕过 `VpnService` 隧道，不仅能大幅提升国内服务响应速度、降低手机发热，也能彻底避免部分金融 App 误判异常网络环境。
+
+## DNS、规则分流与 IPv6 设置
+
+<img src="/images/tutorials/dns-resolution-flow.svg" alt="Android Mihomo DNS 分流解析与 IPv6 开关排查示意图" loading="lazy" />
+
+- **规则与 DNS**：Mihomo 内核会自动加载机场订阅中的 `rules` 与 `dns` 段落，实现国内外域名自动分流解析与 Fake-IP 加速。如果发现个别国内小众站点被误送入海外代理，可以在客户端内开启覆写规则或检查 GeoSite 数据库是否已更新至最新版；若遇到单位内部系统无法解析，则在覆写或配置过滤中保留内网域名走真实解析。
+- **IPv6 兼容性**：目前三大运营商 4G/5G 移动网络普遍默认下发 IPv6 地址，但不少机场的国内中转入口或部分落地服务器对 IPv6 支持并不完善，容易造成开启代理后网页首包卡顿数秒才加载出来。进入客户端「设置 -> 网络」关闭 **「允许 IPv6（Enable IPv6）」**（或在配置覆写中将 `ipv6` 设为 `false`），往往可以显著提升手机端网页打开响应速度，减少连接超时概率。
+
+## 电池优化与后台保活
+
+Android 端运行 Mihomo 核心由于需要处理复杂的 YAML 规则匹配，比纯单协议工具更容易在内存吃紧时被国产定制系统（如 HyperOS、ColorOS、OriginOS、HarmonyOS）后台清理。为了确保外出导航、即时通讯和 AI 工具不出现息屏几分钟就断网的情况，务必完成三项系统设置：
+
+1. 前往手机「设置 -> 应用管理 -> 找到对应 Mihomo 客户端 -> 电池/省电策略」，设置为 **「无限制 / 允许后台高耗电」**，并同步开启「允许自启动」与「关联启动」开关。
+2. 在系统多任务视图中下拉或长按锁定该应用卡片，避免一键清理后台内存时误杀核心进程；同时保留通知栏常驻运行提示，不要在系统设置中屏蔽该应用的通知权限。
+3. 适当调整客户端内的测速与订阅刷新频率：日常将自动更新订阅设为 24 小时一次，关闭不必要的后台高频自动测速，能有效降低手机待机发热与电池损耗。
+
+## 常见多场景使用建议（AI 工具与流媒体）
+
+在手机端使用 ChatGPT、Claude 或 Gemini 官方客户端时，经常有用户反馈“在电脑上正常，在手机上却偶尔提示地区不可用或对话中断”。这往往是因为在 Android Mihomo 客户端里选中了 `自动选择 (url-test)` 策略组——手机在移动过程中网络延迟波动，策略组可能会自动从日本节点跳到新加坡甚至香港节点，从而引发 AI 平台会话风控或地区不符拦截。正确的做法是在「代理」页面为 AI 相关的策略组手动绑定单一、稳定且属于官方支持地区的节点，同时在「访问控制列表」中确认国产 AI 应用（如 DeepSeek）已被设为直连绕过。
+
+## 常见故障排查
+
+<img src="/images/tutorials/troubleshooting-4step.svg" alt="Android Mihomo 客户端连接失败四步排查流程图" loading="lazy" />
+
+若遇到启动后无法联网，建议按四步顺序逐一排查：
+
+1. **检查日志与语法报错**：打开客户端内置「日志（Logs）」与「连接（Connections）」视图，确认订阅 YAML 没有字段冲突或端口占用错误；若在连接列表看到请求全被标记为 `DIRECT` 却打不开海外站，检查顶部是否误切为了直连模式。
+2. **核对系统时间与节点测速**：确认手机系统时间设为自动网络同步（误差过大会导致 VLESS/TLS 握手失败），并进入「代理」页对当前策略组重新执行一次并发测速，切换至延迟正常的节点。
+3. **5G 与 Wi-Fi 交叉测试**：暂时关闭 Wi-Fi 改用 5G 蜂窝网络验证，若 5G 正常而 Wi-Fi 不通，说明当前局域网或公司防火墙拦截了代理端口。
+4. **刷新订阅与核对套餐**：登录机场面板确认套餐未到期、剩余流量充足且同时在线设备数未超限，手动点击刷新一次订阅同步最新节点入口；若直连刷新超时，先借用可用节点或联系服务商获取备用订阅地址。同时注意定期关注所选开源分支 GitHub 仓库的发布动态，及时升级以获得新协议兼容与安全补丁支持。对于需要跨设备同步习惯的用户，也可通过配置导出功能定期备份本地分流偏好，避免更换手机后重新逐项调整策略与过滤规则，同时也能在系统大版本更新前后快速恢复日常所需的稳定代理配置。
+
+---
+
+### 相关延伸阅读
+
+**同平台其他客户端教程：**
+- [v2rayNG 完整配置教程（Android）](/guides/android-v2rayng-guide/)
+- [NekoBox 使用教程（Android）](/guides/android-nekobox-guide/)
+- [sing-box Android 配置教程](/guides/android-sing-box-guide/)
+
+**全平台与专题参考：**
+- [Clash 系列与 Mihomo 内核专题教程](/tutorials/clash/)
+- [代理网络故障排查四步定位法](/tutorials/troubleshooting/)
+
+**相关 AI 工具教程：**
+- [ChatGPT 使用与网络配置教程](/tutorials/ai-tools/chatgpt/)
+- [Grok 使用与网络配置教程](/tutorials/ai-tools/grok/)
+
+**网络基础知识：**
+- [IEPL 专线与 BGP 中转线路基础科普](/articles/iepl-vs-bgp-overview/)
+- [进阶配置：TUN 虚拟网卡与覆写规则](/tutorials/advanced/)
+
+**相关机场品牌档案：**
+- [云界线机场资料档案（15元起步 · IEPL · VLESS）](/brands/yunjiexian/)

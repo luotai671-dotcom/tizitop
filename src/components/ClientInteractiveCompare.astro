@@ -1,0 +1,281 @@
+---
+import { CLIENTS } from '../data/tutorialsCenter';
+import Icon from './Icon.astro';
+
+interface CompareRow {
+  slug: string;
+  name: string;
+  platform: string;
+  platformLabel: string;
+  isOpenSource: string;
+  maintenanceStatus: string;
+  protocols: string;
+  ruleRouting: string;
+  tunSupport: string;
+  difficulty: string;
+  pricing: string;
+  downloadSource: string;
+  href: string;
+}
+
+const compareData: CompareRow[] = CLIENTS.map((c) => {
+  const isPaid = c.pricingModel.includes('付费') || c.pricingModel.includes('商业');
+  const isOpen = c.pricingModel.includes('开源') || c.slug === 'linux-cli-guide';
+  const tunMap: Record<string, string> = {
+    'clash-verge-rev': '支持（Service Mode / 管理员权限）',
+    v2rayn: '支持（Enable Tun，需管理员权限）',
+    'mihomo-party': '支持（内置虚拟网卡服务）',
+    'sing-box-windows': '支持（原生 Wintun 接口）',
+    nekoray: '支持（兼容性随停更分支待核验）',
+    'clash-verge-rev-macos': '支持（Helper 辅助服务授权）',
+    'mihomo-party-macos': '支持（内置核心授权服务）',
+    'stash-macos': '支持（NetworkExtension 增强模式）',
+    'sing-box-macos': '支持（NetworkExtension / TUN）',
+    shadowrocket: '支持（iOS NetworkExtension VPN）',
+    'stash-ios': '支持（iOS NetworkExtension VPN）',
+    'surge-ios': '支持（iOS 增强模式 / VPN）',
+    'quantumult-x': '支持（iOS NetworkExtension VPN）',
+    'clash-meta-android': '支持（Android VpnService）',
+    v2rayng: '支持（Android VpnService）',
+    'sing-box-android': '支持（Android VpnService）',
+    'nekobox-android': '支持（Android VpnService）',
+    'sing-box-linux': '支持（原生 /dev/net/tun + CAP_NET_ADMIN）',
+    'mihomo-linux': '支持（原生 /dev/net/tun + CAP_NET_ADMIN）',
+    'linux-cli-guide': '依赖底层核心（环境变量模式不接管全局）',
+  };
+
+  const ruleMap: Record<string, string> = {
+    v2rayn: '绕过大陆 + 自定义路由规则',
+    v2rayng: '绕过大陆 + 分应用代理',
+    'nekobox-android': '绕过大陆 + 分应用代理',
+    nekoray: '基础路由规则（上游已停更，细节待核验）',
+    'quantumult-x': '自定义分流 + 重写（新协议兼容待核验）',
+    'surge-ios': '专业策略组 + 脚本 + 规则判定',
+    'linux-cli-guide': 'no_proxy 环境变量排除',
+  };
+
+  const diffMap: Record<string, string> = {
+    'clash-verge-rev': '入门',
+    v2rayn: '入门 / 进阶',
+    'mihomo-party': '入门',
+    'sing-box-windows': '进阶 / 专业',
+    nekoray: '进阶（不建议新手新装）',
+    'clash-verge-rev-macos': '入门',
+    'mihomo-party-macos': '入门',
+    'stash-macos': '入门 / 进阶',
+    'sing-box-macos': '进阶',
+    shadowrocket: '入门',
+    'stash-ios': '入门 / 进阶',
+    'surge-ios': '专业',
+    'quantumult-x': '进阶',
+    'clash-meta-android': '入门',
+    v2rayng: '入门',
+    'sing-box-android': '进阶',
+    'nekobox-android': '入门 / 进阶',
+    'sing-box-linux': '进阶 / 专业',
+    'mihomo-linux': '进阶',
+    'linux-cli-guide': '进阶',
+  };
+
+  return {
+    slug: c.slug,
+    name: c.name,
+    platform: c.platform,
+    platformLabel: c.platformLabel,
+    isOpenSource: isOpen ? '是（开源）' : isPaid ? '否（商业闭源）' : '待核验',
+    maintenanceStatus: c.maintenanceStatus,
+    protocols: c.protocols.join(' / '),
+    ruleRouting: ruleMap[c.slug] ?? '完整 Clash / rule-set 规则分流',
+    tunSupport: tunMap[c.slug] ?? '待核验',
+    difficulty: diffMap[c.slug] ?? '待核验',
+    pricing: c.pricingModel,
+    downloadSource: c.downloadSource,
+    href: `/tutorials/clients/${c.slug}/`,
+  };
+});
+
+const platforms = [
+  { id: 'windows', label: 'Windows' },
+  { id: 'macos', label: 'macOS' },
+  { id: 'ios', label: 'iOS' },
+  { id: 'android', label: 'Android' },
+  { id: 'linux', label: 'Linux' },
+];
+---
+
+<section id="client-compare" class="scroll-mt-24 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+  <div class="mb-5">
+    <div class="mb-2 inline-flex items-center gap-1.5 rounded-md bg-[var(--color-accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--color-accent-500)]">
+      <Icon name="activity" size={14} />
+      <span>同平台客户端交互式对比工具</span>
+    </div>
+    <h2 class="text-2xl font-bold text-[var(--text-primary)]">多平台客户端横向参数对比</h2>
+    <p class="mt-1 text-sm text-[var(--text-secondary)]">
+      为确保对比公平合理，请先选择操作系统，再勾选同系统下的 2 至 4 款客户端进行核心能力对比（未核实项目均标注为待核验）。
+    </p>
+  </div>
+
+  <!-- Step 1: OS Switcher -->
+  <div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="选择要对比的操作系统">
+    {platforms.map((p, idx) => (
+      <button
+        type="button"
+        data-compare-os={p.id}
+        aria-pressed={idx === 0 ? 'true' : 'false'}
+        class={`cursor-pointer rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+          idx === 0
+            ? 'bg-[var(--color-accent-500)] text-white'
+            : 'bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+        }`}
+      >
+        {p.label}
+      </button>
+    ))}
+  </div>
+
+  <!-- Step 2: Client Checkboxes (populated dynamically by OS) -->
+  <div id="compare-client-selector" class="mb-5 flex flex-wrap gap-2.5 rounded-xl bg-[var(--bg-surface-muted)] p-3.5"></div>
+  <p id="compare-hint" class="mb-4 text-xs text-[var(--text-muted)]"></p>
+
+  <!-- Step 3: Comparison Table -->
+  <div class="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
+    <table class="w-full min-w-[640px] border-collapse text-left text-sm">
+      <thead id="compare-thead" class="bg-[var(--bg-surface-muted)]"></thead>
+      <tbody id="compare-tbody" class="divide-y divide-[var(--border-subtle)]"></tbody>
+    </table>
+  </div>
+
+  <script id="client-compare-data" type="application/json" set:html={JSON.stringify(compareData)} />
+  <script is:inline>
+    (function () {
+      const dataEl = document.getElementById('client-compare-data');
+      if (!dataEl) return;
+      const allClients = JSON.parse(dataEl.textContent || '[]');
+      const osButtons = document.querySelectorAll('[data-compare-os]');
+      const selectorEl = document.getElementById('compare-client-selector');
+      const hintEl = document.getElementById('compare-hint');
+      const theadEl = document.getElementById('compare-thead');
+      const tbodyEl = document.getElementById('compare-tbody');
+
+      let activeOs = 'windows';
+      let selectedSlugs = [];
+
+      const rowsSpec = [
+        { key: 'platformLabel', label: '操作系统' },
+        { key: 'isOpenSource', label: '是否开源' },
+        { key: 'maintenanceStatus', label: '官方维护状态' },
+        { key: 'protocols', label: '协议支持情况' },
+        { key: 'ruleRouting', label: '规则分流能力' },
+        { key: 'tunSupport', label: 'TUN / 虚拟网卡支持' },
+        { key: 'difficulty', label: '使用难度' },
+        { key: 'pricing', label: '是否收费' },
+        { key: 'downloadSource', label: '官方下载渠道' },
+      ];
+
+      function renderSelector() {
+        const osClients = allClients.filter((c) => c.platform === activeOs);
+        selectedSlugs = osClients.slice(0, Math.min(3, osClients.length)).map((c) => c.slug);
+        if (!selectorEl) return;
+        selectorEl.innerHTML = '';
+
+        osClients.forEach((client) => {
+          const label = document.createElement('label');
+          label.className =
+            'inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]';
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.value = client.slug;
+          input.checked = selectedSlugs.includes(client.slug);
+          input.className = 'accent-[var(--color-accent-500)]';
+          input.addEventListener('change', () => {
+            if (input.checked) {
+              if (selectedSlugs.length >= 4) {
+                input.checked = false;
+                if (hintEl) hintEl.textContent = '最多同时对比 4 款同平台客户端，请先取消勾选其中一款。';
+                return;
+              }
+              selectedSlugs.push(client.slug);
+            } else {
+              if (selectedSlugs.length <= 2) {
+                input.checked = true;
+                if (hintEl) hintEl.textContent = '至少保留 2 款同平台客户端进行对比。';
+                return;
+              }
+              selectedSlugs = selectedSlugs.filter((s) => s !== client.slug);
+            }
+            renderTable();
+          });
+          const span = document.createElement('span');
+          span.textContent = client.name;
+          label.appendChild(input);
+          label.appendChild(span);
+          selectorEl.appendChild(label);
+        });
+        renderTable();
+      }
+
+      function renderTable() {
+        const chosen = selectedSlugs
+          .map((slug) => allClients.find((c) => c.slug === slug))
+          .filter(Boolean);
+
+        if (hintEl) {
+          hintEl.textContent = `当前正在对比 ${activeOs.toUpperCase()} 平台下的 ${chosen.length} 款客户端（支持勾选 2～4 款）。`;
+        }
+        if (!theadEl || !tbodyEl) return;
+
+        theadEl.innerHTML = '';
+        const headTr = document.createElement('tr');
+        const firstTh = document.createElement('th');
+        firstTh.className = 'w-40 px-4 py-3 font-semibold text-[var(--text-primary)]';
+        firstTh.textContent = '对比维度';
+        headTr.appendChild(firstTh);
+
+        chosen.forEach((c) => {
+          const th = document.createElement('th');
+          th.className = 'px-4 py-3 font-bold text-[var(--text-primary)]';
+          const a = document.createElement('a');
+          a.href = c.href;
+          a.className = 'text-[var(--color-accent-500)] hover:underline';
+          a.textContent = c.name;
+          th.appendChild(a);
+          headTr.appendChild(th);
+        });
+        theadEl.appendChild(headTr);
+
+        tbodyEl.innerHTML = '';
+        rowsSpec.forEach((spec) => {
+          const tr = document.createElement('tr');
+          const tdLabel = document.createElement('td');
+          tdLabel.className = 'bg-[var(--bg-surface-muted)]/40 px-4 py-3 font-semibold text-[var(--text-primary)]';
+          tdLabel.textContent = spec.label;
+          tr.appendChild(tdLabel);
+
+          chosen.forEach((c) => {
+            const td = document.createElement('td');
+            td.className = 'px-4 py-3 text-[var(--text-secondary)] leading-relaxed';
+            td.textContent = c[spec.key] || '待核验';
+            tr.appendChild(td);
+          });
+          tbodyEl.appendChild(tr);
+        });
+      }
+
+      osButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeOs = btn.getAttribute('data-compare-os') || 'windows';
+          osButtons.forEach((b) => {
+            const isAct = b === btn;
+            b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+            b.className = isAct
+              ? 'cursor-pointer rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors bg-[var(--color-accent-500)] text-white'
+              : 'cursor-pointer rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]';
+          });
+          renderSelector();
+        });
+      });
+
+      renderSelector();
+    })();
+  </script>
+</section>

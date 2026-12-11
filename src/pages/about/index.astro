@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="关于梯子TOP（Ladder TOP）与评测原则 - 梯子TOP"
+  description="了解梯子TOP（2027tizitop.blog）的成立初衷、独立评测原则与技术架构。"
+>
+  <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+    <Breadcrumb items={[{ name: '首页', href: '/' }, { name: '关于我们', href: '/about/' }]} />
+
+    <article class="prose-tizi rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-10">
+      <h1 class="mb-4 text-3xl font-extrabold text-[var(--text-primary)]">关于梯子TOP（Ladder TOP）</h1>
+      <p>
+        <strong>梯子TOP（https://2027tizitop.blog）</strong> 是一个专注于机场推荐、机场排行榜、品牌独立评测、线路架构分析与网络使用知识的门户站点。
+      </p>
+
+      <h2>我们的原则</h2>
+      <ul>
+        <li><strong>独立视角</strong>：不照搬任何第三方榜单文案，所有评测均基于统一采样指标与可复核维度。</li>
+        <li><strong>透明标注</strong>：明确区分 IEPL 专线、BGP 中转与直连节点，如实说明套餐限制与适用场景。</li>
+        <li><strong>开源驱动</strong>：站点基于 Astro、TypeScript、Tailwind CSS 与 MDX 静态构建，不依赖闭源商业模板。</li>
+      </ul>
+
+      <h2 id="disclaimer">商业合作与免责声明</h2>
+      <p>
+        本站部分机场品牌入口带有商业合作推广标识（<code>rel="nofollow sponsored noopener noreferrer"</code>），仅用于维持站点独立研究与内容更新成本，不影响品牌资料核验标准的客观性。全站统一使用 HTTPS 规范域名 <code>https://2027tizitop.blog</code>，并提供完整的 RSS 订阅与站点地图索引。请用户遵守所在地法律法规合规使用网络工具。
+      </p>
+    </article>
+  </div>
+</BaseLayout>
